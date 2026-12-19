@@ -238,7 +238,7 @@
     <div class="lobby-header">
       <div>
         <div class="game-title">STICK WAR 3D RTS — ĐẾ CHẾ 6 HỆ</div>
-        <div class="subtitle">120 FPS • WebRTC P2P • Hệ Cây Triệu Hồi Thú • Con lăn: Zoom • 1/2: Góc • Shift+1..8: Mua</div>
+        <div class="subtitle">120 FPS • Online 4G/Wi-Fi (MQTT WSS) • Hệ Cây Triệu Hồi Thú • Con lăn: Zoom • 1/2: Góc • Shift+1..8: Mua</div>
       </div>
       <div id="roomHeaderRight" style="display:none; align-items:center; gap:10px;">
         <span style="font-size:12px; color:#94a3b8;">MÃ PHÒNG:</span>
@@ -424,7 +424,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
 <script>
 // ==================== 1. CONSTANTS, 4 MAP GEOMETRIES, 6 FACTIONS & NATURE DRUID ====================
 const MAP_SIZE = 3000, HALF_MAP = 1500, FOG_GRID = 60, CELL_SIZE = MAP_SIZE / FOG_GRID;
@@ -806,7 +806,7 @@ function uiStartQuickSolo(mode) {
 }
 function uiCreateOnline(mode) {
   SFX.init(); const name = document.getElementById('inpName').value.trim() || 'Chỉ Huy';
-  if (typeof Peer === 'undefined') { showToast('Không tải được PeerJS — chuyển sang chế độ Solo.'); uiStartQuickSolo(mode); return; }
+  if (typeof mqtt === 'undefined') { showToast('Không tải được thư viện MQTT — chuyển sang chế độ Solo.'); uiStartQuickSolo(mode); return; }
   NET.hostCreate(name, APP.myFaction, mode);
 }
 function uiJoinOnline() {
@@ -814,10 +814,11 @@ function uiJoinOnline() {
   const code = document.getElementById('inpJoinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   const name = document.getElementById('inpName').value.trim() || 'Chiến Binh';
   if (!code) return showToast('Vui lòng nhập mã phòng!');
-  if (typeof Peer === 'undefined') return showToast('Không tải được PeerJS (kiểm tra mạng).');
+  if (typeof mqtt === 'undefined') return showToast('Không tải được thư viện MQTT (kiểm tra mạng).');
   NET.clientJoin(code, name, APP.myFaction);
 }
 function enterRoomStep() {
+  const ns = document.getElementById('lobbyNetStatus'); if (ns) ns.textContent = '';
   document.getElementById('entryStep').style.display = 'none';
   document.getElementById('roomStep').style.display = 'block';
   document.getElementById('roomHeaderRight').style.display = 'flex';
@@ -916,259 +917,258 @@ function applyLobbyActionOnRoom(r, slot, action) {
 }
 
 const NET = {
-  prefix: 'stickwar-rts-', peer: null, hostConn: null, conns: new Map(),
-  epoch: 0, syncTimer: null, hbTimer: null, lastRecvMs: 0, migrating: false,
+  brokerUrl: 'wss://broker.emqx.io:8084/mqtt',
+  topicRoot: 'sw3d-vtd07052-r1/',
+  client: null, cid: '', code: '', epoch: 0,
+  slotByCid: new Map(), cidBySlot: new Map(), clientSeenMs: new Map(),
+  syncTimer: null, hbTimer: null, dialTimer: null, openTimer: null,
+  lastRecvMs: 0, migrating: false, joinedOk: false,
   genCode() { const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=ch[(Math.random()*ch.length)|0]; return s; },
-  peerId(code, epoch) { return `${this.prefix}${code}-h${epoch}`; },
-  dialTimer: null, openTimer: null, onPeerErr: null,
-  iceCfg: {
-    iceCandidatePoolSize: 2,
-    iceServers: [
-      { urls:'stun:stun.l.google.com:19302' },
-      { urls:'stun:stun1.l.google.com:19302' },
-      { urls:'stun:stun2.l.google.com:19302' },
-      { urls:'stun:global.stun.twilio.com:3478' }
-    ]
-  },
+  genCid() { return 'c' + Math.random().toString(36).slice(2, 10); },
+  base(code) { return this.topicRoot + (code || this.code); },
   reset() {
     if (this.syncTimer) { clearInterval(this.syncTimer); this.syncTimer = null; }
     if (this.hbTimer) { clearInterval(this.hbTimer); this.hbTimer = null; }
     if (this.dialTimer) { clearTimeout(this.dialTimer); this.dialTimer = null; }
     if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
-    this.onPeerErr = null;
-    this.conns.forEach(c => { try { c.close(); } catch(e){} }); this.conns.clear();
-    if (this.hostConn) { try { this.hostConn.close(); } catch(e){} this.hostConn = null; }
-    if (this.peer) { try { this.peer.destroy(); } catch(e){} this.peer = null; }
-    this.epoch = 0; this.migrating = false; this.lastRecvMs = 0;
+    this.slotByCid.clear(); this.cidBySlot.clear(); this.clientSeenMs.clear();
+    if (this.client) { try { this.client.end(true); } catch(e){} this.client = null; }
+    this.epoch = 0; this.migrating = false; this.joinedOk = false; this.lastRecvMs = 0; this.code = '';
   },
   isHost() { return !!(APP.room && APP.mySlot === APP.room.hostSlot); },
-  safeSend(conn, obj) {
-    if (!conn || !conn.open) return false;
-    if (conn.dataChannel && conn.dataChannel.bufferedAmount > 65536) return false;
-    try { conn.send(obj); return true; } catch(e) { return false; }
+  pub(topic, obj, qos = 0) {
+    if (!this.client || !this.client.connected) return false;
+    try { this.client.publish(topic, JSON.stringify(obj), { qos, retain:false }); return true; } catch(e) { return false; }
   },
-  broadcast(obj, force) {
-    this.conns.forEach(c => { if (force) { try { if (c.open) c.send(obj); } catch(e){} } else this.safeSend(c, obj); });
+  broadcast(obj) { return this.pub(this.base() + '/bcast', obj, 0); },
+  sendToCid(cid, obj) { return cid ? this.pub(this.base() + '/c/' + cid, obj, 0) : false; },
+  sendToHost(obj) {
+    obj.cid = this.cid;
+    if (APP.room && !this.isHost()) obj.slot = APP.mySlot;
+    return this.pub(this.base() + '/toHost', obj, 0);
+  },
+  openBroker(code, isHostInit, onConnected) {
+    const cid = this.genCid(); this.cid = cid; this.code = code;
+    const base = this.base(code);
+    const will = isHostInit
+      ? { topic: base + '/bcast', payload: JSON.stringify({ t:'hostGone', epoch:this.epoch, cid }), qos:0, retain:false }
+      : { topic: base + '/toHost', payload: JSON.stringify({ t:'leave', cid }), qos:0, retain:false };
+    const cli = mqtt.connect(this.brokerUrl, {
+      clientId: 'sw3d_' + cid + '_' + Date.now().toString(36).slice(-4),
+      clean: true, connectTimeout: 5500, keepalive: 20, reconnectPeriod: 2000, will
+    });
+    this.client = cli;
+    if (this.openTimer) clearTimeout(this.openTimer);
+    this.openTimer = setTimeout(() => {
+      if (this.client === cli && !cli.connected) showToast('Không kết nối được server MQTT (kiểm tra mạng / tường lửa).');
+    }, 6500);
+    let readyCalled = false;
+    cli.on('connect', () => {
+      if (this.client !== cli) return;
+      if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
+      if (!readyCalled) { readyCalled = true; onConnected(cli); }
+    });
+    cli.on('message', (topic, payload) => {
+      if (this.client !== cli) return;
+      let msg; try { msg = JSON.parse(payload.toString()); } catch(e) { return; }
+      if (!msg || typeof msg !== 'object') return;
+      if (topic.endsWith('/toHost')) this.onHostMsg(msg);
+      else this.onClientMsg(msg);
+    });
+    cli.on('error', err => {
+      if (this.client !== cli) return;
+      showToast('Lỗi mạng MQTT: ' + (err && err.message ? err.message : 'connection error'));
+    });
   },
   hostCreate(name, fac, mode) {
     this.reset();
-    showToast('Đang tạo phòng P2P...');
+    showToast('Đang tạo phòng Online...');
     const code = this.genCode(); APP.code = code; APP.isSolo = false; APP.mySlot = 0; APP.askedFallback = false;
     APP.room = {
       code, mode, map:'default', botDiff:'normal', status:'lobby', hostSlot:0, epoch:0,
       slots:[0,1,2,3].map(i => i===0 ? { occupied:true, isBot:false, name, faction:fac, teamGroup:'A', disconnected:false } : { occupied:false, isBot:false, teamGroup:(i===0||i===2)?'A':'B', disconnected:false })
     };
-    this.openHostPeer(code, 0, () => { enterRoomStep(); this.startHostLoops(); showToast(`Đã tạo phòng P2P: ${code}`); });
-  },
-  openHostPeer(code, epoch, onReady) {
-    this.epoch = epoch; if (APP.room) APP.room.epoch = epoch;
-    if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
-    const p = new Peer(this.peerId(code, epoch), { config: this.iceCfg });
-    this.peer = p;
-    this.openTimer = setTimeout(() => {
-      if (this.peer === p && !p.open) showToast('Không kết nối được server PeerJS (kiểm tra AdBlock / mạng)!');
-    }, 7000);
-    p.on('open', () => {
-      if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
-      this.migrating = false; if (onReady) onReady();
-    });
-    p.on('connection', conn => this.bindHostConn(conn));
-    p.on('error', err => {
-      if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
-      if (err && err.type === 'unavailable-id' && epoch < 6) {
-        try { p.destroy(); } catch(e){}
-        this.openHostPeer(code, epoch + 1, onReady);
-      } else showToast('Lỗi P2P Host: ' + (err && err.type ? err.type : 'unknown'));
+    this.openBroker(code, true, cli => {
+      cli.subscribe([this.base(code) + '/toHost', this.base(code) + '/bcast'], { qos:0 }, err => {
+        if (err) { showToast('Không đăng ký được kênh phòng!'); return; }
+        enterRoomStep(); this.startHostLoops(); showToast(`Đã tạo phòng Online: ${code}`);
+      });
     });
   },
-  bindHostConn(conn) {
-    let slot = -1;
-    conn.on('error', () => { if (slot >= 0) this.handlePeerDrop(slot); });
-    conn.on('data', msg => {
-      if (!msg || !APP.room) return;
-      if (msg.t === 'join') {
-        if (msg.reclaimSlot >= 0 && APP.room.slots[msg.reclaimSlot] && !APP.room.slots[msg.reclaimSlot].isBot) {
-          slot = msg.reclaimSlot; this.conns.set(slot, conn);
-          this.safeSend(conn, { t:'joined', ok:true, mySlot:slot, room:APP.room, snap:APP.inGame?buildCompactSnapshot():null });
-          return;
-        }
-        if (APP.inGame) { this.safeSend(conn, { t:'joined', ok:false, error:'Trận đã bắt đầu!' }); return; }
-        slot = APP.room.slots.findIndex(s => !s.occupied);
-        if (slot < 0) { this.safeSend(conn, { t:'joined', ok:false, error:'Phòng đã đủ 4 người!' }); return; }
-        APP.room.slots[slot] = { occupied:true, isBot:false, name:(msg.name||'Chiến Binh').slice(0,16), faction:msg.faction||'stick', teamGroup:(slot===0||slot===2)?'A':'B', disconnected:false };
-        this.conns.set(slot, conn);
-        this.safeSend(conn, { t:'joined', ok:true, mySlot:slot, room:APP.room });
-        this.broadcast({ t:'room', room:APP.room }, true);
-        renderRoomStep();
-      } else if (msg.t === 'lobby' && slot >= 0) {
-        const res = applyLobbyActionOnRoom(APP.room, slot, msg.action);
-        if (res.err) { this.safeSend(conn, { t:'err', msg:res.err }); return; }
-        if (res.movedTo !== undefined) { this.conns.delete(slot); slot = res.movedTo; this.conns.set(slot, conn); }
-        this.broadcast({ t:'room', room:APP.room }, true);
-        if (res.started && !APP.inGame) launchGame(); else renderRoomStep();
-      } else if (msg.t === 'cmd' && slot >= 0 && APP.inGame) applyPlayerCommand(slot, msg.type, msg.data);
-      else if (msg.t === 'ping') this.safeSend(conn, { t:'pong', id:msg.id });
-      else if (msg.t === 'leave' && slot >= 0) this.handlePeerDrop(slot);
+  clientJoin(code, name, fac) {
+    this.reset();
+    showToast(`Đang kết nối tới phòng ${code}...`);
+    APP.code = code; APP.isSolo = false; APP.askedFallback = false;
+    this.openBroker(code, false, cli => {
+      cli.subscribe([this.base(code) + '/bcast', this.base(code) + '/c/' + this.cid], { qos:0 }, err => {
+        if (err) { showToast('Không đăng ký được kênh phòng!'); return; }
+        this.lastRecvMs = performance.now();
+        showToast(`Đang xin vào phòng ${code}...`);
+        this.sendToHost({ t:'join', name, faction:fac });
+        if (this.dialTimer) clearTimeout(this.dialTimer);
+        this.dialTimer = setTimeout(() => {
+          if (!this.joinedOk && this.client === cli) showToast(`Không tìm thấy phòng ${code} — kiểm tra mã phòng hoặc Host đã thoát.`);
+        }, 5000);
+      });
     });
-    conn.on('close', () => { if (slot >= 0) this.handlePeerDrop(slot); });
   },
-  handlePeerDrop(slot) {
-    this.conns.delete(slot);
-    if (!APP.room || !APP.room.slots[slot]) return;
+  resolveHostSlot(msg) {
+    if (!msg.cid) return -1;
+    let slot = this.slotByCid.has(msg.cid) ? this.slotByCid.get(msg.cid) : -1;
+    // Khôi phục bảng ánh xạ sau khi Host Migration
+    if (slot < 0 && msg.t !== 'join' && msg.slot >= 0 && msg.slot < 4 && APP.room && APP.room.slots[msg.slot] && APP.room.slots[msg.slot].occupied && !APP.room.slots[msg.slot].isBot && msg.slot !== APP.mySlot) {
+      slot = msg.slot;
+      this.slotByCid.set(msg.cid, slot);
+      this.cidBySlot.set(slot, msg.cid);
+    }
+    return slot;
+  },
+  onHostMsg(msg) {
+    if (!this.isHost() || !APP.room || msg.cid === this.cid) return;
+    if (msg.cid) this.clientSeenMs.set(msg.cid, performance.now());
+    if (msg.t === 'join') {
+      if (this.slotByCid.has(msg.cid)) {
+        const s0 = this.slotByCid.get(msg.cid);
+        this.sendToCid(msg.cid, { t:'joined', ok:true, mySlot:s0, room:APP.room, snap:APP.inGame?buildCompactSnapshot():null });
+        return;
+      }
+      if (APP.inGame) { this.sendToCid(msg.cid, { t:'joined', ok:false, error:'Trận đã bắt đầu!' }); return; }
+      const slot = APP.room.slots.findIndex(s => !s.occupied);
+      if (slot < 0) { this.sendToCid(msg.cid, { t:'joined', ok:false, error:'Phòng đã đủ 4 người!' }); return; }
+      APP.room.slots[slot] = { occupied:true, isBot:false, name:(msg.name||'Chiến Binh').slice(0,16), faction:msg.faction||'stick', teamGroup:(slot===0||slot===2)?'A':'B', disconnected:false };
+      this.slotByCid.set(msg.cid, slot); this.cidBySlot.set(slot, msg.cid);
+      this.sendToCid(msg.cid, { t:'joined', ok:true, mySlot:slot, room:APP.room });
+      this.broadcast({ t:'room', room:APP.room });
+      renderRoomStep();
+      return;
+    }
+    const slot = this.resolveHostSlot(msg);
+    if (slot < 0) return;
+    if (msg.t === 'lobby') {
+      const res = applyLobbyActionOnRoom(APP.room, slot, msg.action);
+      if (res.err) { this.sendToCid(msg.cid, { t:'err', msg:res.err }); return; }
+      if (res.movedTo !== undefined) {
+        this.cidBySlot.delete(slot); this.slotByCid.set(msg.cid, res.movedTo); this.cidBySlot.set(res.movedTo, msg.cid);
+      }
+      this.broadcast({ t:'room', room:APP.room });
+      if (res.started && !APP.inGame) launchGame(); else renderRoomStep();
+    } else if (msg.t === 'cmd' && APP.inGame) {
+      applyPlayerCommand(slot, msg.type, msg.data);
+    } else if (msg.t === 'ping') {
+      this.sendToCid(msg.cid, { t:'pong', id:msg.id });
+    } else if (msg.t === 'leave') {
+      this.handlePeerDrop(slot, msg.cid);
+    }
+  },
+  onClientMsg(msg) {
+    if (this.isHost() && msg.t !== 'hostGone') return;
+    if (msg.t === 'joined') {
+      if (this.dialTimer) { clearTimeout(this.dialTimer); this.dialTimer = null; }
+      if (!msg.ok) { showToast(msg.error); return; }
+      this.joinedOk = true; this.lastRecvMs = performance.now();
+      APP.mySlot = msg.mySlot; APP.room = msg.room; this.epoch = msg.room.epoch || 0;
+      if (msg.snap) { APP.lastSnap = msg.snap; hydrateSimFromSnapshot(msg.snap); }
+      if (!APP.inGame) { enterRoomStep(); if (APP.room.status === 'playing') launchGame(); }
+      this.startClientHeartbeat();
+    } else if (msg.t === 'room') {
+      this.lastRecvMs = performance.now();
+      if (!msg.room || (msg.room.epoch !== undefined && msg.room.epoch < this.epoch)) return;
+      APP.room = msg.room; this.epoch = msg.room.epoch || this.epoch;
+      if (!APP.inGame) { if (APP.room.status === 'playing') launchGame(); else renderRoomStep(); }
+      else { updateHostHudBadge(); this.checkOnlyMe(); }
+    } else if (msg.t === 'hb') {
+      this.lastRecvMs = performance.now();
+    } else if (msg.t === 'snap' && APP.inGame) {
+      this.lastRecvMs = performance.now();
+      APP.lastSnap = msg.s; applyClientSnapshot(msg.s);
+    } else if (msg.t === 'pong') {
+      this.lastRecvMs = performance.now();
+      APP.lastRttMs = Math.max(1, Math.round(performance.now() - msg.id));
+    } else if (msg.t === 'err') {
+      showToast(msg.msg);
+    } else if (msg.t === 'migrate') {
+      if (msg.room) APP.room = msg.room;
+      if (msg.snapshot) APP.lastSnap = msg.snapshot;
+      this.attemptMigration(msg.newHostSlot);
+    } else if (msg.t === 'hostGone') {
+      if (APP.room && !this.isHost() && (msg.epoch === undefined || msg.epoch >= this.epoch)) this.attemptMigration(-1);
+    }
+  },
+  handlePeerDrop(slot, cid) {
+    if (cid) { this.slotByCid.delete(cid); this.clientSeenMs.delete(cid); }
+    this.cidBySlot.delete(slot);
+    if (!APP.room || !APP.room.slots[slot] || APP.room.slots[slot].isBot) return;
     if (!APP.inGame) {
       APP.room.slots[slot] = { occupied:false, isBot:false, teamGroup:(slot===0||slot===2)?'A':'B', disconnected:false };
-      this.broadcast({ t:'room', room:APP.room }, true); renderRoomStep();
+      this.broadcast({ t:'room', room:APP.room }); renderRoomStep();
     } else {
       APP.room.slots[slot].isBot = true; APP.room.slots[slot].disconnected = true;
       if (SIM.players[slot]) SIM.players[slot].isBot = true;
       showToast(`${APP.room.slots[slot].name} đã rời — Bot tiếp quản!`);
-      this.broadcast({ t:'room', room:APP.room }, true);
+      this.broadcast({ t:'room', room:APP.room });
       this.checkOnlyMe();
     }
   },
   startHostLoops() {
     if (this.syncTimer) clearInterval(this.syncTimer);
+    // 160ms (~6.25Hz) JSON nhẹ trên MQTT WSS + nội suy vận tốc vx/vz mượt 120 FPS phía client
     this.syncTimer = setInterval(() => {
       if (APP.isSolo || !this.isHost() || !APP.inGame || !SIM.running) return;
       const snap = buildCompactSnapshot(); APP.lastSnap = snap;
-      this.broadcast({ t:'snap', s:snap }, false);
-    }, 95);
+      this.broadcast({ t:'snap', s:snap });
+    }, 160);
     if (this.hbTimer) clearInterval(this.hbTimer);
     this.hbTimer = setInterval(() => {
-      if (!APP.isSolo && this.isHost() && APP.inGame) updateHostHudBadge();
-    }, 1000);
-  },
-  clientJoin(code, name, fac, tryEpoch = 0, reclaimSlot = -1) {
-    if (tryEpoch === 0 && reclaimSlot < 0) {
-      this.reset();
-      showToast(`Đang đăng ký PeerJS để vào phòng ${code}...`);
-    }
-    APP.code = code; APP.isSolo = false; APP.askedFallback = false;
-    if (!this.peer || this.peer.destroyed) {
-      const p = new Peer({ config: this.iceCfg });
-      this.peer = p;
-      p.on('error', err => {
-        if (this.peer !== p) return;
-        if (this.onPeerErr) { this.onPeerErr(err); return; }
-        showToast('Lỗi P2P: ' + (err && err.type ? err.type : 'unknown'));
+      if (APP.isSolo || !this.isHost() || !APP.room) return;
+      this.broadcast({ t:'hb', epoch:this.epoch });
+      if (APP.inGame) updateHostHudBadge();
+      const now = performance.now();
+      this.slotByCid.forEach((slot, cid) => {
+        const last = this.clientSeenMs.get(cid) || now;
+        if (now - last > 8500) this.handlePeerDrop(slot, cid);
       });
-      if (this.openTimer) clearTimeout(this.openTimer);
-      this.openTimer = setTimeout(() => {
-        if (this.peer === p && !p.open) showToast('Không kết nối được server PeerJS (kiểm tra mạng / AdBlock)!');
-      }, 7000);
-    }
-    const startDial = () => {
-      if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
-      if (!this.peer || this.peer.destroyed) return;
-      const targetId = this.peerId(code, tryEpoch);
-      showToast(`Đang gọi Host ${code} (h${tryEpoch})...`);
-      // Dùng mặc định binary (MessagePack + tự chunking) của PeerJS 1.5.5 thay vì json
-      const conn = this.peer.connect(targetId, { reliable:true });
-      this.hostConn = conn;
-      let settled = false;
-      const retryOrFail = (reason) => {
-        if (settled) return;
-        settled = true;
-        if (this.dialTimer) { clearTimeout(this.dialTimer); this.dialTimer = null; }
-        this.onPeerErr = null;
-        const iceSt = (conn.peerConnection && conn.peerConnection.iceConnectionState) ? conn.peerConnection.iceConnectionState : 'none';
-        if (this.hostConn === conn) this.hostConn = null;
-        try { conn.close(); } catch(e){}
-        if (tryEpoch < 4 && reason === 'peer-unavailable') {
-          this.clientJoin(code, name, fac, tryEpoch + 1, reclaimSlot);
-        } else {
-          showToast(reason === 'peer-unavailable'
-            ? `Không tìm thấy phòng ${code} — kiểm tra mã phòng hoặc Host đã thoát.`
-            : `Không vào được phòng ${code} (${reason}, ICE:${iceSt}). Khác Wi-Fi/4G có thể bị NAT chặn P2P.`);
-        }
-      };
-      this.onPeerErr = err => {
-        if (err && err.type === 'peer-unavailable') retryOrFail('peer-unavailable');
-        else retryOrFail(err && err.type ? err.type : 'network');
-      };
-      // Gắn listener data/close/error TRƯỚC khi gửi join để không rơi mất gói trả lời đầu tiên
-      this.bindClientConn(conn, () => {
-        settled = true; this.onPeerErr = null;
-        if (this.dialTimer) { clearTimeout(this.dialTimer); this.dialTimer = null; }
-        const ns = document.getElementById('lobbyNetStatus'); if (ns) ns.textContent = '';
-      });
-      conn.on('error', err => retryOrFail(err && err.type ? err.type : 'webrtc'));
-      const sendJoin = () => {
-        if (settled) return;
-        showToast(`Đã nối kênh WebRTC tới ${code}, đang vào phòng...`);
-        this.epoch = tryEpoch; this.lastRecvMs = performance.now();
-        try { conn.send({ t:'join', name, faction:fac, reclaimSlot }); } catch(e) { retryOrFail('send-failed'); }
-      };
-      if (conn.open) sendJoin(); else conn.on('open', sendJoin);
-      if (this.dialTimer) clearTimeout(this.dialTimer);
-      this.dialTimer = setTimeout(() => retryOrFail('timeout'), 6500);
-    };
-    if (this.peer.open) startDial(); else this.peer.once('open', startDial);
-  },
-  bindClientConn(conn, onJoined) {
-    conn.on('data', msg => {
-      if (!msg || this.hostConn !== conn) return; this.lastRecvMs = performance.now();
-      if (msg.t === 'joined') {
-        if (onJoined) onJoined();
-        if (!msg.ok) return showToast(msg.error);
-        APP.mySlot = msg.mySlot; APP.room = msg.room;
-        if (msg.snap) { APP.lastSnap = msg.snap; hydrateSimFromSnapshot(msg.snap); }
-        if (!APP.inGame) { enterRoomStep(); if (APP.room.status === 'playing') launchGame(); }
-        this.startClientHeartbeat();
-      } else if (msg.t === 'room') {
-        APP.room = msg.room;
-        if (!APP.inGame) { if (APP.room.status === 'playing') launchGame(); else renderRoomStep(); }
-        else { updateHostHudBadge(); this.checkOnlyMe(); }
-      } else if (msg.t === 'snap' && APP.inGame) {
-        APP.lastSnap = msg.s; applyClientSnapshot(msg.s);
-      } else if (msg.t === 'pong') APP.lastRttMs = Math.max(1, Math.round(performance.now() - msg.id));
-      else if (msg.t === 'err') showToast(msg.msg);
-      else if (msg.t === 'migrate') {
-        if (msg.room) APP.room = msg.room;
-        if (msg.snapshot) APP.lastSnap = msg.snapshot;
-        this.attemptMigration(msg.newHostSlot);
-      }
-    });
-    conn.on('close', () => { if (this.hostConn === conn && APP.room && !APP.isSolo && !this.migrating) this.attemptMigration(-1); });
+    }, 1500);
   },
   startClientHeartbeat() {
     if (this.hbTimer) clearInterval(this.hbTimer);
     this.hbTimer = setInterval(() => {
-      if (APP.isSolo || this.isHost() || !APP.room) return;
-      if (this.hostConn && this.hostConn.open) {
-        this.safeSend(this.hostConn, { t:'ping', id:performance.now() });
-        if (this.lastRecvMs && performance.now() - this.lastRecvMs > 3800 && !this.migrating) this.attemptMigration(-1);
-      }
-    }, 1000);
+      if (APP.isSolo || this.isHost() || !APP.room || !this.joinedOk) return;
+      this.sendToHost({ t:'ping', id:performance.now() });
+      if (this.lastRecvMs && performance.now() - this.lastRecvMs > 5500 && !this.migrating) this.attemptMigration(-1);
+    }, 1500);
   },
   attemptMigration(forcedHostSlot) {
-    if (!APP.room || APP.isSolo || this.migrating) return;
+    if (!APP.room || APP.isSolo || this.migrating || !this.joinedOk) return;
     this.migrating = true;
     const oldHost = APP.room.hostSlot;
     if (APP.room.slots[oldHost]) { APP.room.slots[oldHost].isBot = true; APP.room.slots[oldHost].disconnected = true; }
     let nextHost = forcedHostSlot;
     if (nextHost < 0 || !APP.room.slots[nextHost] || APP.room.slots[nextHost].isBot) nextHost = APP.room.slots.findIndex(s => s.occupied && !s.isBot && !s.disconnected);
     if (nextHost < 0) { this.migrating = false; return; }
-    APP.room.hostSlot = nextHost;
-    const nextEpoch = (this.epoch || 0) + 1;
+    APP.room.hostSlot = nextHost; this.epoch++; APP.room.epoch = this.epoch;
     if (this.hbTimer) { clearInterval(this.hbTimer); this.hbTimer = null; }
-    if (this.hostConn) { try { this.hostConn.close(); } catch(e){} this.hostConn = null; }
     if (nextHost === APP.mySlot) {
       if (APP.inGame && APP.lastSnap) hydrateSimFromSnapshot(APP.lastSnap);
       if (SIM.players[oldHost]) SIM.players[oldHost].isBot = true;
-      if (this.peer) { try { this.peer.destroy(); } catch(e){} this.peer = null; }
-      this.openHostPeer(APP.code, nextEpoch, () => { showToast('Chủ phòng đã thoát — bạn tiếp quản Host!'); this.startHostLoops(); this.checkOnlyMe(); });
+      if (this.client && this.client.connected) {
+        this.client.subscribe(this.base() + '/toHost', { qos:0 }, () => {
+          this.migrating = false;
+          showToast('Chủ phòng đã thoát — bạn tiếp quản Host!');
+          this.broadcast({ t:'room', room:APP.room });
+          this.startHostLoops(); this.checkOnlyMe();
+        });
+      }
     } else {
-      showToast(`Đang chuyển Host sang ${APP.room.slots[nextHost].name}...`);
-      setTimeout(() => { this.migrating = false; this.clientJoin(APP.code, APP.room.slots[APP.mySlot].name, APP.room.slots[APP.mySlot].faction, nextEpoch, APP.mySlot); }, 900);
+      showToast(`Chủ phòng đã thoát — chuyển Host sang ${APP.room.slots[nextHost].name}...`);
+      setTimeout(() => { this.migrating = false; this.lastRecvMs = performance.now(); this.startClientHeartbeat(); }, 800);
     }
   },
   leaveGraceful() {
     if (APP.isSolo || !APP.room) return;
-    if (this.isHost() && this.conns.size > 0) {
+    if (this.isHost()) {
       const nextHost = APP.room.slots.findIndex((s, i) => i !== APP.mySlot && s.occupied && !s.isBot && !s.disconnected);
-      if (nextHost >= 0) this.broadcast({ t:'migrate', newHostSlot:nextHost, room:APP.room, snapshot:APP.inGame?buildCompactSnapshot():null }, true);
-    } else if (this.hostConn && this.hostConn.open) this.safeSend(this.hostConn, { t:'leave' });
+      if (nextHost >= 0) this.broadcast({ t:'migrate', newHostSlot:nextHost, room:APP.room, snapshot:APP.inGame?buildCompactSnapshot():null });
+    } else this.sendToHost({ t:'leave' });
     this.reset();
   },
   checkOnlyMe() {
@@ -1190,11 +1190,11 @@ function uiHostAction(action) {
     const res = applyLobbyActionOnRoom(r, APP.mySlot, action);
     if (res.err) return showToast(res.err);
     if (res.movedTo !== undefined) APP.mySlot = res.movedTo;
-    if (!APP.isSolo) NET.broadcast({ t:'room', room:r }, true);
+    if (!APP.isSolo) NET.broadcast({ t:'room', room:r });
     if (res.started) { launchGame(); return; }
     renderRoomStep(); return;
   }
-  NET.safeSend(NET.hostConn, { t:'lobby', action });
+  NET.sendToHost({ t:'lobby', action });
 }
 function uiLeaveLobby() {
   NET.leaveGraceful(); APP.room = null; APP.code = '';
@@ -1293,7 +1293,7 @@ function spawnUnit(team, type, x, z, ownerId) {
 const unitCooldowns = {};
 function sendCommand(type, data) {
   if (APP.isSolo || NET.isHost()) applyPlayerCommand(APP.mySlot, type, data);
-  else if (NET.hostConn && NET.hostConn.open) NET.safeSend(NET.hostConn, { t:'cmd', type, data });
+  else NET.sendToHost({ t:'cmd', type, data });
 }
 function cmdBuy(type) {
   SFX.init(); const me = SIM.players[APP.mySlot], def = UNIT_DEFS[type]; if (!me || !me.alive || !def || def.isNpc || def.isMinion) return;
@@ -3031,7 +3031,7 @@ function updateHostHudBadge() {
   if (!APP.room) return;
   const h = APP.room.slots[APP.room.hostSlot];
   const el = document.getElementById('hudHostInfo'); if (!el) return;
-  el.textContent = APP.isSolo ? `Solo (${APP.room.botDiff})` : `Host: ${h ? h.name : '-'} • ${NET.isHost() ? 'P2P' : APP.lastRttMs + 'ms'}`;
+  el.textContent = APP.isSolo ? `Solo (${APP.room.botDiff})` : `Host: ${h ? h.name : '-'} • ${NET.isHost() ? 'WSS' : APP.lastRttMs + 'ms'}`;
 }
 
 // ==================== 16. MAIN LOOP (120 FPS + DEAD-RECKONING + THROTTLED UI) ====================
@@ -3056,7 +3056,7 @@ function gameLoop(now) {
 
   if (APP.isSolo || NET.isHost()) stepSimulation(dt);
   else {
-    // Nội suy & dự đoán vận tốc (dead-reckoning) mượt giữa các gói WebRTC 95ms
+    // Nội suy & dự đoán vận tốc (dead-reckoning) mượt giữa các gói MQTT WSS 160ms
     const alpha = Math.min(1, dt * 11);
     for (let i = 0; i < SIM.units.length; i++) {
       const u = SIM.units[i];
