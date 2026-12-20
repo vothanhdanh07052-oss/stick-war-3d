@@ -463,7 +463,12 @@ const ROAD_SEGMENTS = [
 const FORT_COSTS = { ring1: 180, ring2: 280, outpost: 220, repair: 90 };
 const RING_RADII = { ring1: 225, ring2: 345 };
 const ULT_COOLDOWN = 46;
-const ULT_RADII = { tech: 240, elem: 250, zomb: 250, stick: 270, light: 250, dark: 250 };
+const GLOBAL_ATK_CD_MULT = 1.35;
+const STICK_GOLD_PER_SEC = 8; // Đổi 1 dòng này thành 15 nếu muốn +15v/s
+const TECH_BOMB_MAX = 5;
+const TECH_BOMB_WAVE_CD = 20;
+const DARK_CONVERT_MAX = 16;
+const ULT_RADII = { tech: 170, elem: 175, zomb: 175, stick: 190, light: 175, dark: 175 };
 const PROJ_KINDS = ['bullet','laser','shell','arrow','lightArrow','darkArrow','ice','fireball','starOrb','poison','curseOrb','voidBolt','shuriken','boulder','nature'];
 
 function distToSegment(px, pz, x1, z1, x2, z2) {
@@ -526,12 +531,12 @@ const BOT_POOLS = {
 function pickBotName(fac, slotIdx, seed) { const list = BOT_POOLS[fac] || BOT_POOLS.stick; return list[(slotIdx + (seed || 0)) % list.length]; }
 
 const FACTION_META = {
-  tech:  { name:'Công Nghệ Cao', color:'#06b6d4', hex:0x06b6d4, popCap:50, passive:'+10% tầm xa • Drone bay qua sông', skillName:'Oanh Tạc Laser', skillDesc:'3 tia plasma cyan (tổng 315 chuẩn AoE + 150 phá thành)' },
-  elem:  { name:'Nguyên Tố',     color:'#f97316', hex:0xf97316, popCap:50, passive:'Đốt, Băng & Hệ Cây gọi Sói/Gấu', skillName:'Bão Băng Hỏa', skillDesc:'Thiên thạch lửa + gai băng + dây leo (175 dame, đóng băng/trói 2s)' },
-  zomb:  { name:'Zombie',        color:'#84cc16', hex:0x84cc16, popCap:50, passive:'Độc 8-12 DPS • Zombie lội sông nhanh', skillName:'Đại Dịch', skillDesc:'4 Zombie + 1 Nổ trồi từ đất + độc 16 DPS/4.5s & buff 6.5s' },
-  stick: { name:'Người Que',     color:'#facc15', hex:0xfacc15, popCap:56, passive:'56 Quân, +5.5v/s • Kiếm Sĩ vượt sông', skillName:'Tổng Tiến Công', skillDesc:'Sóng vàng kim +30% tốc đánh/chạy, +20% dame & hồi 65 HP (7s)' },
-  light: { name:'Ánh Sáng',      color:'#fef08a', hex:0xfef08a, popCap:50, passive:'+12% dame vs Tối/Zomb • Giảm 15% đốt/độc', skillName:'Thánh Quang', skillDesc:'Hồi 140HP + 85 Khiên + giải hiệu ứng & 155 chuẩn, choáng 1.1s' },
-  dark:  { name:'Bóng Tối',      color:'#a855f7', hex:0xa855f7, popCap:50, passive:'10% hút máu • +15% dame lên địch Mù/Nguyền/Độc • Sát Thủ vượt sông', skillName:'Nhật Thực', skillDesc:'Hố đen 165 chuẩn + Mù/Nguyền/Độc 3.5s + hồi đội & 3 Bóng Ma' }
+  tech:  { name:'Công Nghệ Cao', color:'#06b6d4', hex:0x06b6d4, popCap:50, passive:'+10% tầm xa • 5 Drone Bom tàng ngắm', skillName:'Oanh Tạc Laser', skillDesc:'3 tia plasma vùng 170 (315 chuẩn AoE • không đánh Thành)' },
+  elem:  { name:'Nguyên Tố',     color:'#f97316', hex:0xf97316, popCap:50, passive:'Đốt+Băng/Gió/Cây +15% • Gọi 3 thú', skillName:'Bão Băng Hỏa', skillDesc:'Thiên thạch + gai băng vùng 175 (210 dame, băng/trói 2.2s, đốt 18/s)' },
+  zomb:  { name:'Zombie',        color:'#84cc16', hex:0x84cc16, popCap:50, passive:'Độc -55% hồi Light • Hồi sinh 1 lần (75%)', skillName:'Đại Dịch', skillDesc:'4 Zombie + 1 Nổ trồi vùng 175 + độc 14 DPS/4.5s & buff 6.5s' },
+  stick: { name:'Người Que',     color:'#facc15', hex:0xfacc15, popCap:80, passive:`80 Quân, +${STICK_GOLD_PER_SEC}v/s • Đào +5% • Kiếm Sĩ vượt sông`, skillName:'Tổng Tiến Công', skillDesc:'Vùng 230: +30% tốc đánh/chạy, +20% dame & hồi 65 HP (7s)' },
+  light: { name:'Ánh Sáng',      color:'#fef08a', hex:0xfef08a, popCap:50, passive:'+15% vs Tối/Zomb • -20% độc/đốt • Kháng thu phục (45%)', skillName:'Thánh Quang', skillDesc:'Vùng 220 hồi 140HP + 125 Khiên • Vùng 175: 180 chuẩn, choáng 1.3s' },
+  dark:  { name:'Bóng Tối',      color:'#a855f7', hex:0xa855f7, popCap:50, passive:'10% hút máu • +15% địch debuff • Thu phục 75% (max 16)', skillName:'Nhật Thực', skillDesc:'Hố đen vùng 175: 165 chuẩn + Mù/Nguyền/Độc 3.5s + 3 Bóng Ma' }
 };
 const MAP_META = {
   default: { name:'Thung Lũng Lục Bảo', desc:'Rừng cỏ, hoa dại 3 màu, biển gỗ, tàn tích đá, sông xanh có lau sậy & đàn chim. Thời tiết: Nắng gió → Mưa rào → Hoàng hôn dịu.' },
@@ -542,68 +547,68 @@ const MAP_META = {
 
 const UNIT_DEFS = {
   tech_miner:    { fac:'tech', group:'econ', role:'Đào', roleCls:'econ', name:'Máy Đào', cost:50, hp:110, dmg:8, def:2, rng:42, spd:95, atkCd:1.1, miner:true, cd:1.6, svg:'miner', desc:'Khai thác vàng tự động' },
-  tech_shield:   { fac:'tech', group:'front', role:'Tank', roleCls:'tank', name:'Khiên Từ', cost:105, hp:305, dmg:19, def:7, rng:46, spd:76, atkCd:1.05, rangedRes:0.30, cd:2.0, svg:'shield', desc:'Giảm 30% sát thương tầm xa' },
-  tech_tank:     { fac:'tech', group:'front', role:'Tank', roleCls:'tank', name:'Xe Tăng', cost:320, hp:490, dmg:54, def:9, rng:215, spd:54, atkCd:1.80, splash:72, pKind:'shell', cd:4.5, svg:'tank', desc:'Máu cao, pháo nổ lan diện rộng' },
-  tech_ak:       { fac:'tech', group:'back', role:'Xa', roleCls:'', name:'Lính AK', cost:95, hp:130, dmg:11, def:2, rng:210, spd:86, atkCd:0.54, antiAir:true, pKind:'bullet', cd:1.8, svg:'gun', desc:'Bắn liên thanh, hạ Drone tốt' },
+  tech_shield:   { fac:'tech', group:'front', role:'Tank', roleCls:'tank', name:'Khiên Từ', cost:105, hp:325, dmg:19, def:7, rng:46, spd:76, atkCd:1.05, rangedRes:0.30, cd:2.0, svg:'shield', desc:'Giảm 30% sát thương tầm xa' },
+  tech_tank:     { fac:'tech', group:'front', role:'Tướng', roleCls:'tank', name:'Xe Tăng', cost:320, hp:620, dmg:74, def:10, rng:215, spd:54, atkCd:1.60, pKind:'shell', isBoss:true, siegeBonus:1.25, cd:4.5, svg:'tank', desc:'Pháo hạng nặng bắn đơn (+25% phá thành)' },
+  tech_ak:       { fac:'tech', group:'back', role:'Xa', roleCls:'', name:'Lính AK', cost:95, hp:130, dmg:12, def:2, rng:210, spd:86, atkCd:0.54, antiAir:true, pKind:'bullet', cd:1.8, svg:'gun', desc:'Bắn liên thanh, hạ Drone tốt' },
   tech_sniper:   { fac:'tech', group:'back', role:'Bắn tỉa', roleCls:'', name:'Xạ Thủ Điện Từ', cost:220, hp:120, dmg:52, def:2, rng:280, spd:74, atkCd:2.05, antiAir:true, armorPierce:0.45, pKind:'laser', cd:3.2, svg:'rifle', desc:'Tầm xa (+10% hệ Tech), xuyên 45% giáp, hạ Drone' },
-  tech_suicide:  { fac:'tech', group:'back', role:'Bay', roleCls:'air', name:'Drone Bom', cost:75, hp:42, dmg:65, def:0, rng:38, spd:150, atkCd:0.5, air:true, suicide:true, splash:65, cd:1.8, svg:'bombDrone', desc:'Bay vượt sông lao vào phát nổ lan' },
+  tech_suicide:  { fac:'tech', group:'back', role:'Bom', roleCls:'air', name:'Drone Ném Bom', cost:75, hp:42, dmg:78, def:0, rng:38, spd:150, atkCd:0.5, air:true, suicide:true, untargetable:true, splash:65, cd:1.8, svg:'bombDrone', desc:'Không thể bị ngắm • Nổ lan 78 • Tối đa 5 con/lượt (hồi 20s)' },
   tech_drone:    { fac:'tech', group:'back', role:'Bay', roleCls:'air', name:'Drone Tia', cost:120, hp:75, dmg:19, def:0, rng:225, spd:115, atkCd:0.88, air:true, antiAir:true, pKind:'laser', cd:2.2, svg:'drone', desc:'Bay vượt sông bắn laser, máu mỏng' },
   tech_summoner: { fac:'tech', group:'back', role:'Gọi', roleCls:'', name:'Kỹ Sư', cost:225, hp:150, dmg:22, def:2, rng:220, spd:78, atkCd:1.25, antiAir:true, pKind:'laser', summon:'min_bot', maxSum:2, cd:3.4, svg:'staff', desc:'Bắn xung & gọi 2 Robot Con' },
 
   elem_miner:    { fac:'elem', group:'econ', role:'Đào', roleCls:'econ', name:'Thợ Đá', cost:50, hp:120, dmg:9, def:2, rng:42, spd:95, atkCd:1.1, miner:true, cd:1.6, svg:'miner', desc:'Khai thác vàng bền bỉ' },
-  elem_rock:     { fac:'elem', group:'front', role:'Tank', roleCls:'tank', name:'Vệ Binh Đá', cost:100, hp:335, dmg:22, def:8, rng:46, spd:72, atkCd:1.1, allRes:0.20, cd:2.0, svg:'shield', desc:'Giáp đá giảm 20% mọi sát thương' },
-  elem_wind:     { fac:'elem', group:'front', role:'Bơi', roleCls:'', name:'Bão Lôi', cost:165, hp:175, dmg:27, def:3, rng:48, spd:138, atkCd:0.9, waterWalker:true, splash:55, knockback:14, dodgeRanged:0.20, cd:2.4, svg:'wind', desc:'Lướt gió vượt sông, đánh lan đẩy lùi, né 20% đòn xa' },
-  elem_titan:    { fac:'elem', group:'front', role:'Tướng', roleCls:'tank', name:'Thần Lửa', cost:300, hp:660, dmg:66, def:10, rng:68, spd:62, atkCd:1.5, splash:95, burnAura:10, cd:4.6, isBoss:true, svg:'boss', desc:'Đánh lan mạnh + aura thiêu đốt' },
-  elem_ice:      { fac:'elem', group:'back', role:'Xa/Bơi', roleCls:'', name:'Xạ Thủ Băng', cost:115, hp:140, dmg:23, def:2, rng:230, spd:86, atkCd:0.90, antiAir:true, waterWalker:true, freezeChance:0.25, freezeSec:1.4, pKind:'ice', cd:2.0, svg:'bow', desc:'Lướt băng qua sông +15% tốc, 25% đóng băng 1.4s' },
-  elem_fire:     { fac:'elem', group:'back', role:'Phép', roleCls:'', name:'Pháp Sư Lửa', cost:170, hp:155, dmg:38, def:2, rng:235, spd:80, atkCd:1.35, antiAir:true, splash:70, burn:13, pKind:'fireball', cd:2.8, svg:'fire', desc:'Cầu lửa lan + thiêu đốt 13 DPS' },
-  elem_summoner: { fac:'elem', group:'back', role:'Gọi', roleCls:'', name:'Triệu Hồi', cost:195, hp:155, dmg:25, def:2, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'fireball', summon:'min_golem', maxSum:2, cd:3.3, svg:'staff', desc:'Gọi 2 Tinh Linh hỗ trợ chiến đấu' },
-  elem_druid:    { fac:'elem', group:'back', role:'Gọi thú', roleCls:'nat', name:'Hiền Giả Cây', cost:235, hp:175, dmg:25, def:4, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'nature', rootChance:0.25, rootSec:1.1, summonList:['min_wolf','min_bear'], maxSum:2, sumInterval:9.0, cd:3.5, svg:'leaf', desc:'Trói chân 1.1s & gọi Sói Xanh / Gấu Cổ Thụ mỗi 9s' },
+  elem_rock:     { fac:'elem', group:'front', role:'Tank', roleCls:'tank', name:'Vệ Binh Đá', cost:100, hp:380, dmg:22, def:8, rng:46, spd:72, atkCd:1.1, allRes:0.25, cd:2.0, svg:'shield', desc:'Giáp đá giảm 25% mọi sát thương' },
+  elem_wind:     { fac:'elem', group:'front', role:'Bơi', roleCls:'', name:'Bão Lôi', cost:155, hp:175, dmg:32, def:3, rng:48, spd:138, atkCd:0.9, waterWalker:true, splash:55, knockback:18, dodgeRanged:0.25, cd:2.4, svg:'wind', desc:'Lướt gió vượt sông, đánh lan đẩy lùi, né 25% xa' },
+  elem_titan:    { fac:'elem', group:'front', role:'Tướng', roleCls:'tank', name:'Thần Lửa', cost:290, hp:700, dmg:78, def:11, rng:68, spd:62, atkCd:1.5, burnAura:14, siegeBonus:1.25, cd:4.6, isBoss:true, svg:'boss', desc:'Đánh đơn cực mạnh + aura đốt 14 DPS (+25% phá thành)' },
+  elem_ice:      { fac:'elem', group:'back', role:'Xa/Bơi', roleCls:'', name:'Xạ Thủ Băng', cost:115, hp:140, dmg:26, def:2, rng:230, spd:86, atkCd:0.90, antiAir:true, waterWalker:true, freezeChance:0.34, freezeSec:1.7, pKind:'ice', cd:2.0, svg:'bow', desc:'Vượt sông, 34% đóng băng 1.7s (+15% vs địch Đốt)' },
+  elem_fire:     { fac:'elem', group:'back', role:'Phép', roleCls:'', name:'Pháp Sư Lửa', cost:160, hp:155, dmg:45, def:2, rng:235, spd:80, atkCd:1.35, antiAir:true, splash:78, burn:15, pKind:'fireball', cd:2.8, svg:'fire', desc:'Cầu lửa lan 78 + thiêu đốt 15 DPS' },
+  elem_summoner: { fac:'elem', group:'back', role:'Gọi', roleCls:'', name:'Triệu Hồi', cost:195, hp:155, dmg:25, def:2, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'fireball', summon:'min_golem', maxSum:3, sumInterval:7.5, cd:3.3, svg:'staff', desc:'Gọi tối đa 3 Tinh Linh mỗi 7.5s' },
+  elem_druid:    { fac:'elem', group:'back', role:'Gọi thú', roleCls:'nat', name:'Hiền Giả Cây', cost:235, hp:175, dmg:25, def:4, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'nature', rootChance:0.32, rootSec:1.4, summonList:['min_wolf','min_bear'], maxSum:3, sumInterval:7.5, cd:3.5, svg:'leaf', desc:'32% trói 1.4s & gọi tối đa 3 Sói/Gấu (+15% vs địch Đốt)' },
 
-  zomb_miner:    { fac:'zomb', group:'econ', role:'Đào', roleCls:'econ', name:'Xác Đào', cost:50, hp:115, dmg:9, def:1, rng:42, spd:95, atkCd:1.1, miner:true, cd:1.6, svg:'miner', desc:'Khai thác vàng' },
-  zomb_basic:    { fac:'zomb', group:'front', role:'Bơi', roleCls:'', name:'Zombie', cost:50, hp:120, dmg:17, def:1, rng:42, spd:110, atkCd:0.84, waterWalker:true, poison:8, cd:1.1, svg:'skull', desc:'Lội sông nhanh +15% tốc, độc 8 DPS' },
-  zomb_boom:     { fac:'zomb', group:'front', role:'Nổ', roleCls:'tank', name:'Zombie Nổ', cost:85, hp:110, dmg:82, def:0, rng:40, spd:125, atkCd:0.5, suicide:true, splash:85, cd:1.8, svg:'bombDrone', desc:'Lao vào nổ lan 82 sát thương' },
-  zomb_brute:    { fac:'zomb', group:'front', role:'Tank', roleCls:'tank', name:'Xác Giáp Sắt', cost:145, hp:350, dmg:24, def:8, rng:46, spd:76, atkCd:1.1, rangedRes:0.28, regen:6, cd:2.6, svg:'brute', desc:'-28% sát thương xa, hồi 6 HP/s ngoài giao tranh' },
-  zomb_titan:    { fac:'zomb', group:'front', role:'Tướng', roleCls:'tank', name:'Quái Khổng Lồ', cost:290, hp:650, dmg:60, def:8, rng:66, spd:64, atkCd:1.45, splash:85, healOnKill:35, poison:9, cd:4.5, isBoss:true, svg:'boss', desc:'Hồi +35 máu mỗi lần hạ gục lính' },
-  zomb_vamp:     { fac:'zomb', group:'front', role:'Hút máu', roleCls:'', name:'Ma Cà Rồng Đêm', cost:195, hp:195, dmg:28, def:3, rng:48, spd:132, atkCd:0.82, lifesteal:0.22, poison:9, cd:2.8, svg:'fang', desc:'Hút 22% máu, độc rút máu 9 DPS' },
-  zomb_spit:     { fac:'zomb', group:'back', role:'Xa', roleCls:'', name:'Phun Độc', cost:105, hp:135, dmg:20, def:1, rng:220, spd:86, atkCd:1.0, antiAir:true, poison:12, pKind:'poison', cd:2.0, svg:'flask', desc:'Độc 12 DPS & -25% hồi máu, bắn Drone' },
-  zomb_necro:    { fac:'zomb', group:'back', role:'Gọi', roleCls:'', name:'Gọi Hồn', cost:205, hp:155, dmg:24, def:2, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'poison', summon:'min_zomb', maxSum:3, poison:10, cd:3.3, svg:'staff', desc:'Gọi tối đa 3 Tiểu Zombie cùng lúc' },
+  zomb_miner:    { fac:'zomb', group:'econ', role:'Đào', roleCls:'econ', name:'Xác Đào', cost:50, hp:115, dmg:9, def:1, rng:42, spd:95, atkCd:1.1, miner:true, cd:1.6, svg:'miner', desc:'Khai thác vàng • Hồi sinh 1 lần (75%)' },
+  zomb_basic:    { fac:'zomb', group:'front', role:'Bơi', roleCls:'', name:'Zombie', cost:50, hp:120, dmg:17, def:1, rng:42, spd:110, atkCd:0.84, waterWalker:true, poison:7, cd:1.1, svg:'skull', desc:'Vượt sông, độc 7 DPS • Hồi sinh 1 lần (75%)' },
+  zomb_boom:     { fac:'zomb', group:'front', role:'Nổ', roleCls:'tank', name:'Zombie Nổ', cost:85, hp:110, dmg:82, def:0, rng:40, spd:125, atkCd:0.5, suicide:true, splash:85, cd:1.8, svg:'bombDrone', desc:'Lao vào nổ lan 82 sát thương (ko hồi sinh)' },
+  zomb_brute:    { fac:'zomb', group:'front', role:'Tank', roleCls:'tank', name:'Xác Giáp Sắt', cost:145, hp:290, dmg:24, def:8, rng:46, spd:76, atkCd:1.1, rangedRes:0.28, regen:5, cd:2.6, svg:'brute', desc:'-28% dame xa, hồi 5 HP/s • Hồi sinh 1 lần (75%)' },
+  zomb_titan:    { fac:'zomb', group:'front', role:'Tướng', roleCls:'tank', name:'Quái Khổng Lồ', cost:290, hp:650, dmg:60, def:8, rng:66, spd:64, atkCd:1.45, healOnKill:35, poison:8, siegeBonus:1.25, cd:4.5, isBoss:true, svg:'boss', desc:'Đánh đơn (+25% phá thành), hồi 35 HP/kill • Hồi sinh 75%' },
+  zomb_vamp:     { fac:'zomb', group:'front', role:'Hút máu', roleCls:'', name:'Ma Cà Rồng Đêm', cost:195, hp:195, dmg:28, def:3, rng:48, spd:132, atkCd:0.82, lifesteal:0.22, poison:8, cd:2.8, svg:'fang', desc:'Hút 22% máu, độc 8 DPS • Hồi sinh 1 lần (75%)' },
+  zomb_spit:     { fac:'zomb', group:'back', role:'Xa', roleCls:'', name:'Phun Độc', cost:105, hp:135, dmg:20, def:1, rng:220, spd:86, atkCd:1.0, antiAir:true, poison:10, pKind:'poison', cd:2.0, svg:'flask', desc:'Độc 10 DPS, -25% hồi máu (-55% lên Ánh Sáng)' },
+  zomb_necro:    { fac:'zomb', group:'back', role:'Gọi', roleCls:'', name:'Gọi Hồn', cost:205, hp:155, dmg:24, def:2, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'poison', summon:'min_zomb', maxSum:3, poison:9, cd:3.3, svg:'staff', desc:'Gọi tối đa 3 Tiểu Zombie • Hồi sinh 1 lần (75%)' },
 
-  stick_miner:    { fac:'stick', group:'econ', role:'Đào', roleCls:'econ', name:'Thợ Vàng', cost:50, hp:115, dmg:9, def:2, rng:42, spd:98, atkCd:1.05, miner:true, cd:1.5, svg:'miner', desc:'Khai thác vàng nhanh' },
+  stick_miner:    { fac:'stick', group:'econ', role:'Đào', roleCls:'econ', name:'Thợ Vàng', cost:50, hp:115, dmg:9, def:2, rng:42, spd:98, atkCd:1.05, miner:true, mineSpeedMult:1.05, cd:1.5, svg:'miner', desc:'Đào vàng nhanh hơn +5%' },
   stick_sword:    { fac:'stick', group:'front', role:'Bơi', roleCls:'', name:'Kiếm Sĩ', cost:50, hp:135, dmg:20, def:2, rng:44, spd:114, atkCd:0.70, waterWalker:true, cd:1.15, svg:'sword', desc:'Khinh công vượt sông +15% tốc, đánh nhanh' },
   stick_spear:    { fac:'stick', group:'front', role:'Tank', roleCls:'tank', name:'Khiên Giáo', cost:105, hp:300, dmg:25, def:7, rng:52, spd:86, atkCd:1.0, rangedRes:0.35, thorns:0.15, cd:1.9, svg:'shield', desc:'Giảm 35% sát thương xa, phản 15% cận chiến' },
-  stick_giant:    { fac:'stick', group:'front', role:'Tướng', roleCls:'tank', name:'Khổng Lồ', cost:305, hp:660, dmg:63, def:9, rng:70, spd:64, atkCd:1.52, splash:88, knockback:38, cd:4.5, isBoss:true, svg:'boss', desc:'Máu 660, đập chùy lan đẩy lùi mạnh' },
+  stick_giant:    { fac:'stick', group:'front', role:'Tướng', roleCls:'tank', name:'Khổng Lồ', cost:305, hp:660, dmg:63, def:9, rng:70, spd:64, atkCd:1.52, knockback:38, siegeBonus:1.25, cd:4.5, isBoss:true, svg:'boss', desc:'Máu 660, đập chùy đơn đẩy lùi mạnh (+25% phá thành)' },
   stick_arch:     { fac:'stick', group:'back', role:'Xa', roleCls:'', name:'Cung Thủ', cost:105, hp:130, dmg:24, def:2, rng:245, spd:90, atkCd:0.92, antiAir:true, airBonus:1.20, pKind:'arrow', cd:1.8, svg:'bow', desc:'Tầm xa, +20% sát thương lên Drone' },
   stick_ninja:    { fac:'stick', group:'back', role:'Bơi/Xa', roleCls:'', name:'Sát Thủ Phi Tiêu', cost:165, hp:130, dmg:25, def:2, rng:195, spd:134, atkCd:0.72, antiAir:true, waterWalker:true, dodgeRanged:0.15, pKind:'shuriken', cd:2.3, svg:'shuriken', desc:'Phi tiêu nhanh, vượt sông, né 15% đòn xa' },
-  stick_mage:     { fac:'stick', group:'back', role:'Gọi', roleCls:'', name:'Phù Thủy', cost:210, hp:150, dmg:33, def:2, rng:230, spd:80, atkCd:1.3, antiAir:true, splash:76, knockback:28, pKind:'fireball', summon:'min_stick', maxSum:2, cd:3.3, svg:'staff', desc:'Sóng nổ đẩy lùi & gọi 2 Đệ Tử' },
-  stick_catapult: { fac:'stick', group:'back', role:'Pháo', roleCls:'tank', name:'Titan Pháo Đá', cost:335, hp:460, dmg:78, def:6, rng:310, spd:44, atkCd:2.45, minRange:85, splash:88, stunSec:0.65, knockback:26, pKind:'boulder', cd:5.0, isBoss:true, svg:'catapult', desc:'Tầm 310 AoE choáng; yếu khi bị áp sát <85' },
+  stick_mage:     { fac:'stick', group:'back', role:'Gọi', roleCls:'', name:'Phù Thủy', cost:210, hp:150, dmg:33, def:2, rng:230, spd:80, atkCd:1.3, antiAir:true, splash:76, knockback:28, pKind:'fireball', summon:'min_stick', maxSum:2, cd:3.3, svg:'staff', desc:'Sóng nổ lan đẩy lùi & gọi 2 Đệ Tử' },
+  stick_catapult: { fac:'stick', group:'back', role:'Pháo', roleCls:'tank', name:'Titan Pháo Đá', cost:335, hp:460, dmg:78, def:6, rng:310, spd:44, atkCd:2.45, minRange:85, stunSec:0.65, knockback:26, siegeBonus:1.25, pKind:'boulder', cd:5.0, isBoss:true, svg:'catapult', desc:'Tầm 310 bắn đá đơn choáng (+25% phá thành)' },
 
   light_miner:    { fac:'light', group:'econ', role:'Đào', roleCls:'econ', name:'Khai Quang', cost:50, hp:125, dmg:8, def:2, rng:40, spd:96, atkCd:1.05, miner:true, mineAmt:5, carryMax:20, mineAura:0.10, cd:1.6, svg:'miner', desc:'Mang 20 vàng & +10% tốc đào cho đồng minh cạnh' },
-  light_footman:  { fac:'light', group:'front', role:'Cận', roleCls:'', name:'Vệ Binh', cost:55, hp:165, dmg:21, def:5, rng:45, spd:104, atkCd:0.85, trueBonusEvery4:15, cd:1.4, svg:'sword', desc:'Đòn thứ 4 gây +15 sát thương chuẩn' },
-  light_duelist:  { fac:'light', group:'front', role:'Bơi', roleCls:'', name:'Quang Tốc', cost:165, hp:175, dmg:30, def:3, rng:48, spd:142, atkCd:0.68, waterWalker:true, dashRange:[140,220], dashMult:1.35, dashShield:35, skillCd:7.5, cd:2.8, svg:'dagger', desc:'Lướt sáng vượt sông +15% tốc, lướt áp sát chuẩn' },
-  light_paladin:  { fac:'light', group:'front', role:'Tank', roleCls:'tank', name:'Thánh Kỵ Sĩ', cost:240, hp:425, dmg:29, def:10, rng:52, spd:72, atkCd:1.15, rangedRes:0.30, shieldSelf:110, shieldAlly:55, skillCd:10.5, cd:3.8, svg:'shield', desc:'Bật khiên 110 HP & 55 HP cho đồng minh' },
-  light_archangel:{ fac:'light', group:'front', role:'Tướng', roleCls:'tank', name:'Thiên Thần', cost:395, hp:670, dmg:52, def:10, rng:165, spd:68, atkCd:1.45, antiAir:true, splash:96, trueDmg:true, healAura:11, knockback:26, pKind:'starOrb', cd:5.5, isBoss:true, svg:'angel', desc:'Hồi 11 HP/s đồng minh, đánh lan sát thương chuẩn' },
-  light_archer:   { fac:'light', group:'back', role:'Xa', roleCls:'', name:'Xạ Thủ Dương', cost:110, hp:135, dmg:23, def:2, rng:240, spd:88, atkCd:0.95, antiAir:true, revealMarkSec:3.0, pKind:'lightArrow', cd:2.0, svg:'bow', desc:'Đánh dấu địch (+15% dame) & phá tàng hình' },
-  light_priest:   { fac:'light', group:'back', role:'Hỗ trợ', roleCls:'', name:'Tư Tế Sáng', cost:145, hp:145, dmg:14, def:3, rng:215, spd:82, atkCd:1.4, antiAir:true, healCd:6.5, healAmt:40, pKind:'lightArrow', cd:2.6, svg:'cross', desc:'Hồi 40 HP + giải hiệu ứng xấu cho 3 đồng minh' },
-  light_mage:     { fac:'light', group:'back', role:'Phép', roleCls:'', name:'Pháp Sư Tinh', cost:240, hp:145, dmg:31, def:2, rng:235, spd:78, atkCd:1.60, antiAir:true, splash:80, stunSec:0.75, trueDmg:true, pKind:'starOrb', cd:3.5, svg:'sun', desc:'Cột sáng AoE sát thương chuẩn & Choáng 0.75s' },
+  light_footman:  { fac:'light', group:'front', role:'Cận', roleCls:'', name:'Vệ Binh', cost:50, hp:165, dmg:21, def:5, rng:45, spd:104, atkCd:0.85, trueBonusEvery4:22, cd:1.4, svg:'sword', desc:'Đòn thứ 4 gây +22 sát thương chuẩn' },
+  light_duelist:  { fac:'light', group:'front', role:'Bơi', roleCls:'', name:'Quang Tốc', cost:165, hp:175, dmg:35, def:3, rng:48, spd:142, atkCd:0.68, waterWalker:true, dashRange:[140,220], dashMult:1.35, dashShield:60, skillCd:7.5, cd:2.8, svg:'dagger', desc:'Lướt sáng vượt sông +15% tốc, lướt tạo 60 khiên' },
+  light_paladin:  { fac:'light', group:'front', role:'Tank', roleCls:'tank', name:'Thánh Kỵ Sĩ', cost:225, hp:450, dmg:29, def:10, rng:52, spd:72, atkCd:1.15, rangedRes:0.30, shieldSelf:170, shieldAlly:85, shieldCount:3, skillCd:9.0, cd:3.8, svg:'shield', desc:'Bật khiên 170 HP & 85 HP cho 3 đồng minh' },
+  light_archangel:{ fac:'light', group:'front', role:'Tướng', roleCls:'tank', name:'Thiên Thần', cost:330, hp:700, dmg:68, def:11, rng:165, spd:68, atkCd:1.45, antiAir:true, trueDmg:true, healAura:12, shieldAura:10, knockback:26, siegeBonus:1.25, pKind:'starOrb', cd:5.5, isBoss:true, svg:'angel', desc:'Bắn đơn chuẩn, hồi 12 HP/s & +10 khiên/s đồng minh' },
+  light_archer:   { fac:'light', group:'back', role:'Xa', roleCls:'', name:'Xạ Thủ Dương', cost:110, hp:135, dmg:26, def:2, rng:240, spd:88, atkCd:0.95, antiAir:true, revealMarkSec:3.5, pKind:'lightArrow', cd:2.0, svg:'bow', desc:'Đánh dấu địch (+18% dame) & phá tàng hình 3.5s' },
+  light_priest:   { fac:'light', group:'back', role:'Hỗ trợ', roleCls:'', name:'Tư Tế Sáng', cost:135, hp:145, dmg:14, def:3, rng:215, spd:82, atkCd:1.4, antiAir:true, healCd:5.5, healAmt:45, healShield:30, pKind:'lightArrow', cd:2.6, svg:'cross', desc:'Hồi 45 HP + 30 Khiên + giải độc cho 3 đồng minh' },
+  light_mage:     { fac:'light', group:'back', role:'Phép', roleCls:'', name:'Pháp Sư Tinh', cost:215, hp:145, dmg:38, def:2, rng:235, spd:78, atkCd:1.60, antiAir:true, splash:80, stunSec:0.85, trueDmg:true, pKind:'starOrb', cd:3.5, svg:'sun', desc:'Cột sáng lan 80 sát thương chuẩn & choáng 0.85s' },
 
   dark_miner:     { fac:'dark', group:'econ', role:'Đào', roleCls:'econ', name:'Nô Lệ Tối', cost:45, hp:100, dmg:10, def:1, rng:40, spd:108, atkCd:1.0, miner:true, mineAmt:5, carryMax:20, lowHpDodge:0.25, cd:1.4, svg:'miner', desc:'Rẻ & nhanh; dưới 50% HP né 25% đòn xa' },
   dark_stalker:   { fac:'dark', group:'front', role:'Cận', roleCls:'', name:'Kỵ Bóng Đêm', cost:55, hp:140, dmg:21, def:2, rng:44, spd:112, atkCd:0.78, lifesteal:0.16, cd:1.3, svg:'sword', desc:'Cơ động áp sát, hút 16% máu' },
   dark_assassin:  { fac:'dark', group:'front', role:'Bơi', roleCls:'', name:'Sát Thủ Ma', cost:185, hp:145, dmg:33, def:2, rng:46, spd:138, atkCd:0.78, waterWalker:true, stealth:true, ambushMult:1.75, cd:2.8, svg:'dagger', desc:'Tàng hình, vượt sông +15% tốc, chí mạng 175%' },
-  dark_reaver:    { fac:'dark', group:'front', role:'Tank', roleCls:'tank', name:'Huyết Kỵ Sĩ', cost:235, hp:410, dmg:34, def:8, rng:54, spd:76, atkCd:1.08, splash:60, lifesteal:0.24, berserkLowHp:0.32, cd:3.8, svg:'scythe', desc:'Đánh lan hút 24% máu; <30% HP tăng +32% tốc đánh' },
-  dark_overlord:  { fac:'dark', group:'front', role:'Tướng', roleCls:'tank', name:'Ma Vương', cost:400, hp:670, dmg:60, def:10, rng:72, spd:68, atkCd:1.48, splash:85, eclipseRadius:220, eclipseDps:16, eclipseSec:4.0, eclipseLifesteal:0.25, skillCd:15.0, cd:5.8, isBoss:true, svg:'demon', desc:'Nhật Thực Mù + rút 16 DPS/4s & hút máu (có trần)' },
+  dark_reaver:    { fac:'dark', group:'front', role:'Tank', roleCls:'tank', name:'Huyết Kỵ Sĩ', cost:235, hp:410, dmg:34, def:8, rng:54, spd:76, atkCd:1.08, lifesteal:0.24, berserkLowHp:0.32, cd:3.8, svg:'scythe', desc:'Chém đơn hút 24% máu; <30% HP +32% tốc đánh' },
+  dark_overlord:  { fac:'dark', group:'front', role:'Tướng', roleCls:'tank', name:'Ma Vương', cost:400, hp:670, dmg:60, def:10, rng:72, spd:68, atkCd:1.48, eclipseRadius:220, eclipseDps:14, eclipseSec:4.0, eclipseLifesteal:0.25, skillCd:15.0, siegeBonus:1.25, cd:5.8, isBoss:true, svg:'demon', desc:'Chém đơn (+25% phá thành), Nhật Thực vùng 220' },
   dark_archer:    { fac:'dark', group:'back', role:'Xa', roleCls:'', name:'Xạ Thủ Tối', cost:110, hp:125, dmg:23, def:1, rng:235, spd:88, atkCd:0.90, antiAir:true, blindChance:0.30, blindSec:2.5, pKind:'darkArrow', cd:1.9, svg:'bow', desc:'30% gây Mù (-25% sát thương địch), bắn Drone' },
-  dark_warlock:   { fac:'dark', group:'back', role:'Nguyền', roleCls:'', name:'Nguyền Rủa', cost:140, hp:135, dmg:15, def:2, rng:220, spd:82, atkCd:1.25, antiAir:true, splash:65, curseRadius:130, pKind:'curseOrb', cd:2.5, svg:'flask', desc:'Yểm bùa vùng 130: -30% Giáp & -35% hồi máu' },
-  dark_necro:     { fac:'dark', group:'back', role:'Gọi', roleCls:'', name:'Chiêu Hồn', cost:220, hp:150, dmg:27, def:2, rng:225, spd:78, atkCd:1.30, antiAir:true, dotDps:13, dotSec:4.0, summon:'min_wraith', maxSum:2, pKind:'voidBolt', cd:3.4, svg:'skull', desc:'Rút 13 DPS/4s & gọi 2 Bóng Ma Hư Không' },
+  dark_warlock:   { fac:'dark', group:'back', role:'Nguyền', roleCls:'', name:'Nguyền Rủa', cost:140, hp:135, dmg:15, def:2, rng:220, spd:82, atkCd:1.25, antiAir:true, splash:65, curseRadius:130, pKind:'curseOrb', cd:2.5, svg:'flask', desc:'Đánh lan 65 & yểm bùa vùng 130 (-30% Giáp, -35% hồi)' },
+  dark_necro:     { fac:'dark', group:'back', role:'Gọi', roleCls:'', name:'Chiêu Hồn', cost:220, hp:150, dmg:27, def:2, rng:225, spd:78, atkCd:1.30, antiAir:true, dotDps:11, dotSec:4.0, summon:'min_wraith', maxSum:2, pKind:'voidBolt', cd:3.4, svg:'skull', desc:'Rút 11 DPS/4s & gọi 2 Bóng Ma Hư Không' },
 
   min_bot:   { fac:'tech',  name:'Robot Con',        hp:75,  dmg:14, def:1, rng:38, spd:125, atkCd:0.75, isMinion:true },
-  min_golem: { fac:'elem',  name:'Tinh Linh',        hp:82,  dmg:14, def:2, rng:38, spd:122, atkCd:0.78, isMinion:true },
-  min_wolf:  { fac:'elem',  name:'Sói Xanh',         hp:85,  dmg:15, def:1, rng:40, spd:145, atkCd:0.68, waterWalker:true, bleedDps:6, bleedSec:2.5, isMinion:true, isBeast:'wolf' },
-  min_bear:  { fac:'elem',  name:'Gấu Cổ Thụ',       hp:150, dmg:19, def:4, rng:44, spd:92,  atkCd:1.15, waterWalker:true, knockback:18, stunSec:0.45, isMinion:true, isBeast:'bear' },
-  min_zomb:  { fac:'zomb',  name:'Tiểu Zomb',        hp:72,  dmg:13, def:1, rng:36, spd:128, atkCd:0.74, poison:7, isMinion:true },
+  min_golem: { fac:'elem',  name:'Tinh Linh',        hp:105, dmg:17, def:3, rng:38, spd:122, atkCd:0.78, isMinion:true },
+  min_wolf:  { fac:'elem',  name:'Sói Xanh',         hp:105, dmg:18, def:1, rng:40, spd:148, atkCd:0.68, waterWalker:true, bleedDps:8, bleedSec:2.5, isMinion:true, isBeast:'wolf' },
+  min_bear:  { fac:'elem',  name:'Gấu Cổ Thụ',       hp:185, dmg:24, def:5, rng:44, spd:92,  atkCd:1.15, waterWalker:true, knockback:18, stunSec:0.6, isMinion:true, isBeast:'bear' },
+  min_zomb:  { fac:'zomb',  name:'Tiểu Zomb',        hp:72,  dmg:13, def:1, rng:36, spd:128, atkCd:0.74, poison:6, isMinion:true },
   min_stick: { fac:'stick', name:'Đệ Tử',            hp:78,  dmg:14, def:1, rng:38, spd:125, atkCd:0.75, isMinion:true },
   min_wraith:{ fac:'dark',  name:'Bóng Ma Hư Không', hp:76,  dmg:14, def:1, rng:40, spd:130, atkCd:0.75, lifesteal:0.14, isMinion:true },
-  npc_guard: { fac:'zomb',  name:'Quái Trung Tâm',   hp:145, dmg:17, def:2, rng:44, spd:92,  atkCd:0.95, poison:8, bounty:18, isNpc:true },
-  npc_boss:  { fac:'zomb',  name:'Boss Trung Tâm',   hp:540, dmg:46, def:6, rng:62, spd:76,  atkCd:1.30, splash:70, poison:10, bounty:75, isNpc:true, isBoss:true }
+  npc_guard: { fac:'zomb',  name:'Quái Trung Tâm',   hp:145, dmg:17, def:2, rng:44, spd:92,  atkCd:0.95, poison:7, bounty:18, isNpc:true },
+  npc_boss:  { fac:'zomb',  name:'Boss Trung Tâm',   hp:540, dmg:46, def:6, rng:62, spd:76,  atkCd:1.30, poison:9, bounty:75, isNpc:true, isBoss:true }
 };
 const UNIT_KEYS = Object.keys(UNIT_DEFS);
 
@@ -1318,6 +1323,20 @@ function isAllyTeam(a, b) {
 function isEnemyTeam(a, b) { return !isAllyTeam(a, b); }
 function getPopCap(fac) { return FACTION_META[fac] ? FACTION_META[fac].popCap : 50; }
 function countPop(slot) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && !SIM.units[i].isMinion) n++; return n; }
+function countConverted(slot) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && SIM.units[i]._converted) n++; return n; }
+function countUnitType(slot, type) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && SIM.units[i].type === type && SIM.units[i].hp > 0) n++; return n; }
+function isUltPosBlockedByFort(wx, wz, casterSlot) {
+  const cp = SIM.players[casterSlot];
+  const rad = (cp && ULT_RADII[cp.faction]) ? ULT_RADII[cp.faction] : 175;
+  const minDist = rad + 120;
+  for (let i = 0; i < SIM.players.length; i++) {
+    const ep = SIM.players[i];
+    if (ep.active && ep.alive && isEnemyTeam(casterSlot, ep.slot)) {
+      if (Math.hypot(ep.x - wx, ep.z - wz) < minDist) return true;
+    }
+  }
+  return false;
+}
 function pushSyncedUltFx(fac, x, z, slot) { SIM.fxSeq++; SIM.recentFx.push({ seq:SIM.fxSeq, fac, x:Math.round(x), z:Math.round(z), slot }); if (SIM.recentFx.length > 4) SIM.recentFx.shift(); }
 function pushSyncedEvtProj(kind, x1, y1, z1, x2, y2, z2, color) {
   if (APP.isSolo || !NET.isHost()) return;
@@ -1349,7 +1368,8 @@ function initSimulation() {
     gold: (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 345 : 300)),
     hp:s.occupied?2600:0, maxHp:2600, ring1Hp:0, ring1Max:950, ring2Hp:0, ring2Max:1450,
     stance:'attack', targetSlot:-1, priorityPt:null,
-    upgrades:{ atk:0, arm:0, mine:0 }, skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0, alive:s.occupied
+    upgrades:{ atk:0, arm:0, mine:0 }, skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
+    bombWaveUsed:0, bombWaveCd:0, alive:s.occupied
   }));
   SIM.mines = [];
   CORNER_POS.forEach((c, idx) => {
@@ -1365,7 +1385,14 @@ function initSimulation() {
     if (!p.active) return; const f = p.faction;
     spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?80:-80), p.z+(p.z<HALF_MAP?40:-40));
     spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?40:-40), p.z+(p.z<HALF_MAP?80:-80));
-    if (p.isBot && SIM.botDiff==='nightmare') spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?68:-68), p.z+(p.z<HALF_MAP?68:-68));
+    if (p.isBot && SIM.botDiff==='insane') {
+      const bm = { tech:'tech_ak', elem:'elem_ice', zomb:'zomb_basic', stick:'stick_sword', light:'light_footman', dark:'dark_stalker' };
+      spawnUnit(p.slot, bm[f] || (f+'_miner'), p.x+(p.x<HALF_MAP?95:-95), p.z+(p.z<HALF_MAP?95:-95));
+    } else if (p.isBot && SIM.botDiff==='nightmare') {
+      spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?68:-68), p.z+(p.z<HALF_MAP?68:-68));
+      const tm = { tech:'tech_shield', elem:'elem_rock', zomb:'zomb_brute', stick:'stick_spear', light:'light_paladin', dark:'dark_reaver' };
+      spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x+(p.x<HALF_MAP?108:-108), p.z+(p.z<HALF_MAP?108:-108));
+    }
   });
   if (SIM.map === 'default') {
     SHIELD_TOWERS.forEach(st => {
@@ -1385,8 +1412,9 @@ function spawnUnit(team, type, x, z, ownerId) {
     hp:Math.round(def.hp*armMult), maxHp:Math.round(def.hp*armMult), shieldHp:0,
     atkTimer:Math.random()*0.4, sumTimer:2.5, skillTimer:2.0, auraTick:0, hitCount:0,
     _atkAnim:0, _hitFlash:0, _recoil:0, _emergeT:0, _sumIdx:0, _hurtT:0,
-    freezeTimer:0, stunTimer:0, rootTimer:0, burnTimer:0, burnDps:0, poisonTimer:0, poisonDps:0,
+    freezeTimer:0, stunTimer:0, rootTimer:0, burnTimer:0, burnDps:0, poisonTimer:0, poisonDps:0, poisonFromZomb:false,
     blindTimer:0, curseTimer:0, revealedMark:0, stealthed:!!def.stealth, berserkCd:0, berserkBuff:0,
+    revived:false, _converted:false, powerMult:1.0, _deathHandled:false, _lastDmgTeam:-1, unitBuffTimer:0,
     retreatTimer:0, carry:0, ownerId:ownerId||0, isMinion:!!def.isMinion,
     homeX:null, homeZ:null, vx:0, vz:0, anim:Math.random()*6, _meleePressured:false, _roamSlot:-1
   };
@@ -1404,6 +1432,10 @@ function cmdBuy(type) {
   const now = performance.now(); if (unitCooldowns[type] && now < unitCooldowns[type]) return;
   if (me.gold < def.cost) return showToast('Không đủ vàng!');
   if (countPop(APP.mySlot) >= getPopCap(me.faction)) return showToast('Đã đạt giới hạn quân!');
+  if (type === 'tech_suicide') {
+    if (me.bombWaveCd > 0) return showToast(`Lượt Drone Ném Bom đang hồi (${Math.ceil(me.bombWaveCd)}s)!`);
+    if (me.bombWaveUsed >= TECH_BOMB_MAX || countUnitType(APP.mySlot, 'tech_suicide') >= TECH_BOMB_MAX) return showToast(`Tối đa ${TECH_BOMB_MAX} Drone Ném Bom mỗi lượt!`);
+  }
   unitCooldowns[type] = now + (def.cd || 1.5)*1000; SFX.play('coin', 80); sendCommand('buy', type);
 }
 function cmdBuild(kind) {
@@ -1429,10 +1461,11 @@ function cmdSkill() {
   ab.textContent = `Ngắm ${FACTION_META[me.faction].skillName} — Chuột phải (hoặc chạm) để thả • Esc / Chuột trái để hủy`;
   ab.style.display = 'block';
   if (R3.ultReticle) {
-    const rad = ULT_RADII[me.faction] || 250;
+    const rad = ULT_RADII[me.faction] || 175;
     R3.ultReticle.scale.set(rad, 1, rad);
     R3.ultReticle.position.set(R3.camTarget.x, 2.2, R3.camTarget.z);
     R3.ultReticle.visible = true;
+    updateUltReticleVisual(R3.camTarget.x, R3.camTarget.z);
   }
 }
 function cancelUltAim() {
@@ -1441,9 +1474,32 @@ function cancelUltAim() {
   const ab = document.getElementById('aimBanner'); if (ab) ab.style.display = 'none';
   if (R3.ultReticle) R3.ultReticle.visible = false;
 }
+function updateUltReticleVisual(wx, wz) {
+  if (!R3.ultReticle) return;
+  const blocked = isUltPosBlockedByFort(wx, wz, APP.mySlot);
+  const ud = R3.ultReticle.userData;
+  if (ud && ud.fillMat && ud.ringMat && ud.runeMat) {
+    ud.fillMat.color.setHex(blocked ? 0x64748b : 0xef4444);
+    ud.ringMat.color.setHex(blocked ? 0xfb923c : 0xf87171);
+    ud.runeMat.color.setHex(blocked ? 0xfdba74 : 0xfca5a5);
+  }
+  const ab = document.getElementById('aimBanner'), me = SIM.players[APP.mySlot];
+  if (ab && R3.aimingUlt && me) {
+    ab.textContent = blocked
+      ? 'Không thể thả Tuyệt Chiêu vào Thành địch!'
+      : `Ngắm ${FACTION_META[me.faction].skillName} — Chuột phải (hoặc chạm) để thả • Esc / Chuột trái để hủy`;
+  }
+}
 function fireUltAt(wx, wz) {
+  const cx = Math.max(90, Math.min(MAP_SIZE - 90, wx)), cz = Math.max(90, Math.min(MAP_SIZE - 90, wz));
+  if (isUltPosBlockedByFort(cx, cz, APP.mySlot)) {
+    SFX.play('alert', 120);
+    showToast('Không thể thả Tuyệt Chiêu vào Thành địch!');
+    updateUltReticleVisual(cx, cz);
+    return;
+  }
   cancelUltAim();
-  sendCommand('skill', { x: Math.max(90, Math.min(MAP_SIZE-90, wx)), z: Math.max(90, Math.min(MAP_SIZE-90, wz)) });
+  sendCommand('skill', { x: cx, z: cz });
 }
 function cmdStance(st) {
   SFX.init(); document.querySelectorAll('.st-btn').forEach(b => b.classList.remove('active'));
@@ -1465,6 +1521,11 @@ function applyPlayerCommand(slot, type, data) {
   if (type === 'buy') {
     const def = UNIT_DEFS[data]; if (!def || def.fac !== p.faction || def.isNpc || def.isMinion || !def.cost) return;
     if (p.gold < def.cost || countPop(slot) >= getPopCap(p.faction)) return;
+    if (data === 'tech_suicide') {
+      if (p.bombWaveCd > 0 || p.bombWaveUsed >= TECH_BOMB_MAX || countUnitType(slot, 'tech_suicide') >= TECH_BOMB_MAX) return;
+      p.bombWaveUsed++;
+      if (p.bombWaveUsed >= TECH_BOMB_MAX) { p.bombWaveCd = TECH_BOMB_WAVE_CD; p.bombWaveUsed = 0; }
+    }
     p.gold -= def.cost; const sx = p.x<HALF_MAP?1:-1, sz = p.z<HALF_MAP?1:-1;
     spawnUnit(slot, data, p.x + sx*(75+Math.random()*55), p.z + sz*(75+Math.random()*55));
   } else if (type === 'build') {
@@ -1488,97 +1549,105 @@ function applyPlayerCommand(slot, type, data) {
   else if (type==='retreat') { SIM.units.forEach(u=>{if(u.team===slot&&!UNIT_DEFS[u.type].miner)u.retreatTimer=8.0;}); }
   else if (type==='rally') { p.priorityPt={x:data.x,z:data.z}; p.stance='attack'; }
   else if (type==='skill' && p.skillCd <= 0) {
+    const customTgt = (data && typeof data.x === 'number' && typeof data.z === 'number')
+      ? { x: Math.max(90,Math.min(MAP_SIZE-90,data.x)), z: Math.max(90,Math.min(MAP_SIZE-90,data.z)) }
+      : findBestUltTarget(p);
+    if (!customTgt || isUltPosBlockedByFort(customTgt.x, customTgt.z, slot)) return; // Chặn cứng không trừ skillCd!
     p.skillCd = ULT_COOLDOWN;
-    const customTgt = (data && typeof data.x === 'number' && typeof data.z === 'number') ? { x: Math.max(90,Math.min(MAP_SIZE-90,data.x)), z: Math.max(90,Math.min(MAP_SIZE-90,data.z)) } : null;
     triggerCommanderSkill(p, customTgt);
   }
 }
 
 function findBestUltTarget(p) {
+  const f = p.faction, rad = ULT_RADII[f] || 175;
   let tx = CENTER_POS.x, tz = CENTER_POS.z, bestScore = -1;
+  if (f === 'stick' || f === 'light') {
+    // Bot Stick / Light: quét cụm ĐỒNG MINH đang giao tranh ngoài vùng cấm Thành địch
+    const scanR = f === 'stick' ? 230 : 220;
+    for (let i = 0; i < SIM.units.length; i++) {
+      const a = SIM.units[i]; if (!isAllyTeam(p.slot, a.team) || isUltPosBlockedByFort(a.x, a.z, p.slot)) continue;
+      let score = 0; let nearEnemy = false;
+      SPATIAL.queryRadius(a.x, a.z, scanR, NEAR_BUF);
+      for (let j = 0; j < NEAR_BUF.length; j++) {
+        const o = NEAR_BUF[j];
+        if (isAllyTeam(p.slot, o.team)) score += 1.5 + (UNIT_DEFS[o.type].isBoss ? 2.5 : 0) + (o.hp < o.maxHp * 0.75 ? 1.5 : 0);
+        else if (isEnemyTeam(p.slot, o.team)) nearEnemy = true;
+      }
+      if (!nearEnemy) score *= 0.4;
+      if (score > bestScore) { bestScore = score; tx = a.x; tz = a.z; }
+    }
+    return bestScore >= 3 ? { x: tx, z: tz } : null;
+  }
   for (let i = 0; i < SIM.units.length; i++) {
-    const e = SIM.units[i]; if (!isEnemyTeam(p.slot, e.team)) continue;
-    let score = 0; SPATIAL.queryRadius(e.x, e.z, 230, NEAR_BUF);
-    for (let j = 0; j < NEAR_BUF.length; j++) { const o = NEAR_BUF[j]; if (isEnemyTeam(p.slot, o.team)) score += (o.team>=0&&o.team<=3?2.5:1.0); }
-    if (p.targetSlot >= 0 && e.team === p.targetSlot) score += 6;
+    const e = SIM.units[i]; if (!isEnemyTeam(p.slot, e.team) || isUltPosBlockedByFort(e.x, e.z, p.slot)) continue;
+    let score = 0; SPATIAL.queryRadius(e.x, e.z, rad, NEAR_BUF);
+    for (let j = 0; j < NEAR_BUF.length; j++) {
+      const o = NEAR_BUF[j]; if (!isEnemyTeam(p.slot, o.team)) continue;
+      const od = UNIT_DEFS[o.type];
+      let val = (o.team >= 0 && o.team <= 3 ? 2.2 : 0.8);
+      if (od.isBoss) val += 3.0;
+      if (od.healCd || od.splash || od.armorPierce || od.summon || od.summonList) val += 2.0; // ưu tiên hàng sau máu giấy!
+      score += val;
+    }
+    if (isOnBridge(e.x, e.z) || Math.hypot(e.x - CENTER_POS.x, e.z - CENTER_POS.z) < 250) score += 3.5; // ưu tiên nút cổ chai
+    if (p.targetSlot >= 0 && e.team === p.targetSlot) score += 4;
     if (score > bestScore) { bestScore = score; tx = e.x; tz = e.z; }
   }
-  if (bestScore < 1) {
-    const ep = (p.targetSlot>=0 && SIM.players[p.targetSlot] && SIM.players[p.targetSlot].alive)
-      ? SIM.players[p.targetSlot] : SIM.players.find(pl => pl.active && pl.alive && isEnemyTeam(p.slot, pl.slot));
-    if (ep) { tx = ep.x; tz = ep.z; }
-  }
-  return { x: tx, z: tz };
+  return bestScore >= 4 ? { x: tx, z: tz } : null;
 }
-function damageStructuresInRadius(tx, tz, rad, dmg, attackerSlot) {
-  for (let i = 0; i < SIM.players.length; i++) {
-    const ep = SIM.players[i]; if (!ep.active || !ep.alive || !isEnemyTeam(attackerSlot, ep.slot)) continue;
-    if (Math.hypot(ep.x - tx, ep.z - tz) <= rad + 80) {
-      if (ep.ring2Hp > 0) ep.ring2Hp = Math.max(0, ep.ring2Hp - dmg);
-      else if (ep.ring1Hp > 0) ep.ring1Hp = Math.max(0, ep.ring1Hp - dmg);
-      else ep.hp = Math.max(0, ep.hp - dmg);
-      spawnDamagePopup(ep.x, ep.z, dmg, 'ult');
-    }
-  }
-  for (let i = 0; i < SIM.towers.length; i++) {
-    const tw = SIM.towers[i];
-    if (tw.outpostHp > 0 && isEnemyTeam(attackerSlot, tw.owner) && Math.hypot(tw.x - tx, tw.z - tz) <= rad + 75) {
-      tw.outpostHp = Math.max(0, tw.outpostHp - dmg); spawnDamagePopup(tw.x, tw.z, dmg, 'ult');
-    }
-  }
+function damageStructuresInRadius() {
+  // Đã xóa sát thương của mọi Tuyệt Chiêu lên Thành Chính & Tường Vòng (0 dame lên Thành)!
 }
 function triggerCommanderSkill(p, customTgt) {
   const f = p.faction, tgt = customTgt || findBestUltTarget(p);
+  if (!tgt || isUltPosBlockedByFort(tgt.x, tgt.z, p.slot)) return;
   if (f === 'tech') {
-    // 3 tia duy nhất từ delayedStrikes (không còn vẽ trùng tia thứ 4)
     [0, 0.32, 0.64].forEach((delay, idx) => {
-      const ox = idx === 0 ? 0 : (idx === 1 ? -55 : 55), oz = idx === 0 ? 0 : (idx === 1 ? 38 : -38);
-      SIM.delayedStrikes.push({ timer:delay, fac:'tech', slot:p.slot, x:tgt.x+ox, z:tgt.z+oz, rad:240, dmg:105, structDmg:50 });
+      const ox = idx === 0 ? 0 : (idx === 1 ? -35 : 35), oz = idx === 0 ? 0 : (idx === 1 ? 25 : -25);
+      SIM.delayedStrikes.push({ timer:delay, fac:'tech', slot:p.slot, x:tgt.x+ox, z:tgt.z+oz, rad:ULT_RADII.tech, dmg:105, structDmg:0 });
     });
     spawnUltimateVFX('tech', tgt.x, tgt.z, p.slot); pushSyncedUltFx('tech', tgt.x, tgt.z, p.slot);
   } else if (f === 'elem') {
     spawnUltimateVFX('elem', tgt.x, tgt.z, p.slot); pushSyncedUltFx('elem', tgt.x, tgt.z, p.slot);
-    SPATIAL.queryRadius(tgt.x, tgt.z, 250, NEAR_BUF).forEach(e => {
-      if (isEnemyTeam(p.slot, e.team)) { dealDamage(e, 175, p.slot, false, false, true); e.freezeTimer = Math.max(e.freezeTimer, 2.0); e.rootTimer = Math.max(e.rootTimer, 2.0); e.burnTimer = 3.5; e.burnDps = 18; }
+    SPATIAL.queryRadius(tgt.x, tgt.z, ULT_RADII.elem, NEAR_BUF).forEach(e => {
+      if (isEnemyTeam(p.slot, e.team)) { dealDamage(e, 210, p.slot, false, false, true); e.freezeTimer = Math.max(e.freezeTimer, 2.2); e.rootTimer = Math.max(e.rootTimer, 2.2); e.burnTimer = 4.0; e.burnDps = 18; }
     });
-    damageStructuresInRadius(tgt.x, tgt.z, 250, 110, p.slot);
   } else if (f === 'zomb') {
     p.skillBuff = 6.5;
-    for (let k = 0; k < 4; k++) { const zu = spawnUnit(p.slot, 'zomb_basic', tgt.x+(Math.random()-0.5)*130, tgt.z+(Math.random()-0.5)*130); if (zu) zu._emergeT = 0.72; }
-    const zb = spawnUnit(p.slot, 'zomb_boom', tgt.x+(Math.random()-0.5)*85, tgt.z+(Math.random()-0.5)*85); if (zb) zb._emergeT = 0.72;
-    SPATIAL.queryRadius(tgt.x, tgt.z, 250, NEAR_BUF).forEach(e => {
-      if (isEnemyTeam(p.slot, e.team)) { e.poisonTimer = 4.5; e.poisonDps = 16; dealDamage(e, 60, p.slot, false, false, true); }
+    for (let k = 0; k < 4; k++) { const zu = spawnUnit(p.slot, 'zomb_basic', tgt.x+(Math.random()-0.5)*85, tgt.z+(Math.random()-0.5)*85); if (zu) zu._emergeT = 0.72; }
+    const zb = spawnUnit(p.slot, 'zomb_boom', tgt.x+(Math.random()-0.5)*60, tgt.z+(Math.random()-0.5)*60); if (zb) zb._emergeT = 0.72;
+    SPATIAL.queryRadius(tgt.x, tgt.z, ULT_RADII.zomb, NEAR_BUF).forEach(e => {
+      if (isEnemyTeam(p.slot, e.team)) { e.poisonTimer = 4.5; e.poisonDps = 14; e.poisonFromZomb = true; dealDamage(e, 60, p.slot, false, false, true); }
     });
     spawnUltimateVFX('zomb', tgt.x, tgt.z, p.slot); pushSyncedUltFx('zomb', tgt.x, tgt.z, p.slot);
   } else if (f === 'stick') {
-    p.skillBuff = 7.0;
-    SIM.units.forEach(u => { if (isAllyTeam(p.slot, u.team)) applyHeal(u, 65); });
+    SPATIAL.queryRadius(tgt.x, tgt.z, 230, NEAR_BUF).forEach(u => {
+      if (isAllyTeam(p.slot, u.team)) { applyHeal(u, 65); u.unitBuffTimer = Math.max(u.unitBuffTimer || 0, 7.0); }
+    });
     spawnUltimateVFX('stick', tgt.x, tgt.z, p.slot); pushSyncedUltFx('stick', tgt.x, tgt.z, p.slot);
   } else if (f === 'light') {
     let bc = 0;
-    SIM.units.forEach(u => {
+    SPATIAL.queryRadius(tgt.x, tgt.z, 220, NEAR_BUF).forEach(u => {
       if (isAllyTeam(p.slot, u.team)) {
-        const h = Math.round(applyHeal(u, 140)); u.shieldHp += 85;
-        u.poisonTimer=0; u.burnTimer=0; u.blindTimer=0; u.curseTimer=0; u.freezeTimer=0; u.stunTimer=0; u.rootTimer=0;
+        const h = Math.round(applyHeal(u, 140)); u.shieldHp += 125;
+        u.poisonTimer=0; u.poisonFromZomb=false; u.burnTimer=0; u.blindTimer=0; u.curseTimer=0; u.freezeTimer=0; u.stunTimer=0; u.rootTimer=0;
         if (bc < 10) { spawnDamagePopup(u.x, u.z, h, 'heal'); spawnBeamVFX(u.x, u.z, 0xfef08a, 14, 210, 0.55); bc++; }
       }
     });
-    SPATIAL.queryRadius(tgt.x, tgt.z, 250, NEAR_BUF).forEach(e => {
-      if (isEnemyTeam(p.slot, e.team)) { dealDamage(e, 155, p.slot, false, true, true); e.stunTimer = Math.max(e.stunTimer || 0, 1.1); }
+    SPATIAL.queryRadius(tgt.x, tgt.z, ULT_RADII.light, NEAR_BUF).forEach(e => {
+      if (isEnemyTeam(p.slot, e.team)) { dealDamage(e, 180, p.slot, false, true, true); e.stunTimer = Math.max(e.stunTimer || 0, 1.3); }
     });
-    damageStructuresInRadius(tgt.x, tgt.z, 250, 70, p.slot);
     spawnUltimateVFX('light', tgt.x, tgt.z, p.slot); pushSyncedUltFx('light', tgt.x, tgt.z, p.slot);
   } else if (f === 'dark') {
     let totalDrained = 0;
-    SPATIAL.queryRadius(tgt.x, tgt.z, 250, NEAR_BUF).forEach(e => {
-      if (isEnemyTeam(p.slot, e.team)) { totalDrained += dealDamage(e, 165, p.slot, false, true, true); e.blindTimer = 3.5; e.curseTimer = 3.5; e.poisonTimer = 3.5; e.poisonDps = 13; }
+    SPATIAL.queryRadius(tgt.x, tgt.z, ULT_RADII.dark, NEAR_BUF).forEach(e => {
+      if (isEnemyTeam(p.slot, e.team)) { totalDrained += dealDamage(e, 165, p.slot, false, true, true); e.blindTimer = 3.5; e.curseTimer = 3.5; e.poisonTimer = 3.5; e.poisonDps = 11; e.poisonFromZomb = false; }
     });
     const allies = SIM.units.filter(u => isAllyTeam(p.slot, u.team));
     const maxTotalHeal = Math.min(totalDrained * 0.28, 700);
     const healTeam = Math.round(Math.min(75, Math.max(25, maxTotalHeal / Math.max(1, allies.length))));
     allies.forEach(u => { applyHeal(u, healTeam); });
-    for (let k = 0; k < 3; k++) spawnUnit(p.slot, 'min_wraith', tgt.x+(Math.random()-0.5)*110, tgt.z+(Math.random()-0.5)*110);
-    damageStructuresInRadius(tgt.x, tgt.z, 250, 100, p.slot);
+    for (let k = 0; k < 3; k++) spawnUnit(p.slot, 'min_wraith', tgt.x+(Math.random()-0.5)*85, tgt.z+(Math.random()-0.5)*85);
     spawnUltimateVFX('dark', tgt.x, tgt.z, p.slot); pushSyncedUltFx('dark', tgt.x, tgt.z, p.slot);
   }
   if (isAllyTeam(APP.mySlot, p.slot) || isWorldExplored(tgt.x, tgt.z)) showToast(`${p.name} tung TUYỆT CHIÊU: ${FACTION_META[f].skillName}!`);
@@ -1587,20 +1656,61 @@ function triggerCommanderSkill(p, customTgt) {
 // ==================== 8. COMBAT & SIMULATION ====================
 function applyHeal(u, amt) {
   if (!u || u.hp <= 0 || amt <= 0) return 0;
-  const mult = u.curseTimer > 0 ? 0.65 : (u.poisonTimer > 0 ? 0.75 : 1.0);
+  let mult = 1.0;
+  if (u.curseTimer > 0) mult = Math.min(mult, 0.65);
+  if (u.poisonTimer > 0) {
+    const isLight = UNIT_DEFS[u.type] && UNIT_DEFS[u.type].fac === 'light';
+    mult = Math.min(mult, (u.poisonFromZomb && isLight) ? 0.45 : 0.75);
+  }
   const gained = amt * mult;
   u.hp = Math.min(u.maxHp, u.hp + gained);
   return gained;
 }
-function dealDamage(target, amount, attackerTeam, isRanged, isTrueDmg, isUlt) {
+function handleUnitDeath(target, killerTeam) {
+  if (!target || target.hp > 0 || target._deathHandled) return false;
+  const def = UNIT_DEFS[target.type]; if (!def) { target._deathHandled = true; return false; }
+  // Ưu tiên 1: Zombie hồi sinh 1 lần ở 75% HP & 75% DMG (trước khi Bóng Tối có thể thu phục!)
+  if (def.fac === 'zomb' && !def.isMinion && !def.suicide && !target.revived && !target._converted) {
+    target.revived = true; target.powerMult = 0.75;
+    target.hp = Math.max(1, Math.round(target.maxHp * 0.75));
+    target.burnTimer = 0; target.poisonTimer = 0; target.poisonFromZomb = false;
+    target.freezeTimer = 0; target.stunTimer = 0; target.rootTimer = 0; target.blindTimer = 0; target.curseTimer = 0;
+    target._emergeT = 0.65; target._deathHandled = false;
+    spawnBurst(target.x, target.z, 8, ['#84cc16','#bef264','#365314'], 25, 85, 4.5, 'glow');
+    spawnDamagePopup(target.x, target.z, target.hp, 'heal');
+    return true;
+  }
+  target._deathHandled = true;
+  // Ưu tiên 2: Bóng Tối thu phục địch bị hạ ở 75% (riêng Ánh Sáng 45%), tối đa 16 quân!
+  const kP = (killerTeam >= 0 && killerTeam <= 3) ? SIM.players[killerTeam] : null;
+  if (kP && kP.alive && kP.faction === 'dark' && isEnemyTeam(killerTeam, target.team) &&
+      !def.miner && !def.suicide && !target._converted && target.team >= 0 && target.team <= 3 &&
+      countConverted(killerTeam) < DARK_CONVERT_MAX) {
+    const cMult = def.fac === 'light' ? 0.45 : 0.75;
+    const conv = spawnUnit(killerTeam, target.type, target.x, target.z, 0);
+    if (conv) {
+      conv.maxHp = Math.max(1, Math.round(target.maxHp * cMult));
+      conv.hp = conv.maxHp;
+      conv.powerMult = cMult;
+      conv.isMinion = true;
+      conv._converted = true;
+      conv.revived = true;
+      conv._emergeT = 0.50;
+      spawnFactionBurst('dark', conv.x, conv.z);
+    }
+  }
+  return false;
+}
+function dealDamage(target, amount, attackerTeam, isRanged, isTrueDmg, isUlt, elemReactType) {
   if (!target || target.hp <= 0) return 0;
   const def = UNIT_DEFS[target.type], atkP = (attackerTeam>=0&&attackerTeam<=3) ? SIM.players[attackerTeam] : null;
   const tgtFac = def ? def.fac : 'zomb', atkFac = atkP ? atkP.faction : 'zomb';
   let mult = SIM.map === 'fire' ? 1.15 : 1.0;
-  if (isUlt && def && def.isBoss) mult *= 0.80; // Boss/Tướng giảm 20% dame từ Tuyệt Chiêu
-  if (atkFac==='light' && (tgtFac==='dark'||tgtFac==='zomb')) mult *= 1.12;
+  if (isUlt && def && def.isBoss) mult *= 0.80;
+  if (atkFac==='light' && (tgtFac==='dark'||tgtFac==='zomb')) mult *= 1.15;
   if (atkFac==='dark' && (target.blindTimer>0||target.curseTimer>0||target.poisonTimer>0)) mult *= 1.15;
-  if (target.revealedMark > 0) mult *= 1.15;
+  if (atkFac==='elem' && elemReactType && target.burnTimer > 0) mult *= 1.15;
+  if (target.revealedMark > 0) mult *= 1.18;
   if (def && def.allRes) mult *= (1 - def.allRes);
   if (isRanged && def && def.rangedRes) mult *= (1 - def.rangedRes);
   if (isRanged && def && ((def.lowHpDodge && target.hp<target.maxHp*0.5 && Math.random()<def.lowHpDodge) || (def.dodgeRanged && Math.random()<def.dodgeRanged))) { spawnDamagePopup(target.x,target.z,0,'debuff'); return 0; }
@@ -1610,11 +1720,14 @@ function dealDamage(target, amount, attackerTeam, isRanged, isTrueDmg, isUlt) {
   let dmg = Math.max(4, Math.round(amount * mult - arm));
   if (target.shieldHp > 0) { const abs = Math.min(target.shieldHp, dmg); target.shieldHp -= abs; dmg -= abs; }
   if (dmg > 0) {
-    target.hp -= dmg; target._hurtT = 3;
+    target.hp -= dmg; target._hurtT = 3; target._lastDmgTeam = attackerTeam;
     spawnDamagePopup(target.x, target.z, dmg, isUlt?'ult':(isTrueDmg?'trueDmg':'normal'));
-    if (target.hp<=0 && def.bounty && atkP && atkP.alive) {
-      atkP.gold += def.bounty;
-      if (atkP.slot === APP.mySlot) { spawnDamagePopup(target.x, target.z, def.bounty, 'gold'); SFX.play('coin', 120); }
+    if (target.hp <= 0) {
+      const revived = handleUnitDeath(target, attackerTeam);
+      if (!revived && def.bounty && atkP && atkP.alive) {
+        atkP.gold += def.bounty;
+        if (atkP.slot === APP.mySlot) { spawnDamagePopup(target.x, target.z, def.bounty, 'gold'); SFX.play('coin', 120); }
+      }
     }
   }
   return dmg;
@@ -1667,9 +1780,10 @@ function stepSimulation(dt) {
     if (p.skillCd > 0) p.skillCd = Math.max(0, p.skillCd - dt);
     if (p.skillBuff > 0) p.skillBuff = Math.max(0, p.skillBuff - dt);
     if (p.goldFrozen > 0) p.goldFrozen = Math.max(0, p.goldFrozen - dt);
+    if (p.bombWaveCd > 0) p.bombWaveCd = Math.max(0, p.bombWaveCd - dt);
     p.armorBonus = SIM.towers.some(t => t.kind==='shield' && isAllyTeam(p.slot, t.owner)) ? 50 : 0;
     if (p.goldFrozen <= 0) {
-      let inc = p.faction === 'stick' ? 5.5 : 4;
+      let inc = p.faction === 'stick' ? STICK_GOLD_PER_SEC : 4;
       if (SIM.towers[0] && isAllyTeam(p.slot, SIM.towers[0].owner)) inc += 5;
       if (p.isBot && SIM.botDiff==='insane') inc *= 1.15; else if (p.isBot && SIM.botDiff==='nightmare') inc *= 1.35;
       p.gold += inc * dt;
@@ -1761,15 +1875,15 @@ function stepSimulation(dt) {
         if (tw.capProg>=100){tw.owner=bestTeam;tw.capProg=0;SFX.play('coin',150);showToast(`${SIM.players[bestTeam].name} chiếm ${tw.kind==='sanctuary'?'Trụ Thánh Địa':'Trụ Khiên'}!`);}
       } else if (contested) tw.capProg=Math.max(0,tw.capProg-dt*10);
     }
-    if (tw.kind==='sanctuary'&&tw.owner>=0) { SPATIAL.queryRadius(tw.x,tw.z,240,NEAR_BUF); for(let j=0;j<NEAR_BUF.length;j++){const u=NEAR_BUF[j];if(isAllyTeam(u.team,tw.owner))applyHeal(u, 26*dt);} }
+    if (tw.kind==='sanctuary'&&tw.owner>=0) { SPATIAL.queryRadius(tw.x,tw.z,240,NEAR_BUF); for(let j=0;j<NEAR_BUF.length;j++){const u=NEAR_BUF[j];if(isAllyTeam(u.team,tw.owner))applyHeal(u, 22*dt);} }
     if ((tw.kind==='shield'||tw.outpostHp>0)&&tw.owner>=0) {
       tw.atkCd-=dt;
       if (tw.atkCd<=0) {
         const rng=tw.outpostHp>0?375:350; let tgt=null, minD2=rng*rng;
         SPATIAL.queryRadius(tw.x,tw.z,rng,NEAR_BUF);
-        for(let j=0;j<NEAR_BUF.length;j++){const u=NEAR_BUF[j];if(isEnemyTeam(tw.owner,u.team)){const dx=u.x-tw.x,dz=u.z-tw.z,d2=dx*dx+dz*dz;if(d2<minD2){minD2=d2;tgt=u;}}}
+        for(let j=0;j<NEAR_BUF.length;j++){const u=NEAR_BUF[j];if(UNIT_DEFS[u.type].untargetable)continue;if(isEnemyTeam(tw.owner,u.team)){const dx=u.x-tw.x,dz=u.z-tw.z,d2=dx*dx+dz*dz;if(d2<minD2){minD2=d2;tgt=u;}}}
         if (tgt){
-          tw.atkCd=tw.outpostHp>0?0.72:0.85;
+          tw.atkCd=tw.outpostHp>0?0.98:1.15;
           dealDamage(tgt,tw.outpostHp>0?34:28,tw.owner,true,false,false);
           const col = TEAM_COLORS[tw.owner], y2 = UNIT_DEFS[tgt.type].air?44:18;
           spawnProjectile('laser',tw.x,56,tw.z,tgt.x,y2,tgt.z,col);
@@ -1783,9 +1897,9 @@ function stepSimulation(dt) {
     p.fortCd=(p.fortCd||0)-dt;
     if (p.fortCd<=0) {
       let tgt=null, minD2=380*380; SPATIAL.queryRadius(p.x,p.z,380,NEAR_BUF);
-      for(let j=0;j<NEAR_BUF.length;j++){const u=NEAR_BUF[j];if(isEnemyTeam(p.slot,u.team)){const dx=u.x-p.x,dz=u.z-p.z,d2=dx*dx+dz*dz;if(d2<minD2){minD2=d2;tgt=u;}}}
+      for(let j=0;j<NEAR_BUF.length;j++){const u=NEAR_BUF[j];if(UNIT_DEFS[u.type].untargetable)continue;if(isEnemyTeam(p.slot,u.team)){const dx=u.x-p.x,dz=u.z-p.z,d2=dx*dx+dz*dz;if(d2<minD2){minD2=d2;tgt=u;}}}
       if (tgt){
-        p.fortCd=0.85; dealDamage(tgt,36,p.slot,true,false,false);
+        p.fortCd=1.15; dealDamage(tgt,36,p.slot,true,false,false);
         const col = TEAM_COLORS[p.slot], y2 = UNIT_DEFS[tgt.type].air?44:16;
         spawnProjectile('shell',p.x,76,p.z,tgt.x,y2,tgt.z,col);
         pushSyncedEvtProj('shell',p.x,76,p.z,tgt.x,y2,tgt.z,col);
@@ -1793,25 +1907,28 @@ function stepSimulation(dt) {
     }
   }
 
-  SIM.botTimer += dt; if (SIM.botTimer >= ((SIM.botDiff==='nightmare'||SIM.botDiff==='insane')?0.75:1.2)) { SIM.botTimer = 0; runBotAI(); }
+  SIM.botTimer += dt;
+  const botInt = SIM.botDiff==='nightmare' ? 0.45 : (SIM.botDiff==='insane' ? 0.65 : (SIM.botDiff==='hard' ? 1.0 : 1.2));
+  if (SIM.botTimer >= botInt) { SIM.botTimer = 0; runBotAI(); }
 
   // Units update loop
   for (let i = SIM.units.length - 1; i >= 0; i--) {
-    const u = SIM.units[i]; if (u.hp <= 0) { SIM.units.splice(i, 1); continue; }
+    const u = SIM.units[i]; if (u.hp <= 0) { if (!handleUnitDeath(u, u._lastDmgTeam)) SIM.units.splice(i, 1); continue; }
     const def = UNIT_DEFS[u.type], ownerP = (u.team>=0&&u.team<=3) ? SIM.players[u.team] : null;
-    const debuffMult = (ownerP && ownerP.faction==='light') ? 0.85 : 1.0;
+    const debuffMult = (ownerP && ownerP.faction==='light') ? 0.80 : 1.0;
 
     if (u._atkAnim > 0) u._atkAnim = Math.max(0, u._atkAnim - dt);
     if (u._hitFlash > 0) u._hitFlash = Math.max(0, u._hitFlash - dt);
     if (u._recoil > 0) u._recoil = Math.max(0, u._recoil - dt * 4);
     if (u._emergeT > 0) u._emergeT = Math.max(0, u._emergeT - dt);
+    if (u.unitBuffTimer > 0) u.unitBuffTimer = Math.max(0, u.unitBuffTimer - dt);
     if (u.burnTimer > 0) { u.burnTimer -= dt; u.hp -= u.burnDps * debuffMult * dt; }
-    if (u.poisonTimer > 0) { u.poisonTimer -= dt; u.hp -= u.poisonDps * debuffMult * dt; }
+    if (u.poisonTimer > 0) { u.poisonTimer -= dt; u.hp -= u.poisonDps * debuffMult * dt; if (u.poisonTimer <= 0) u.poisonFromZomb = false; }
     if (u.blindTimer > 0) u.blindTimer -= dt; if (u.curseTimer > 0) u.curseTimer -= dt;
     if (u.revealedMark > 0) u.revealedMark -= dt; if (u.berserkCd > 0) u.berserkCd -= dt; if (u.berserkBuff > 0) u.berserkBuff -= dt;
     if (u.rootTimer > 0) u.rootTimer = Math.max(0, u.rootTimer - dt);
     if (def.regen) { if (u._hurtT > 0) u._hurtT -= dt; else applyHeal(u, def.regen*dt); }
-    if (u.hp <= 0) { SIM.units.splice(i, 1); continue; }
+    if (u.hp <= 0) { if (!handleUnitDeath(u, u._lastDmgTeam)) SIM.units.splice(i, 1); continue; }
     if (u.freezeTimer > 0 || u.stunTimer > 0 || u._emergeT > 0) {
       u.freezeTimer = Math.max(0, u.freezeTimer-dt); u.stunTimer = Math.max(0, u.stunTimer-dt);
       u.vx = 0; u.vz = 0; continue;
@@ -1823,7 +1940,12 @@ function stepSimulation(dt) {
       if (u.skillTimer<=0) {
         u.skillTimer=def.healCd;
         const allies=SPATIAL.queryRadius(u.x,u.z,175,NEAR_BUF).filter(a=>isAllyTeam(u.team,a.team)&&a.hp<a.maxHp).sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp));
-        for(let k=0;k<Math.min(3,allies.length);k++){const h=Math.round(applyHeal(allies[k],def.healAmt));allies[k].poisonTimer=0;allies[k].burnTimer=0;allies[k].curseTimer=0;allies[k].rootTimer=0;spawnDamagePopup(allies[k].x,allies[k].z,h,'heal');spawnFactionBurst('light',allies[k].x,allies[k].z);}
+        for(let k=0;k<Math.min(3,allies.length);k++){
+          const h=Math.round(applyHeal(allies[k],def.healAmt));
+          if (def.healShield) allies[k].shieldHp += def.healShield;
+          allies[k].poisonTimer=0;allies[k].poisonFromZomb=false;allies[k].burnTimer=0;allies[k].curseTimer=0;allies[k].rootTimer=0;
+          spawnDamagePopup(allies[k].x,allies[k].z,h,'heal');spawnFactionBurst('light',allies[k].x,allies[k].z);
+        }
       }
     }
     if (def.shieldSelf) {
@@ -1831,11 +1953,21 @@ function stepSimulation(dt) {
       if (u.skillTimer<=0) {
         u.skillTimer=def.skillCd; u.shieldHp=Math.max(u.shieldHp,def.shieldSelf);
         const allies=SPATIAL.queryRadius(u.x,u.z,150,NEAR_BUF).filter(a=>isAllyTeam(u.team,a.team)&&a.id!==u.id);
-        for(let k=0;k<Math.min(2,allies.length);k++) allies[k].shieldHp=Math.max(allies[k].shieldHp,def.shieldAlly);
+        for(let k=0;k<Math.min(def.shieldCount||2,allies.length);k++) allies[k].shieldHp=Math.max(allies[k].shieldHp,def.shieldAlly);
         spawnFactionBurst('light',u.x,u.z);
       }
     }
-    if (def.healAura) { u.auraTick+=dt; if(u.auraTick>=1.0){u.auraTick=0;SPATIAL.queryRadius(u.x,u.z,180,NEAR_BUF).forEach(a=>{if(isAllyTeam(u.team,a.team)&&a.hp<a.maxHp)applyHeal(a, def.healAura);});} }
+    if (def.healAura || def.shieldAura) {
+      u.auraTick+=dt;
+      if(u.auraTick>=1.0){
+        u.auraTick=0;
+        SPATIAL.queryRadius(u.x,u.z,180,NEAR_BUF).forEach(a=>{
+          if(!isAllyTeam(u.team,a.team)) return;
+          if(def.healAura && a.hp<a.maxHp) applyHeal(a, def.healAura);
+          if(def.shieldAura) a.shieldHp = Math.min(Math.round(a.maxHp * 0.35), a.shieldHp + def.shieldAura);
+        });
+      }
+    }
     if (def.eclipseRadius) {
       u.skillTimer -= dt;
       if (u.skillTimer<=0) {
@@ -1859,7 +1991,7 @@ function stepSimulation(dt) {
     }
 
     let spd = u.rootTimer > 0 ? 0 : def.spd;
-    if (spd > 0 && ownerP && ownerP.skillBuff > 0) spd *= (ownerP.faction === 'stick' ? 1.30 : 1.35);
+    if (spd > 0 && ((ownerP && ownerP.skillBuff > 0) || u.unitBuffTimer > 0)) spd *= (ownerP && ownerP.faction === 'stick' ? 1.30 : 1.35);
     if (spd > 0 && u.retreatTimer > 0) spd *= 1.25;
     if (spd > 0 && isInRiver(u.x, u.z)) {
       if (def.air || def.waterWalker) { spd *= 1.15; if (Math.random()<0.06) spawnFactionBurst('water', u.x, u.z); }
@@ -1877,7 +2009,7 @@ function stepSimulation(dt) {
           if (Math.hypot(u.x-bestMine.x, u.z-bestMine.z)>48) moveUnitToward(u, bestMine.x, bestMine.z, spd, dt);
           else {
             const aura=SPATIAL.queryRadius(u.x,u.z,100,NEAR_BUF).some(a=>a.id!==u.id&&isAllyTeam(u.team,a.team)&&UNIT_DEFS[a.type].mineAura);
-            u.atkTimer-=dt*(aura?1.10:1.0); u.anim+=dt*5; u.vx=0; u.vz=0;
+            u.atkTimer-=dt*(aura?1.10:1.0)*(def.mineSpeedMult||1.0); u.anim+=dt*5; u.vx=0; u.vz=0;
             if(u.atkTimer<=0){u.atkTimer=0.75;u.carry+=(def.mineAmt||5);u._atkAnim=0.25;}
           }
         }
@@ -1905,6 +2037,7 @@ function stepSimulation(dt) {
     SPATIAL.queryRadius(u.x, u.z, scanR, NEAR_BUF);
     for (let j=0;j<NEAR_BUF.length;j++) {
       const e=NEAR_BUF[j]; if(!isEnemyTeam(u.team,e.team))continue;
+      if(UNIT_DEFS[e.type].untargetable)continue;
       if(e.stealthed&&!e.revealedMark&&effRng>=140)continue;
       if(UNIT_DEFS[e.type].air&&!def.antiAir&&!def.air)continue;
       const dx=e.x-u.x, dz=e.z-u.z, d2=dx*dx+dz*dz; if(d2<bestD2){bestD2=d2;bestEnemy=e;}
@@ -1930,16 +2063,17 @@ function stepSimulation(dt) {
       }
     }
 
-    const atkRate = ((ownerP&&ownerP.skillBuff>0)?(ownerP.faction==='stick'?1.30:1.35):1.0)*(u.berserkBuff>0?(1+(def.berserkLowHp||0.32)):1.0);
-    const dmgMult = (ownerP?(1+ownerP.upgrades.atk*0.15)*(ownerP.faction==='stick'&&ownerP.skillBuff>0?1.20:1.0):1.0)*(u.blindTimer>0?0.75:1.0);
+    const atkRate = (((ownerP&&ownerP.skillBuff>0)||u.unitBuffTimer>0)?(ownerP&&ownerP.faction==='stick'?1.30:1.35):1.0)*(u.berserkBuff>0?(1+(def.berserkLowHp||0.32)):1.0);
+    const dmgMult = (u.powerMult||1.0)*(ownerP?(1+ownerP.upgrades.atk*0.15)*((ownerP.faction==='stick'&&u.unitBuffTimer>0)?1.20:1.0):1.0)*(u.blindTimer>0?0.75:1.0);
+    const nextAtkCd = def.suicide ? def.atkCd : (def.atkCd * GLOBAL_ATK_CD_MULT);
     u.atkTimer -= dt * atkRate;
 
     if (bestEnemy && bestDist <= effRng + 12) {
       if (effRng>=180&&!def.air&&bestDist<85&&spd>0&&ownerP&&Math.hypot(u.x-ownerP.x,u.z-ownerP.z)>160) moveUnitToward(u,u.x+(u.x-bestEnemy.x)*0.6,u.z+(u.z-bestEnemy.z)*0.6,spd*0.55,dt);
       else { u.vx=0; u.vz=0; }
-      if (u.atkTimer<=0) { u.atkTimer=def.atkCd; performAttack(u,bestEnemy,null,def,dmgMult); }
+      if (u.atkTimer<=0) { u.atkTimer=nextAtkCd; performAttack(u,bestEnemy,null,def,dmgMult); }
     } else if (bestStructure && structDist <= effRng + 12) {
-      u.vx=0; u.vz=0; if (u.atkTimer<=0) { u.atkTimer=def.atkCd; performAttack(u,null,bestStructure,def,dmgMult); }
+      u.vx=0; u.vz=0; if (u.atkTimer<=0) { u.atkTimer=nextAtkCd; performAttack(u,null,bestStructure,def,dmgMult); }
     } else if (spd > 0) {
       if (bestEnemy && (bestDist<scanR||u.team===99||(ownerP&&ownerP.stance!=='defend'))) moveUnitToward(u,bestEnemy.x,bestEnemy.z,spd,dt);
       else if ((u.team===-1||u.team===99)&&u.homeX!==null) { if (Math.hypot(u.x-u.homeX,u.z-u.homeZ)>95) moveUnitToward(u,u.homeX,u.homeZ,spd,dt); else { u.vx=0; u.vz=0; } }
@@ -1977,15 +2111,16 @@ function moveUnitToward(u, tx, tz, spd, dt) {
   u.anim+=dt*(spd/16);
 }
 function performAttack(u, tgtUnit, tgtStruct, def, dmgMult) {
-  u._atkAnim = 0.28; if (u.type==='tech_tank') u._recoil = 1.0;
+  u._atkAnim = 0.34; if (u.type==='tech_tank') u._recoil = 1.0;
   let dmg = def.dmg*dmgMult; if (u._meleePressured) dmg *= 0.5;
   u.hitCount = (u.hitCount||0)+1; let isTrue = !!def.trueDmg;
   if (def.trueBonusEvery4 && u.hitCount%4===0) { dmg+=def.trueBonusEvery4; isTrue=true; }
   if (u.stealthed && def.ambushMult) { dmg*=def.ambushMult; u.stealthed=false; }
   const isRanged = def.rng>=150, pKind = def.pKind||'bullet';
   const pCol = TEAM_COLORS[u.team]||0xffffff;
+  const elemReact = (u.type==='elem_ice'||u.type==='elem_wind'||u.type==='elem_druid');
   if (tgtStruct) {
-    const dAmt=Math.round(dmg);
+    const dAmt=Math.round(dmg * (def.siegeBonus || 1.0));
     if(tgtStruct.kind==='outpost')tgtStruct.obj.outpostHp=Math.max(0,tgtStruct.obj.outpostHp-dAmt);
     else if(tgtStruct.kind==='ring2')tgtStruct.obj.ring2Hp=Math.max(0,tgtStruct.obj.ring2Hp-dAmt);
     else if(tgtStruct.kind==='ring1')tgtStruct.obj.ring1Hp=Math.max(0,tgtStruct.obj.ring1Hp-dAmt);
@@ -2019,20 +2154,18 @@ function performAttack(u, tgtUnit, tgtStruct, def, dmgMult) {
       spawnProjectile(pKind, u.x, y1, u.z, tgtUnit.x, y2, tgtUnit.z, pCol);
       pushSyncedEvtProj(pKind, u.x, y1, u.z, tgtUnit.x, y2, tgtUnit.z, pCol);
     }
-    if (u.type==='stick_catapult') spawnBoulderImpact(tgtUnit.x, tgtUnit.z);
-    else {
-      const fxCol=ownerFac==='light'?0xfef08a:(ownerFac==='dark'?0xa855f7:(ownerFac==='elem'?0xf97316:(TEAM_COLORS[u.team]||0xf97316)));
-      spawnDomeVFX(tgtUnit.x, tgtUnit.z, fxCol, def.splash*0.85, 0.28);
-      if (u.type==='tech_tank'||def.suicide) spawnDecal('scorch', tgtUnit.x, tgtUnit.z, 46, 5.0);
-      if (def.isBoss||def.suicide) { GAME_FEEL.triggerShake(def.suicide?5:4,0.16); spawnBurst(tgtUnit.x,tgtUnit.z,9,['#fde047','#f97316','#fff'],38,125,4.2,'glow'); }
-    }
+    const fxCol=ownerFac==='light'?0xfef08a:(ownerFac==='dark'?0xa855f7:(ownerFac==='elem'?0xf97316:(TEAM_COLORS[u.team]||0xf97316)));
+    spawnDomeVFX(tgtUnit.x, tgtUnit.z, fxCol, def.splash*0.85, 0.28);
+    if (def.suicide) { spawnDecal('scorch', tgtUnit.x, tgtUnit.z, 46, 5.0); GAME_FEEL.triggerShake(5,0.16); spawnBurst(tgtUnit.x,tgtUnit.z,9,['#fde047','#f97316','#fff'],38,125,4.2,'glow'); }
     SFX.play(def.suicide||isRanged?'boom':'sword', 100);
     SPATIAL.queryRadius(tgtUnit.x, tgtUnit.z, def.splash, NEAR_BUF).forEach(e=>{
-      if(isEnemyTeam(u.team,e.team)){e._hitFlash=0.12;const dealt=dealDamage(e,dmg,u.team,isRanged,isTrue,false);applyOnHitEffects(u,e,def,dealt,ownerFac);}
+      if(isEnemyTeam(u.team,e.team)){e._hitFlash=0.12;const dealt=dealDamage(e,dmg,u.team,isRanged,isTrue,false,elemReact);applyOnHitEffects(u,e,def,dealt,ownerFac);}
     });
-    if (def.suicide) u.hp = 0;
+    if (def.suicide) { u.hp = 0; u._deathHandled = true; }
   } else {
-    const dealt = dealDamage(tgtUnit, dmg, u.team, isRanged, isTrue, false); applyOnHitEffects(u, tgtUnit, def, dealt, ownerFac);
+    if (u.type==='stick_catapult') spawnBoulderImpact(tgtUnit.x, tgtUnit.z);
+    else if (u.type==='tech_tank') { spawnDomeVFX(tgtUnit.x, tgtUnit.z, 0x38bdf8, 42, 0.24); spawnDecal('scorch', tgtUnit.x, tgtUnit.z, 34, 4.0); }
+    const dealt = dealDamage(tgtUnit, dmg, u.team, isRanged, isTrue, false, elemReact); applyOnHitEffects(u, tgtUnit, def, dealt, ownerFac);
     if (!isRanged && UNIT_DEFS[tgtUnit.type].thorns) u.hp -= Math.round(dmg * UNIT_DEFS[tgtUnit.type].thorns);
     if (isRanged) {
       SFX.play(u.type==='tech_ak'?'gun':'magic',95);
@@ -2044,7 +2177,7 @@ function performAttack(u, tgtUnit, tgtStruct, def, dmgMult) {
 }
 function applyOnHitEffects(u, e, def, dealt, ownerFac) {
   if (def.burn) { e.burnTimer=3.5; e.burnDps=def.burn; }
-  if (def.poison) { e.poisonTimer=3.5; e.poisonDps=def.poison; }
+  if (def.poison) { e.poisonTimer=3.5; e.poisonDps=def.poison; if (ownerFac==='zomb') e.poisonFromZomb=true; }
   if (def.bleedDps) { e.poisonTimer=Math.max(e.poisonTimer,def.bleedSec||2.5); e.poisonDps=Math.max(e.poisonDps||0,def.bleedDps); }
   if (def.dotDps) { e.poisonTimer=def.dotSec||4.0; e.poisonDps=def.dotDps; }
   if (def.freezeChance && Math.random()<def.freezeChance) e.freezeTimer=Math.max(e.freezeTimer,def.freezeSec||1.4);
@@ -2071,71 +2204,126 @@ function getFactionRoster(f) {
 function runBotAI() {
   const diff = SIM.botDiff, isSmart = (diff==='hard'||diff==='insane'||diff==='nightmare');
   const isNight = (diff==='nightmare'), isIns = (diff==='insane');
-  const myCnt=[0,0,0,0], myMin=[0,0,0,0], myFront=[0,0,0,0], myBack=[0,0,0,0];
+  const myCnt=[0,0,0,0], myMin=[0,0,0,0], myFront=[0,0,0,0], myBack=[0,0,0,0], myHpPct=[0,0,0,0];
   for (let i=0;i<SIM.units.length;i++) {
     const u=SIM.units[i]; if(u.hp<=0||u.isMinion||u.team<0||u.team>3) continue;
-    const d=UNIT_DEFS[u.type]; myCnt[u.team]++;
+    const d=UNIT_DEFS[u.type]; myCnt[u.team]++; myHpPct[u.team]+=u.hp/Math.max(1,u.maxHp);
     if(d.miner) myMin[u.team]++; else if(d.group==='front') myFront[u.team]++; else myBack[u.team]++;
   }
   for (let slot=0;slot<SIM.players.length;slot++) {
     const p=SIM.players[slot]; if(!p.active||!p.alive||!p.isBot) continue;
     const f=p.faction, total=myCnt[slot], miners=myMin[slot], army=total-miners;
-    if (diff==='hard') p.gold+=2; else if (isIns) p.gold+=5; else if (isNight) p.gold+=10;
+    const avgHp = total>0 ? myHpPct[slot]/total : 1;
+    if (diff==='hard') p.gold+=2; else if (isIns) p.gold+=4; else if (isNight) p.gold+=8;
 
-    let threat=0, weakestSlot=-1, weakestHp=1e9;
-    SPATIAL.queryRadius(p.x,p.z,isNight?520:440,NEAR_BUF);
+    let threat=0, weakestSlot=-1, weakestHp=1e9, enFacs={};
+    SPATIAL.queryRadius(p.x,p.z,isNight?540:460,NEAR_BUF);
     for(let j=0;j<NEAR_BUF.length;j++) if(isEnemyTeam(slot,NEAR_BUF[j].team)) threat++;
-    for(let j=0;j<SIM.players.length;j++){const ep=SIM.players[j];if(!ep.active||!ep.alive||!isEnemyTeam(slot,ep.slot))continue;const eh=ep.hp+ep.ring1Hp+ep.ring2Hp;if(eh<weakestHp){weakestHp=eh;weakestSlot=ep.slot;}}
-
-    if (isSmart && p.gold>=FORT_COSTS.repair && (p.hp<p.maxHp*0.72||(p.ring1Hp>0&&p.ring1Hp<p.ring1Max*0.55))) applyPlayerCommand(slot,'build','repair');
-    if (p.gold>(isNight?300:360)&&p.ring1Hp<=0&&(threat>0||army>=5||isNight)) applyPlayerCommand(slot,'build','ring1');
-    if (p.gold>(isNight?420:480)&&p.ring2Hp<=0&&(isNight||Math.random()<0.3)) applyPlayerCommand(slot,'build','ring2');
-    if (p.gold>(isNight?280:350)&&SIM.towers.some(tw=>isAllyTeam(slot,tw.owner)&&tw.outpostHp<=0)) applyPlayerCommand(slot,'build','outpost');
-
-    const upOrder=['mine','atk','arm'];
-    for(let u=0;u<upOrder.length;u++){const br=upOrder[u],lv=p.upgrades[br],cost=lv===0?180:340;if(lv<2&&p.gold>=cost+(isNight?20:110)&&(miners>=(isNight?4:3)||br==='mine')){if(isSmart||br==='atk'){applyPlayerCommand(slot,'upgrade',br);break;}}}
-
-    if (p.skillCd<=0&&(army>=4||threat>=3)) {
-      const tgt=findBestUltTarget(p); let dens=0; SPATIAL.queryRadius(tgt.x,tgt.z,230,NEAR_BUF);
-      for(let j=0;j<NEAR_BUF.length;j++) if(isEnemyTeam(slot,NEAR_BUF[j].team)) dens++;
-      if(dens>=(isNight?3:(isIns?4:6))||threat>=4) applyPlayerCommand(slot,'skill',tgt);
+    for(let j=0;j<SIM.players.length;j++){
+      const ep=SIM.players[j]; if(!ep.active||!ep.alive||!isEnemyTeam(slot,ep.slot)) continue;
+      enFacs[ep.faction]=true;
+      const eh=ep.hp+ep.ring1Hp+ep.ring2Hp; if(eh<weakestHp){weakestHp=eh;weakestSlot=ep.slot;}
     }
 
-    if (total<getPopCap(f)) {
+    // Kinh tế chuẩn: dựng tường / đồn / sửa thành đúng lúc
+    if (isSmart && p.gold>=FORT_COSTS.repair && (p.hp<p.maxHp*0.72||(p.ring1Hp>0&&p.ring1Hp<p.ring1Max*0.55))) applyPlayerCommand(slot,'build','repair');
+    if (p.gold>(isNight?300:360)&&p.ring1Hp<=0&&(threat>0||army>=5||isNight)) applyPlayerCommand(slot,'build','ring1');
+    if (p.gold>(isNight?420:480)&&p.ring2Hp<=0&&(isNight||Math.random()<0.35)) applyPlayerCommand(slot,'build','ring2');
+    if (p.gold>(isNight?260:320)&&SIM.towers.some(tw=>isAllyTeam(slot,tw.owner)&&tw.outpostHp<=0)) applyPlayerCommand(slot,'build','outpost');
+
+    // Kinh tế chuẩn: ưu tiên nâng Đào Lv2 trước khi an toàn
+    const upOrder = (threat===0 && p.upgrades.mine===0) ? ['mine','atk','arm'] : ['mine','atk','arm'];
+    for(let u=0;u<upOrder.length;u++){
+      const br=upOrder[u],lv=p.upgrades[br],cost=lv===0?180:340;
+      if(lv<2&&p.gold>=cost+(isNight?20:100)&&(miners>=(isNight?5:4)||br==='mine')){
+        if(isSmart||br==='atk'){applyPlayerCommand(slot,'upgrade',br);break;}
+      }
+    }
+
+    // Ult thông minh: luôn tuân thủ isUltPosBlockedByFort (trong findBestUltTarget)
+    if (p.skillCd<=0&&(army>=4||threat>=3)) {
+      const tgt=findBestUltTarget(p);
+      if (tgt && !isUltPosBlockedByFort(tgt.x, tgt.z, slot)) applyPlayerCommand(slot,'skill',tgt);
+    }
+
+    // Bot tech xả gọn 5 Drone Ném Bom theo đúng đợt khi đủ vàng!
+    if (isSmart && f==='tech' && p.bombWaveCd<=0 && p.gold>=UNIT_DEFS.tech_suicide.cost*(TECH_BOMB_MAX-p.bombWaveUsed) && army>=4 && total+5<=getPopCap(f)) {
+      let guard = 0;
+      while (guard++ < TECH_BOMB_MAX && p.bombWaveCd<=0 && p.gold>=UNIT_DEFS.tech_suicide.cost && countPop(slot)<getPopCap(f) && countUnitType(slot,'tech_suicide')<TECH_BOMB_MAX) {
+        applyPlayerCommand(slot,'buy','tech_suicide');
+      }
+    } else if (total<getPopCap(f)) {
       const wantMin=diff==='easy'?3:(diff==='normal'?5:(diff==='hard'?6:7)), mDef=UNIT_DEFS[f+'_miner'];
       if (miners<wantMin && p.gold>=mDef.cost && (threat===0||miners<3)) applyPlayerCommand(slot,'buy',f+'_miner');
       else {
         const roster=getFactionRoster(f);
-        if (!isSmart) { const pick=roster[(Math.random()*roster.length)|0]; if(pick&&p.gold>=UNIT_DEFS[pick].cost) applyPlayerCommand(slot,'buy',pick); }
+        if (!isSmart) { const pick=roster[(Math.random()*roster.length)|0]; if(pick&&pick!=='tech_suicide'&&p.gold>=UNIT_DEFS[pick].cost) applyPlayerCommand(slot,'buy',pick); }
         else {
-          let enAir=0, enTank=0;
-          // Sửa lỗi: chỉ đếm lính của người chơi/bot (0..3), bỏ qua quái NPC (team -1 hoặc 99)
-          for(let j=0;j<SIM.units.length;j++){const eu=SIM.units[j];if(!isEnemyTeam(slot,eu.team)||eu.team<0||eu.team>3)continue;const ed=UNIT_DEFS[eu.type];if(ed.air)enAir++;if(ed.hp>=260||ed.def>=7)enTank++;}
+          let enAir=0, enTank=0, enCount=0;
+          for(let j=0;j<SIM.units.length;j++){
+            const eu=SIM.units[j]; if(!isEnemyTeam(slot,eu.team)||eu.team<0||eu.team>3) continue;
+            enCount++; const ed=UNIT_DEFS[eu.type]; if(ed.air) enAir++; if(ed.hp>=260||ed.def>=7) enTank++;
+          }
           const needFront=myFront[slot]<Math.max(2,myBack[slot]*0.9);
           let bestKey=null, bestScore=-1;
           for(let r=0;r<roster.length;r++){
             const k=roster[r], d=UNIT_DEFS[k]; if(p.gold<d.cost) continue;
+            if(k==='tech_suicide' && p.bombWaveCd>0) continue;
+            if(k==='tech_suicide') continue; // xả theo đợt ở trên
             let sc=10+(d.cost/55);
             if(d.group==='front'&&needFront) sc+=14;
             if(d.group==='back'&&!needFront) sc+=11;
             if(enAir>=2&&d.antiAir) sc+=12+(d.airBonus?6:0);
-            if(enTank>=3&&(d.armorPierce||d.trueDmg)) sc+=14;
-            if(army>=6&&d.splash) sc+=9;
-            if(d.healCd&&army>=5) sc+=8;
-            if(d.isBoss&&army>=(isNight?7:10)) sc+=12;
-            if(d.suicide&&enAir===0&&army<4) sc-=8;
-            sc+=Math.random()*(isNight?2.5:5.5);
+            if(enTank>=2&&(d.armorPierce||d.trueDmg)) sc+=15;
+            if((enFacs.stick||enCount>=12)&&d.splash) sc+=14;
+            if(f==='zomb'&&enFacs.light&&k==='zomb_spit') sc+=18;
+            if(f==='light'&&enFacs.dark&&(k==='light_archer'||k==='light_priest')) sc+=16;
+            if(f==='elem'&&(enFacs.stick||enFacs.zomb)&&k==='elem_fire') sc+=15;
+            if(d.healCd&&army>=5) sc+=9;
+            if(d.isBoss&&army>=(isNight?7:9)) sc+=13;
+            sc+=Math.random()*(isNight?2.0:4.5);
             if(sc>bestScore){bestScore=sc;bestKey=k;}
           }
           if(bestKey) applyPlayerCommand(slot,'buy',bestKey);
         }
       }
     }
+
+    // Chiến thuật 2v2: hỗ trợ thành đồng minh khi bị đánh
+    let helpAlly = null;
+    if (isSmart && SIM.mode==='2v2' && threat===0 && army>=5) {
+      for(let j=0;j<SIM.players.length;j++){
+        const al=SIM.players[j]; if(!al.active||!al.alive||al.slot===slot||!isAllyTeam(slot,al.slot)) continue;
+        SPATIAL.queryRadius(al.x,al.z,450,NEAR_BUF);
+        if(NEAR_BUF.some(u=>isEnemyTeam(slot,u.team))) { helpAlly = {x:al.x,z:al.z}; break; }
+      }
+    }
+    // Né Ult / bảo toàn lực lượng khi thua quân số hoặc máu thấp
+    const enemyBuffed = isSmart && SIM.players.some(ep=>ep.active&&ep.alive&&isEnemyTeam(slot,ep.slot)&&ep.skillBuff>1.5);
+    if (isSmart && ((avgHp<0.42 && army>=4 && threat===0) || (enemyBuffed && army<10 && threat===0))) {
+      applyPlayerCommand(slot,'retreat',{});
+      continue;
+    }
+
+    const waveReady = isNight ? 8 : (isIns ? 9 : (diff==='hard' ? 10 : 12));
     if (threat>=(isNight?1:2)) { p.stance='defend'; p.priorityPt=null; }
-    else if (isSmart&&SIM.towers[0]&&!isAllyTeam(slot,SIM.towers[0].owner)&&army>=4&&army<10) p.stance='center';
-    else if (army>=(diff==='easy'?12:(isNight?6:8))) { p.stance='attack'; if(isSmart&&weakestSlot>=0) p.targetSlot=weakestSlot; }
-    else p.stance='center';
-    if (isNight&&threat===0&&army>=3&&p.hp<p.maxHp*0.45) applyPlayerCommand(slot,'retreat',{});
+    else if (helpAlly) { p.stance='attack'; p.priorityPt=helpAlly; }
+    else if (isSmart && army>=5 && army<waveReady) {
+      // Chủ động tranh Trụ Khiên gần nhất chưa chiếm (+50 Giáp!) trước khi công thành
+      let nearTw=null, minTD=99999;
+      for(let t=0;t<SIM.towers.length;t++){
+        const tw=SIM.towers[t]; if(isAllyTeam(slot,tw.owner)) continue;
+        const d=Math.hypot(tw.x-p.x,tw.z-p.z); if(d<minTD){minTD=d;nearTw=tw;}
+      }
+      if (nearTw) { p.stance='attack'; p.priorityPt={x:nearTw.x,z:nearTw.z}; }
+      else { p.stance='center'; p.priorityPt=null; }
+    } else if (army>=waveReady) {
+      // Wave Push tổng lực!
+      p.stance='attack'; p.priorityPt=null;
+      if(isSmart&&weakestSlot>=0) p.targetSlot=weakestSlot;
+    } else {
+      p.stance = isSmart ? 'defend' : 'center'; p.priorityPt=null;
+    }
   }
 }
 
@@ -2145,11 +2333,11 @@ function buildCompactSnapshot() {
     seq: ++SIM.snapSeq, t: Math.round(SIM.time * 10) / 10, w: SIM.winner,
     it: Math.round(SIM.iceTimer * 10) / 10, ft: Math.round(SIM.fireTimer * 10) / 10,
     fx: SIM.recentFx, ev: SIM.recentEvts,
-    p: SIM.players.map(p => [Math.round(p.gold), Math.round(p.hp), p.alive?1:0, Math.round(p.skillCd), p.upgrades.atk, p.upgrades.arm, p.upgrades.mine, p.armorBonus, Math.round(p.ring1Hp), Math.round(p.ring2Hp), p.skillBuff>0?1:0, p.goldFrozen>0?1:0]),
+    p: SIM.players.map(p => [Math.round(p.gold), Math.round(p.hp), p.alive?1:0, Math.round(p.skillCd), p.upgrades.atk, p.upgrades.arm, p.upgrades.mine, p.armorBonus, Math.round(p.ring1Hp), Math.round(p.ring2Hp), p.skillBuff>0?1:0, p.goldFrozen>0?1:0, p.bombWaveUsed||0, Math.round(p.bombWaveCd||0)]),
     tw: SIM.towers.map(tw => [tw.owner, Math.round(tw.capProg), tw.capTeam, Math.round(tw.outpostHp)]),
     u: SIM.units.map(u => [
       u.id, u.team, UNIT_KEYS.indexOf(u.type), Math.round(u.x), Math.round(u.z), Math.round(u.hp),
-      (u.freezeTimer>0?1:0)|(u.burnTimer>0?2:0)|(u.poisonTimer>0?4:0)|(u.stunTimer>0?8:0)|(u.stealthed?16:0)|(u.revealedMark>0?32:0)|(u.rootTimer>0?64:0)|(u._emergeT>0?128:0)|(u._atkAnim>0?256:0)|(u.blindTimer>0?512:0)|(u.curseTimer>0?1024:0),
+      (u.freezeTimer>0?1:0)|(u.burnTimer>0?2:0)|(u.poisonTimer>0?4:0)|(u.stunTimer>0?8:0)|(u.stealthed?16:0)|(u.revealedMark>0?32:0)|(u.rootTimer>0?64:0)|(u._emergeT>0?128:0)|(u._atkAnim>0?256:0)|(u.blindTimer>0?512:0)|(u.curseTimer>0?1024:0)|(u._converted?2048:0)|(u.revived?4096:0),
       Math.round(u.vx||0), Math.round(u.vz||0), Math.round(u.shieldHp||0)
     ])
   };
@@ -2168,17 +2356,18 @@ function hydrateSimFromSnapshot(s) {
     const p=SIM.players[i];if(!p)return;
     p.gold=arr[0];p.hp=arr[1];p.alive=!!arr[2];p.skillCd=arr[3];
     p.upgrades={atk:arr[4],arm:arr[5],mine:arr[6]};p.armorBonus=arr[7];
-    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;
+    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;p.bombWaveUsed=arr[12]||0;p.bombWaveCd=arr[13]||0;
   });
   s.tw.forEach((arr,i)=>{if(SIM.towers[i]){SIM.towers[i].owner=arr[0];SIM.towers[i].capProg=arr[1];SIM.towers[i].capTeam=arr[2];SIM.towers[i].outpostHp=arr[3]||0;}});
   let maxId=SIM.nextId;
   SIM.units=s.u.map(arr=>{
     if(arr[0]>=maxId)maxId=arr[0]+1; const tp=UNIT_KEYS[arr[2]]||'stick_sword', f=arr[6];
     return {id:arr[0],team:arr[1],type:tp,x:arr[3],z:arr[4],hp:arr[5],maxHp:calcUnitMaxHp(arr[1],tp,arr[5]),shieldHp:arr[9]||0,
-      freezeTimer:(f&1)?1:0,burnTimer:(f&2)?1:0,poisonTimer:(f&4)?1:0,stunTimer:(f&8)?1:0,
+      freezeTimer:(f&1)?1:0,burnTimer:(f&2)?1:0,poisonTimer:(f&4)?1:0,poisonFromZomb:false,stunTimer:(f&8)?1:0,
       stealthed:!!(f&16),revealedMark:(f&32)?1:0,rootTimer:(f&64)?1:0,_emergeT:(f&128)?0.5:0,_atkAnim:(f&256)?0.22:0,
-      blindTimer:(f&512)?1:0,curseTimer:(f&1024)?1:0,
-      vx:arr[7]||0,vz:arr[8]||0,anim:0,_hitFlash:0,_recoil:0,_sumIdx:0,_hurtT:0,atkTimer:0.5,sumTimer:4,skillTimer:2,auraTick:0,hitCount:0,berserkCd:0,berserkBuff:0,carry:0,retreatTimer:0,isMinion:!!UNIT_DEFS[tp].isMinion};
+      blindTimer:(f&512)?1:0,curseTimer:(f&1024)?1:0,_converted:!!(f&2048),revived:!!(f&4096),powerMult:(f&2048)||(f&4096)?0.75:1.0,
+      _deathHandled:false,_lastDmgTeam:-1,unitBuffTimer:0,
+      vx:arr[7]||0,vz:arr[8]||0,anim:0,_hitFlash:0,_recoil:0,_sumIdx:0,_hurtT:0,atkTimer:0.5,sumTimer:4,skillTimer:2,auraTick:0,hitCount:0,berserkCd:0,berserkBuff:0,carry:0,retreatTimer:0,isMinion:!!UNIT_DEFS[tp].isMinion||!!(f&2048)};
   });
   SIM.nextId=maxId;
 }
@@ -2198,7 +2387,7 @@ function applyClientSnapshot(s) {
     const arr=s.p[i],p=SIM.players[i];if(!p)continue;
     p.gold=arr[0];p.hp=arr[1];p.alive=!!arr[2];p.skillCd=arr[3];
     p.upgrades={atk:arr[4],arm:arr[5],mine:arr[6]};p.armorBonus=arr[7];
-    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;
+    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;p.bombWaveUsed=arr[12]||0;p.bombWaveCd=arr[13]||0;
   }
   for (let i=0;i<s.tw.length;i++){const arr=s.tw[i],tw=SIM.towers[i];if(!tw)continue;tw.owner=arr[0];tw.capProg=arr[1];tw.capTeam=arr[2];tw.outpostHp=arr[3]||0;}
   const map=APP._unitMap; map.clear();
@@ -2215,7 +2404,8 @@ function applyClientSnapshot(s) {
     unit.stealthed=!!(f&16); unit.revealedMark=(f&32)?1:0; unit.rootTimer=(f&64)?1:0;
     if (f&128) unit._emergeT = Math.max(unit._emergeT || 0, 0.35);
     if (f&256) unit._atkAnim = Math.max(unit._atkAnim || 0, 0.22);
-    unit.blindTimer=(f&512)?1:0; unit.curseTimer=(f&1024)?1:0; unit.isMinion=!!UNIT_DEFS[tp].isMinion;
+    unit.blindTimer=(f&512)?1:0; unit.curseTimer=(f&1024)?1:0;
+    unit._converted=!!(f&2048); unit.revived=!!(f&4096); unit.isMinion=!!UNIT_DEFS[tp].isMinion||unit._converted;
     nextUnits[i]=unit;
   }
   SIM.units=nextUnits;
@@ -2765,34 +2955,33 @@ function spawnUltimateVFX(fac, tx, tz, slot) {
   }
   GAME_FEEL.triggerShake(fac==='tech'?6:13, fac==='tech'?0.25:0.48);
   if (fac === 'tech') {
-    // Chỉ hiện vòng ngắm cảnh báo — 3 tia laser do delayedStrikes bắn ra đúng vị trí!
-    spawnRuneRingVFX(tx, tz, 3, 0x22d3ee, 240, 1.0, 2.2);
-    spawnDomeVFX(tx, tz, 0x06b6d4, 140, 0.35);
+    spawnRuneRingVFX(tx, tz, 3, 0x22d3ee, ULT_RADII.tech, 1.0, 2.2);
+    spawnDomeVFX(tx, tz, 0x06b6d4, 105, 0.35);
   } else if (fac === 'elem') {
-    for (let i=0;i<5;i++) spawnMeteorVFX(tx+(Math.random()-0.5)*200, tz+(Math.random()-0.5)*200, 0xf97316, 0.30+i*0.09);
-    spawnIceSpikesVFX(tx, tz, 230, 1.45); spawnDomeVFX(tx, tz, 0xef4444, 240, 0.62); spawnDecal('scorch', tx, tz, 115, 7.0); spawnDecal('ice', tx, tz, 160, 7.5);
-    spawnBurst(tx, tz, 28, ['#fde047','#f97316','#7dd3fc','#4ade80'], 65, 245, 5.5, 'glow');
+    for (let i=0;i<5;i++) spawnMeteorVFX(tx+(Math.random()-0.5)*145, tz+(Math.random()-0.5)*145, 0xf97316, 0.30+i*0.09);
+    spawnIceSpikesVFX(tx, tz, 165, 1.45); spawnDomeVFX(tx, tz, 0xef4444, ULT_RADII.elem, 0.62); spawnDecal('scorch', tx, tz, 86, 7.0); spawnDecal('ice', tx, tz, 120, 7.5);
+    spawnBurst(tx, tz, 24, ['#fde047','#f97316','#7dd3fc','#4ade80'], 55, 200, 5.2, 'glow');
   } else if (fac === 'zomb') {
-    spawnBeamVFX(tx, tz, 0x84cc16, 72, 290, 0.8); spawnDomeVFX(tx, tz, 0x365314, 240, 1.0); spawnRuneRingVFX(tx, tz, 3, 0x84cc16, 245, 1.6, -1);
-    spawnBurst(tx, tz, 20, ['#3f6212','#65a30d','#1a2e05'], 30, 120, 10, 'smoke'); spawnBurst(tx, tz, 22, ['#a3e635','#84cc16','#22c55e'], 45, 200, 6.2, 'glow');
+    spawnBeamVFX(tx, tz, 0x84cc16, 58, 290, 0.8); spawnDomeVFX(tx, tz, 0x365314, ULT_RADII.zomb, 1.0); spawnRuneRingVFX(tx, tz, 3, 0x84cc16, ULT_RADII.zomb, 1.6, -1);
+    spawnBurst(tx, tz, 18, ['#3f6212','#65a30d','#1a2e05'], 25, 95, 9.5, 'smoke'); spawnBurst(tx, tz, 20, ['#a3e635','#84cc16','#22c55e'], 35, 165, 5.8, 'glow');
   } else if (fac === 'stick') {
-    spawnDomeVFX(tx, tz, 0xfacc15, 280, 0.8); spawnRuneRingVFX(tx, tz, 3, 0xfacc15, 270, 1.4, 2.5);
-    spawnBurst(tx, tz, 26, ['#fef08a','#facc15','#ef4444','#fff'], 80, 260, 5.5, 'glow');
-    let bc = 0; for (let i=0;i<SIM.units.length&&bc<10;i++) { const u=SIM.units[i]; if(isAllyTeam(slot,u.team)){spawnBeamVFX(u.x,u.z,0xfacc15,12,130,0.5);bc++;} }
+    spawnDomeVFX(tx, tz, 0xfacc15, 230, 0.8); spawnRuneRingVFX(tx, tz, 3, 0xfacc15, ULT_RADII.stick, 1.4, 2.5);
+    spawnBurst(tx, tz, 22, ['#fef08a','#facc15','#ef4444','#fff'], 60, 210, 5.2, 'glow');
+    let bc = 0; for (let i=0;i<SIM.units.length&&bc<10;i++) { const u=SIM.units[i]; if(isAllyTeam(slot,u.team)&&Math.hypot(u.x-tx,u.z-tz)<=230){spawnBeamVFX(u.x,u.z,0xfacc15,12,130,0.5);bc++;} }
   } else if (fac === 'light') {
-    spawnBeamVFX(tx, tz, 0xfef08a, 96, 720, 0.95); spawnDomeVFX(tx, tz, 0xfef9c3, 250, 0.7);
-    spawnRuneRingVFX(tx, tz, 3, 0xfef08a, 240, 1.5, 1.8); spawnRuneRingVFX(tx, tz, 175, 0xfacc15, 180, 1.5, -2.2);
-    for (let i=0;i<3;i++) { const a=(i/3)*6.28; spawnBeamVFX(tx+Math.cos(a)*92, tz+Math.sin(a)*92, 0xfef9c3, 26, 520, 0.75); }
-    spawnBurst(tx, tz, 28, ['#fff','#fef08a','#facc15'], 60, 235, 5.5, 'glow');
+    spawnBeamVFX(tx, tz, 0xfef08a, 72, 720, 0.95); spawnDomeVFX(tx, tz, 0xfef9c3, 220, 0.7);
+    spawnRuneRingVFX(tx, tz, 3, 0xfef08a, ULT_RADII.light, 1.5, 1.8); spawnRuneRingVFX(tx, tz, 175, 0xfacc15, 130, 1.5, -2.2);
+    for (let i=0;i<3;i++) { const a=(i/3)*6.28; spawnBeamVFX(tx+Math.cos(a)*68, tz+Math.sin(a)*68, 0xfef9c3, 20, 520, 0.75); }
+    spawnBurst(tx, tz, 24, ['#fff','#fef08a','#facc15'], 45, 195, 5.2, 'glow');
   } else if (fac === 'dark') {
     const g = new THREE.Group(); g.position.set(tx, 145, tz);
     const orbM = new THREE.MeshBasicMaterial({ color:0x05020a }), ringM = new THREE.MeshBasicMaterial({ color:0xc084fc, side:THREE.DoubleSide, transparent:true, opacity:0.88 });
-    g.add(new THREE.Mesh(getGeo('eclOrb',()=>new THREE.SphereGeometry(54,14,10)), orbM));
-    const rng = new THREE.Mesh(getGeo('eclRng',()=>new THREE.RingGeometry(62,86,24)), ringM); rng.rotation.x = Math.PI/2.4; g.add(rng);
+    g.add(new THREE.Mesh(getGeo('eclOrb',()=>new THREE.SphereGeometry(42,14,10)), orbM));
+    const rng = new THREE.Mesh(getGeo('eclRng',()=>new THREE.RingGeometry(48,68,24)), ringM); rng.rotation.x = Math.PI/2.4; g.add(rng);
     R3.scene.add(g); pushAnimVfx({ kind:'eclipse', group:g, mats:[orbM, ringM], t:0, dur:1.65 });
-    spawnDomeVFX(tx, tz, 0x581c87, 255, 1.1); spawnBeamVFX(tx, tz, 0x9333ea, 46, 560, 0.75);
-    spawnRuneRingVFX(tx, tz, 3, 0xa855f7, 250, 1.6, -2.5); spawnDecal('scorch', tx, tz, 135, 8.0);
-    spawnBurst(tx, tz, 28, ['#c084fc','#a855f7','#e879f9','#3b0764'], 140, 220, 6.2, 'implode');
+    spawnDomeVFX(tx, tz, 0x581c87, ULT_RADII.dark, 1.1); spawnBeamVFX(tx, tz, 0x9333ea, 36, 560, 0.75);
+    spawnRuneRingVFX(tx, tz, 3, 0xa855f7, ULT_RADII.dark, 1.6, -2.5); spawnDecal('scorch', tx, tz, 96, 8.0);
+    spawnBurst(tx, tz, 24, ['#c084fc','#a855f7','#e879f9','#3b0764'], 110, 175, 5.8, 'implode');
   }
 }
 
@@ -3283,12 +3472,15 @@ function initLobbyScene(mapId) {
 
 function buildUltReticle() {
   const g = new THREE.Group(); g.visible = false;
-  const fill = new THREE.Mesh(getGeo('rtFill',()=>{const c=new THREE.CircleGeometry(1,36);c.rotateX(-Math.PI/2);return c;}), new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:0.22,depthWrite:false}));
-  const ring = new THREE.Mesh(getGeo('rtRing',()=>{const r=new THREE.RingGeometry(0.92,1.0,40);r.rotateX(-Math.PI/2);return r;}), new THREE.MeshBasicMaterial({color:0xf87171,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthWrite:false}));
-  const rune = new THREE.Mesh(getGeo('rtRune',()=>{const p=new THREE.PlaneGeometry(1.75,1.75);p.rotateX(-Math.PI/2);return p;}), new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.rune,color:0xfca5a5,transparent:true,opacity:0.75,depthWrite:false}));
+  const fillMat = new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:0.22,depthWrite:false});
+  const ringMat = new THREE.MeshBasicMaterial({color:0xf87171,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthWrite:false});
+  const runeMat = new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.rune,color:0xfca5a5,transparent:true,opacity:0.75,depthWrite:false});
+  const fill = new THREE.Mesh(getGeo('rtFill',()=>{const c=new THREE.CircleGeometry(1,36);c.rotateX(-Math.PI/2);return c;}), fillMat);
+  const ring = new THREE.Mesh(getGeo('rtRing',()=>{const r=new THREE.RingGeometry(0.92,1.0,40);r.rotateX(-Math.PI/2);return r;}), ringMat);
+  const rune = new THREE.Mesh(getGeo('rtRune',()=>{const p=new THREE.PlaneGeometry(1.75,1.75);p.rotateX(-Math.PI/2);return p;}), runeMat);
   const xBar = new THREE.Mesh(getGeo('rtX',()=>new THREE.BoxGeometry(0.55,0.01,0.03)), new THREE.MeshBasicMaterial({color:0xfef08a}));
   const zBar = new THREE.Mesh(getGeo('rtZ',()=>new THREE.BoxGeometry(0.03,0.01,0.55)), new THREE.MeshBasicMaterial({color:0xfef08a}));
-  g.add(fill); g.add(ring); g.add(rune); g.add(xBar); g.add(zBar); g.userData = { rune, ring };
+  g.add(fill); g.add(ring); g.add(rune); g.add(xBar); g.add(zBar); g.userData = { rune, ring, fillMat, ringMat, runeMat };
   R3.scene.add(g); R3.ultReticle = g;
 }
 
@@ -3395,8 +3587,8 @@ function createUnitMesh(u) {
   const sh = new THREE.Mesh(getGeo('sh',()=>new THREE.CircleGeometry(14,10)), getMat('shD',()=>new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.glow,color:0x000000,transparent:true,opacity:0.55,depthWrite:false})));
   sh.rotation.x=-Math.PI/2; sh.position.y=0.6; g.add(sh);
 
-  if (def.fac==='light'||def.fac==='dark'||def.isBoss||isDruid) {
-    const aCol = isDruid?0x4ade80:(def.fac==='light'?0xfef08a:(def.fac==='dark'?0xa855f7:TEAM_COLORS[u.team]||0xf97316));
+  if (def.fac==='light'||def.fac==='dark'||def.isBoss||isDruid||u._converted) {
+    const aCol = u._converted?0xc084fc:(isDruid?0x4ade80:(def.fac==='light'?0xfef08a:(def.fac==='dark'?0xa855f7:TEAM_COLORS[u.team]||0xf97316)));
     const aura = new THREE.Mesh(getGeo('aurR',()=>new THREE.PlaneGeometry(42,42)), getMat('auR_'+aCol,()=>new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.rune,color:aCol,transparent:true,opacity:0.55,depthWrite:false})));
     aura.rotation.x=-Math.PI/2; aura.position.y=1.0; g.add(aura);
   }
@@ -3685,7 +3877,7 @@ function setupCameraInput() {
     R3.mousePos.x = e.clientX; R3.mousePos.y = e.clientY;
     if (APP.inGame && R3.aimingUlt && R3.ultReticle) {
       const pt = screenToWorld(e.clientX, e.clientY);
-      if (pt) R3.ultReticle.position.set(pt.x, 2.2, pt.z);
+      if (pt) { R3.ultReticle.position.set(pt.x, 2.2, pt.z); updateUltReticleVisual(pt.x, pt.z); }
     }
     if (!mouseDrag.mode || !APP.inGame) return;
     const dx = e.clientX - mouseDrag.x, dy = e.clientY - mouseDrag.y; mouseDrag.x = e.clientX; mouseDrag.y = e.clientY;
@@ -3863,8 +4055,7 @@ function updateHudRuntime() {
   const me = SIM.players[APP.mySlot]; if (!me) return;
   const popCap = getPopCap(me.faction), curPop = countPop(APP.mySlot);
   setTextCached('hudGold', 'gold', String(Math.floor(me.gold)));
-  // Đồng bộ chính xác với stepSimulation() & FACTION_META!
-  let inc = me.faction === 'stick' ? 5.5 : 4;
+  let inc = me.faction === 'stick' ? STICK_GOLD_PER_SEC : 4;
   if (SIM.towers[0] && isAllyTeam(APP.mySlot, SIM.towers[0].owner)) inc += 5;
   const incStr = Number.isInteger(inc) ? String(inc) : inc.toFixed(1);
   setTextCached('hudIncome', 'inc', me.goldFrozen > 0 ? '(Đóng băng)' : `(+${incStr}/s)`);
@@ -3875,10 +4066,20 @@ function updateHudRuntime() {
   for (let i = 0; i < R3.shopKeys.length; i++) {
     const k = R3.shopKeys[i], card = document.getElementById('uc_' + k), bar = document.getElementById('cd_' + k);
     if (!card || !bar) continue;
-    const def = UNIT_DEFS[k], dis = (me.gold < def.cost || curPop >= popCap);
+    const def = UNIT_DEFS[k];
+    const bombLocked = (k === 'tech_suicide' && (me.bombWaveCd > 0 || me.bombWaveUsed >= TECH_BOMB_MAX || countUnitType(APP.mySlot, 'tech_suicide') >= TECH_BOMB_MAX));
+    const dis = (me.gold < def.cost || curPop >= popCap || bombLocked);
     if (R3.hudCache['d_' + k] !== dis) { R3.hudCache['d_' + k] = dis; card.classList.toggle('disabled', dis); }
     const cdEnd = unitCooldowns[k] || 0;
-    const w = now < cdEnd ? Math.min(100, ((cdEnd - now) / ((def.cd || 1.5) * 1000)) * 100) : 0;
+    let w = now < cdEnd ? Math.min(100, ((cdEnd - now) / ((def.cd || 1.5) * 1000)) * 100) : 0;
+    if (k === 'tech_suicide') {
+      const costEl = card.querySelector('.uc-cost');
+      if (costEl) {
+        const lbl = me.bombWaveCd > 0 ? `${Math.ceil(me.bombWaveCd)}s` : `${def.cost} (${me.bombWaveUsed || 0}/${TECH_BOMB_MAX})`;
+        if (R3.hudCache.tbLbl !== lbl) { R3.hudCache.tbLbl = lbl; costEl.innerHTML = `${svgIco('gold', 11)} ${lbl}`; }
+      }
+      if (me.bombWaveCd > 0) w = Math.max(w, Math.min(100, (me.bombWaveCd / TECH_BOMB_WAVE_CD) * 100));
+    }
     bar.style.width = w > 0 ? w.toFixed(1) + '%' : '0%';
   }
 
