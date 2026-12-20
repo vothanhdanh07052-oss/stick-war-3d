@@ -82,6 +82,11 @@
   .hist-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 4px; }
   .hist-p { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(15,23,42,0.72); border: 1px solid rgba(148,163,184,0.18); border-radius: 6px; padding: 3px 6px; font-size: 10.5px; }
   .hist-p.me { border-color: rgba(56,189,248,0.58); background: rgba(14,116,144,0.22); }
+  .online-pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; color:#86efac; background:rgba(6,24,18,0.92); border:1px solid rgba(34,197,94,0.5); border-radius:99px; padding:3px 9px; white-space:nowrap; }
+  .online-dot { width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 6px #22c55e; flex-shrink:0; }
+  .hist-tabs { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+  .hist-tab { background:rgba(24,34,54,0.92); color:#cbd5e1; border:1px solid var(--border); border-radius:7px; padding:3px 9px; font-size:10.5px; font-weight:800; min-height:24px; }
+  .hist-tab.active { background:linear-gradient(135deg,#0284c7,#1d4ed8); border-color:#7dd3fc; color:#fff; }
 
   /* GAME HUD LAYER (pointer-events pass through to #threeCanvas) */
   #gameWrap { position: fixed; inset: 0; display: none; z-index: 10; pointer-events: none; }
@@ -274,10 +279,13 @@
         <div class="game-title">STICK WAR 3D RTS — ĐẾ CHẾ 6 HỆ</div>
         <div class="subtitle">120 FPS • Online 4G/Wi-Fi (MQTT WSS) • Thời tiết &amp; Cảnh quan 3D • Con lăn: Zoom • R/F: Góc • 1-8: Mua</div>
       </div>
-      <div id="roomHeaderRight" style="display:none; align-items:center; gap:10px;">
-        <span style="font-size:12px; color:#94a3b8;">MÃ PHÒNG:</span>
-        <span class="room-code-box" id="lblRoomCode">----</span>
-        <button class="btn-sec" onclick="uiLeaveLobby()">Rời phòng</button>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="online-pill" id="lobbyOnlinePill"><span class="online-dot"></span><span id="lobbyOnlineText">Online: —</span></span>
+        <div id="roomHeaderRight" style="display:none; align-items:center; gap:10px;">
+          <span style="font-size:12px; color:#94a3b8;">MÃ PHÒNG:</span>
+          <span class="room-code-box" id="lblRoomCode">----</span>
+          <button class="btn-sec" onclick="uiLeaveLobby()">Rời phòng</button>
+        </div>
       </div>
     </div>
 
@@ -310,14 +318,19 @@
         </div>
       </div>
       <div class="panel" style="margin-top:2px; margin-bottom:0;">
-        <div class="panel-title">
-          <span>3. Lịch Sử 5 Ván Gần Nhất</span>
+        <div class="panel-title" style="flex-wrap:wrap; gap:6px;">
+          <span class="hist-tabs">
+            <span>3. Lịch Sử</span>
+            <button class="hist-tab active" id="htMine" onclick="setHistoryTab('mine')">Của tôi (5 ván)</button>
+            <button class="hist-tab" id="htOnline" onclick="setHistoryTab('online')">Online gần đây (10 ván)</button>
+          </span>
           <span style="display:flex; align-items:center; gap:8px;">
             <span id="historySummary" style="font-size:10.5px; color:#94a3b8; text-transform:none; letter-spacing:0;">Chưa có ván nào</span>
-            <button class="btn-sec" style="min-height:24px; padding:2px 8px; font-size:10px;" onclick="MATCH_HISTORY.clear()">Xóa</button>
+            <button class="btn-sec" id="btnClearHist" style="min-height:24px; padding:2px 8px; font-size:10px;" onclick="MATCH_HISTORY.clear()">Xóa</button>
           </span>
         </div>
         <div class="hist-list" id="historyList"></div>
+        <div id="histOnlineNote" style="display:none; font-size:9.8px; color:#64748b; margin-top:5px;">Lưu tạm trên MQTT công cộng — có thể reset nếu broker khởi động lại hoặc 2 phòng kết thúc cùng 1 giây.</div>
       </div>
     </div>
 
@@ -354,6 +367,7 @@
               <button class="btn-sec" id="btnDiffInsane" onclick="uiHostAction({type:'setBotDiff', diff:'insane'})">Siêu Khó</button>
               <button class="btn-sec" id="btnDiffNightmare" style="border-color:#ef4444;color:#fca5a5;" onclick="uiHostAction({type:'setBotDiff', diff:'nightmare'})">Phá Đảo</button>
               <button class="btn-sec" id="btnDiffHell" style="border-color:#dc2626;background:rgba(127,29,29,0.72);color:#fef08a;" onclick="uiHostAction({type:'setBotDiff', diff:'hell'})">Địa Ngục</button>
+              <button class="btn-sec" id="btnDiffSuperHell" style="border-color:#facc15;background:linear-gradient(135deg,#7f1d1d,#450a0a);color:#fde047;" onclick="uiHostAction({type:'setBotDiff', diff:'superhell'})">Siêu Địa Ngục</button>
             </div>
             <button class="btn-primary" id="btnStartMatch" style="width:100%; font-size:15.5px;" onclick="uiHostAction({type:'start'})">BẮT ĐẦU TRẬN ĐẤU</button>
             <div id="lblWaitHost" style="display:none; text-align:center; color:var(--gold); font-size:13px; padding:10px;">Đang chờ Chủ phòng bắt đầu trận...</div>
@@ -962,7 +976,8 @@ function toggleSound() { SFX.init(); SFX.muted = !SFX.muted; document.getElement
 const APP = {
   isSolo:false, code:'', mySlot:0, myFaction:'stick', room:null, lastRttMs:25,
   askedFallback:false, inGame:false, lastSeenFxSeq:0, lastSeenEvSeq:0,
-  lobbyHidden:false, lobbyRaf:0, lobbyMap:'default', lastSnapSeq:0, lastSnap:null, _unitMap:new Map()
+  lobbyHidden:false, lobbyRaf:0, lobbyMap:'default', lastSnapSeq:0, lastSnap:null, _unitMap:new Map(),
+  histTab:'mine', globalHistory:[]
 };
 
 function toggleLobbyOverlay() {
@@ -1033,6 +1048,33 @@ function calcSlotResult(p, winner) {
   if (typeof winner === 'number' && winner >= 0 && winner <= 3) return p.slot === winner ? 'win' : 'lose';
   return 'draw';
 }
+function setHistoryTab(tab) {
+  APP.histTab = tab === 'online' ? 'online' : 'mine';
+  const bm = document.getElementById('htMine'), bo = document.getElementById('htOnline');
+  const bc = document.getElementById('btnClearHist'), bn = document.getElementById('histOnlineNote');
+  if (bm) bm.classList.toggle('active', APP.histTab === 'mine');
+  if (bo) bo.classList.toggle('active', APP.histTab === 'online');
+  if (bc) bc.style.display = APP.histTab === 'mine' ? 'inline-flex' : 'none';
+  if (bn) bn.style.display = APP.histTab === 'online' ? 'block' : 'none';
+  renderMatchHistory();
+}
+function sanitizeGlobalMatch(it) {
+  if (!it || typeof it !== 'object' || typeof it.id !== 'string' || !Array.isArray(it.players)) return null;
+  const pls = it.players.slice(0, 4).map(p => ({
+    name: String((p && p.name) || 'Chỉ Huy').slice(0, 16),
+    faction: (p && FACTION_META[p.faction]) ? p.faction : 'stick',
+    teamGroup: (p && p.teamGroup === 'B') ? 'B' : 'A',
+    isBot: !!(p && p.isBot), isDisc: !!(p && p.isDisc),
+    result: (p && (p.result === 'win' || p.result === 'lose' || p.result === 'draw')) ? p.result : 'draw'
+  }));
+  return {
+    id: it.id.slice(0, 40), at: Number(it.at) || Date.now(), roomCode: String(it.roomCode || '').slice(0, 8),
+    mode: it.mode === '2v2' ? '2v2' : 'ffa', map: MAP_META[it.map] ? it.map : 'default',
+    botDiff: String(it.botDiff || 'normal').slice(0, 12), duration: Math.max(1, Math.min(36000, Math.round(Number(it.duration) || 1))),
+    humans: Math.max(0, Math.min(4, Number(it.humans) || pls.filter(p => !p.isBot).length)),
+    players: pls
+  };
+}
 function recordMatchHistory() {
   const me = SIM.players[APP.mySlot];
   const players = SIM.players.filter(p => p && p.active).map(p => {
@@ -1043,34 +1085,53 @@ function recordMatchHistory() {
       isBot: !!p.isBot && !disc, isDisc: disc, isMe: p.slot === APP.mySlot, result: calcSlotResult(p, SIM.winner)
     };
   });
-  MATCH_HISTORY.add({
+  const entry = {
     at: Date.now(), isSolo: !!APP.isSolo, roomCode: APP.isSolo ? 'SOLO' : (APP.code || ''),
     mode: SIM.mode || 'ffa', map: SIM.map || 'default', botDiff: SIM.botDiff || 'normal',
     duration: Math.max(1, Math.round(SIM.time || 0)),
     myResult: me ? calcSlotResult(me, SIM.winner) : 'draw',
     players
-  });
+  };
+  MATCH_HISTORY.add(entry);
+  if (!APP.isSolo && NET.isHost()) {
+    NET.publishGlobalMatch({
+      id: SIM.matchId || ((APP.code || 'ONL') + '_' + Date.now().toString(36)),
+      at: entry.at, roomCode: entry.roomCode, mode: entry.mode, map: entry.map, botDiff: entry.botDiff,
+      duration: entry.duration, humans: players.filter(p => !p.isBot).length,
+      players: players.map(p => ({ name: p.name, faction: p.faction, teamGroup: p.teamGroup, isBot: p.isBot, isDisc: p.isDisc, result: p.result }))
+    });
+  }
   renderMatchHistory();
 }
 function renderMatchHistory() {
   const listEl = document.getElementById('historyList'), sumEl = document.getElementById('historySummary');
   if (!listEl) return;
-  const items = MATCH_HISTORY.load();
+  const isGlobal = APP.histTab === 'online';
+  const items = isGlobal ? (APP.globalHistory || []) : MATCH_HISTORY.load();
   if (sumEl) {
-    let w = 0, l = 0, d = 0, tot = 0;
-    items.forEach(it => { if (it.myResult === 'win') w++; else if (it.myResult === 'lose') l++; else d++; tot += (it.duration || 0); });
-    sumEl.textContent = items.length ? `Thắng: ${w} • Thua: ${l}${d ? ' • Hòa: ' + d : ''} • Tổng: ${fmtMatchDur(tot)}` : 'Chưa có ván nào';
+    if (isGlobal) sumEl.textContent = items.length ? `${items.length}/10 trận Online` : 'Chưa có trận Online';
+    else {
+      let w = 0, l = 0, d = 0, tot = 0;
+      items.forEach(it => { if (it.myResult === 'win') w++; else if (it.myResult === 'lose') l++; else d++; tot += (it.duration || 0); });
+      sumEl.textContent = items.length ? `Thắng: ${w} • Thua: ${l}${d ? ' • Hòa: ' + d : ''} • Tổng: ${fmtMatchDur(tot)}` : 'Chưa có ván nào';
+    }
   }
   if (!items.length) {
-    listEl.innerHTML = '<div style="font-size:11.5px;color:#64748b;text-align:center;padding:10px 0;">Chưa có lịch sử đấu. Kết thúc trận để lưu tự động 5 ván gần nhất!</div>';
+    listEl.innerHTML = isGlobal
+      ? '<div style="font-size:11.5px;color:#64748b;text-align:center;padding:10px 0;">Chưa nhận được trận Online nào từ MQTT. Kết thúc 1 ván Online để hiện ở đây!</div>'
+      : '<div style="font-size:11.5px;color:#64748b;text-align:center;padding:10px 0;">Chưa có lịch sử đấu. Kết thúc trận để lưu tự động 5 ván gần nhất!</div>';
     return;
   }
   const resLbl = { win:'THẮNG', lose:'THUA', draw:'HÒA' };
-  const diffLbl = { easy:'Dễ', normal:'Thường', hard:'Khó', insane:'Siêu Khó', nightmare:'Phá Đảo', hell:'Địa Ngục' };
+  const diffLbl = { easy:'Dễ', normal:'Thường', hard:'Khó', insane:'Siêu Khó', nightmare:'Phá Đảo', hell:'Địa Ngục', superhell:'Siêu Địa Ngục' };
   listEl.innerHTML = items.map(it => {
     const mName = (MAP_META[it.map] && MAP_META[it.map].name) || it.map || 'Map';
-    const modeTxt = it.isSolo ? `Solo (${diffLbl[it.botDiff] || it.botDiff})` : `Online ${it.roomCode ? '#' + escHtml(it.roomCode) : ''}`;
     const typeTxt = it.mode === '2v2' ? '2v2' : 'Tự Do';
+    const botsCnt = (it.players || []).filter(p => p.isBot).length;
+    const humCnt = it.humans !== undefined ? it.humans : (it.players || []).filter(p => !p.isBot).length;
+    const modeTxt = isGlobal
+      ? `Online ${it.roomCode ? '#' + escHtml(it.roomCode) : ''} • ${humCnt} Người Web${botsCnt ? ' • ' + botsCnt + ' Bot' : ''}`
+      : (it.isSolo ? `Solo (${diffLbl[it.botDiff] || it.botDiff})` : `Online ${it.roomCode ? '#' + escHtml(it.roomCode) : ''}`);
     const sorted = (it.players || []).slice().sort((a, b) => (a.isMe ? -2 : (a.isBot ? 1 : -1)) - (b.isMe ? -2 : (b.isBot ? 1 : -1)));
     const pHtml = sorted.map(p => {
       const fm = FACTION_META[p.faction] || FACTION_META.stick;
@@ -1083,10 +1144,12 @@ function renderMatchHistory() {
         <span class="badge ${p.result}" style="font-size:8.5px;padding:1px 6px;">${resLbl[p.result] || 'HÒA'}</span>
       </div>`;
     }).join('');
-    return `<div class="hist-card ${it.myResult}">
+    const cardCls = isGlobal ? 'draw' : (it.myResult || 'draw');
+    const headBadge = isGlobal ? `<span class="badge web">${escHtml(diffLbl[it.botDiff] || 'PVP')}</span>` : `<span class="badge ${it.myResult}">${resLbl[it.myResult] || 'HÒA'}</span>`;
+    return `<div class="hist-card ${cardCls}">
       <div class="hist-top">
         <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="badge ${it.myResult}">${resLbl[it.myResult] || 'HÒA'}</span>
+          ${headBadge}
           <b style="font-size:11.5px;color:#e2e8f0;">${modeTxt} • ${typeTxt}</b>
           <span style="font-size:10.5px;color:#94a3b8;">${escHtml(mName)}</span>
         </span>
@@ -1106,6 +1169,7 @@ function initLobby() {
   document.getElementById('icoRet').innerHTML = svgIco('retreat', 14, '#fbbf24');
   renderFactionButtons('entryFactionGrid', APP.myFaction, setEntryFaction);
   renderMatchHistory();
+  if (typeof mqtt !== 'undefined') NET.connectAmbient();
 }
 function uiStartQuickSolo(mode) {
   SFX.init();
@@ -1135,6 +1199,7 @@ function enterRoomStep() {
   document.getElementById('entryStep').style.display = 'none';
   document.getElementById('roomStep').style.display = 'block';
   document.getElementById('roomHeaderRight').style.display = 'flex';
+  NET.setPresenceState('room');
   renderRoomStep();
 }
 function promptRenameBot(slotIdx) {
@@ -1188,10 +1253,11 @@ function renderRoomStep() {
   document.getElementById('btnDiffEasy').classList.toggle('active', r.botDiff==='easy');
   document.getElementById('btnDiffNorm').classList.toggle('active', r.botDiff==='normal');
   document.getElementById('btnDiffHard').classList.toggle('active', r.botDiff==='hard');
-  const bi = document.getElementById('btnDiffInsane'), bn = document.getElementById('btnDiffNightmare'), bh = document.getElementById('btnDiffHell');
+  const bi = document.getElementById('btnDiffInsane'), bn = document.getElementById('btnDiffNightmare'), bh = document.getElementById('btnDiffHell'), bsh = document.getElementById('btnDiffSuperHell');
   if (bi) bi.classList.toggle('active', r.botDiff==='insane');
   if (bn) bn.classList.toggle('active', r.botDiff==='nightmare');
   if (bh) bh.classList.toggle('active', r.botDiff==='hell');
+  if (bsh) bsh.classList.toggle('active', r.botDiff==='superhell');
   document.getElementById('btnStartMatch').style.display = isHost ? 'block' : 'none';
   document.getElementById('lblWaitHost').style.display = isHost ? 'none' : 'block';
   syncLobbyMap();
@@ -1222,7 +1288,7 @@ function applyLobbyActionOnRoom(r, slot, action) {
   } else if (action.type === 'renameBot' && isHost && action.name && r.slots[action.slot].isBot) {
     r.slots[action.slot].name = action.name.slice(0, 16);
   } else if (action.type === 'setBotDiff' && isHost) {
-    r.botDiff = ['easy','normal','hard','insane','nightmare','hell'].includes(action.diff) ? action.diff : 'normal';
+    r.botDiff = ['easy','normal','hard','insane','nightmare','hell','superhell'].includes(action.diff) ? action.diff : 'normal';
   } else if (action.type === 'setMap' && isHost && MAP_META[action.map]) r.map = action.map;
   else if (action.type === 'setMode' && isHost) r.mode = action.mode === '2v2' ? '2v2' : 'ffa';
   else if (action.type === 'start' && isHost) {
@@ -1238,24 +1304,123 @@ const NET = {
   topicRoot: 'sw3d-vtd07052-r2/',
   client: null, cid: '', hostCid: '', code: '', epoch: 0,
   slotByCid: new Map(), cidBySlot: new Map(), clientSeenMs: new Map(),
-  syncTimer: null, hbTimer: null, dialTimer: null, openTimer: null,
-  lastRecvMs: 0, migrating: false, joinedOk: false,
+  syncTimer: null, hbTimer: null, dialTimer: null, openTimer: null, presenceTimer: null,
+  lastRecvMs: 0, migrating: false, joinedOk: false, isAmbient: false, presenceState: 'lobby', presenceMap: new Map(),
   genCode() { const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=ch[(Math.random()*ch.length)|0]; return s; },
   genCid() { return 'c' + Math.random().toString(36).slice(2, 10); },
   base(code) { return this.topicRoot + (code || this.code); },
-  reset() {
+  presenceTopic(cid) { return this.topicRoot + 'presence/' + cid; },
+  globalHistTopic() { return this.topicRoot + 'globalHistory'; },
+  reset(keepAmbient) {
     if (this.syncTimer) { clearInterval(this.syncTimer); this.syncTimer = null; }
     if (this.hbTimer) { clearInterval(this.hbTimer); this.hbTimer = null; }
     if (this.dialTimer) { clearTimeout(this.dialTimer); this.dialTimer = null; }
     if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
+    if (!keepAmbient && this.presenceTimer) { clearInterval(this.presenceTimer); this.presenceTimer = null; }
     this.slotByCid.clear(); this.cidBySlot.clear(); this.clientSeenMs.clear();
-    if (this.client) { try { this.client.end(true); } catch(e){} this.client = null; }
-    this.epoch = 0; this.hostCid = ''; this.migrating = false; this.joinedOk = false; this.lastRecvMs = 0; this.code = '';
+    if (!keepAmbient && this.client) { try { this.client.end(true); } catch(e){} this.client = null; }
+    this.epoch = 0; this.hostCid = ''; this.migrating = false; this.joinedOk = false; this.lastRecvMs = 0; this.code = ''; this.isAmbient = false;
   },
   isHost() { return !!(APP.room && APP.mySlot === APP.room.hostSlot); },
-  pub(topic, obj, qos = 0) {
+  pubRaw(topic, str, qos = 0, retain = false) {
     if (!this.client || !this.client.connected) return false;
-    try { this.client.publish(topic, JSON.stringify(obj), { qos, retain:false }); return true; } catch(e) { return false; }
+    try { this.client.publish(topic, str, { qos, retain }); return true; } catch(e) { return false; }
+  },
+  pub(topic, obj, qos = 0, retain = false) {
+    return this.pubRaw(topic, JSON.stringify(obj), qos, retain);
+  },
+  publishPresence() {
+    if (!this.cid || !this.client || !this.client.connected) return;
+    const now = Date.now();
+    this.presenceMap.set(this.cid, { st: this.presenceState, seenMs: now });
+    this.pub(this.presenceTopic(this.cid), { cid: this.cid, st: this.presenceState, t: now }, 0, true);
+    this.updateOnlineBadge();
+  },
+  clearPresence() {
+    if (this.cid && this.client && this.client.connected) this.pubRaw(this.presenceTopic(this.cid), '', 0, true);
+  },
+  setPresenceState(st) {
+    this.presenceState = st || 'lobby';
+    this.publishPresence();
+  },
+  startPresenceLoop() {
+    if (this.presenceTimer) clearInterval(this.presenceTimer);
+    this.publishPresence();
+    this.presenceTimer = setInterval(() => { this.publishPresence(); }, 25000);
+  },
+  getOnlineCounts() {
+    const now = Date.now(); let total = 0, playing = 0, lobby = 0;
+    this.presenceMap.forEach((v, k) => {
+      if (now - v.seenMs > 75000) { this.presenceMap.delete(k); return; }
+      total++; if (v.st === 'playing') playing++; else lobby++;
+    });
+    return { total, playing, lobby };
+  },
+  updateOnlineBadge(force) {
+    const run = () => {
+      this._badgeTimer = null;
+      const el = document.getElementById('lobbyOnlineText');
+      const c = this.getOnlineCounts();
+      if (el) el.textContent = (this.client && this.client.connected) ? `Online: ${c.total} người (${c.playing} đang đấu • ${c.lobby} ở sảnh)` : 'Online: —';
+      if (APP.inGame) updateHostHudBadge();
+    };
+    if (force) { if (this._badgeTimer) clearTimeout(this._badgeTimer); run(); return; }
+    if (!this._badgeTimer) this._badgeTimer = setTimeout(run, 800);
+  },
+  onPresenceMsg(topic, payload) {
+    const cid = topic.slice((this.topicRoot + 'presence/').length);
+    if (!cid || cid.length > 24) return;
+    const raw = payload.toString();
+    if (!raw) { this.presenceMap.delete(cid); this.updateOnlineBadge(); return; }
+    let d; try { d = JSON.parse(raw); } catch(e) { return; }
+    if (!d || typeof d !== 'object') return;
+    const age = Date.now() - (Number(d.t) || Date.now());
+    if (age > 75000) { this.presenceMap.delete(cid); }
+    else this.presenceMap.set(cid, { st: d.st === 'playing' ? 'playing' : (d.st === 'room' ? 'room' : 'lobby'), seenMs: Date.now() - Math.max(0, age) });
+    this.updateOnlineBadge();
+  },
+  onGlobalHistoryMsg(payload) {
+    let arr; try { arr = JSON.parse(payload.toString()); } catch(e) { return; }
+    if (!Array.isArray(arr)) return;
+    APP.globalHistory = arr.map(sanitizeGlobalMatch).filter(Boolean).sort((a, b) => b.at - a.at).slice(0, 10);
+    if (APP.histTab === 'online') renderMatchHistory();
+  },
+  publishGlobalMatch(entry) {
+    const clean = sanitizeGlobalMatch(entry); if (!clean) return;
+    const map = new Map();
+    (APP.globalHistory || []).forEach(it => { if (it && it.id) map.set(it.id, it); });
+    map.set(clean.id, clean);
+    const merged = Array.from(map.values()).sort((a, b) => b.at - a.at).slice(0, 10);
+    APP.globalHistory = merged;
+    if (this.client && this.client.connected) this.pub(this.globalHistTopic(), merged, 0, true);
+    if (APP.histTab === 'online') renderMatchHistory();
+  },
+  connectAmbient() {
+    if (typeof mqtt === 'undefined') return;
+    if (this.client && this.client.connected) { this.startPresenceLoop(); return; }
+    if (this.isAmbient && this.client) return;
+    this.isAmbient = true;
+    const cid = this.cid || this.genCid(); this.cid = cid;
+    const will = { topic: this.presenceTopic(cid), payload: '', qos: 0, retain: true };
+    const cli = mqtt.connect(this.brokerUrl, {
+      clientId: 'sw3d_' + cid + '_' + Date.now().toString(36).slice(-4),
+      clean: true, connectTimeout: 5500, keepalive: 20, reconnectPeriod: 3000, will
+    });
+    this.client = cli;
+    cli.on('connect', () => {
+      if (this.client !== cli) return;
+      cli.subscribe([this.topicRoot + 'presence/+', this.globalHistTopic()], { qos: 0 }, () => { this.startPresenceLoop(); });
+    });
+    cli.on('message', (topic, payload) => {
+      if (this.client !== cli) return;
+      if (topic.startsWith(this.topicRoot + 'presence/')) { this.onPresenceMsg(topic, payload); return; }
+      if (topic === this.globalHistTopic()) { this.onGlobalHistoryMsg(payload); return; }
+      let msg; try { msg = JSON.parse(payload.toString()); } catch(e) { return; }
+      if (!msg || typeof msg !== 'object') return;
+      if (topic.endsWith('/toHost')) this.onHostMsg(msg);
+      else this.onClientMsg(msg);
+    });
+    cli.on('error', () => { this.updateOnlineBadge(true); });
   },
   broadcast(obj) { return this.pub(this.base() + '/bcast', obj, 0); },
   sendToCid(cid, obj) { return cid ? this.pub(this.base() + '/c/' + cid, obj, 0) : false; },
@@ -1265,11 +1430,11 @@ const NET = {
     return this.pub(this.base() + '/toHost', obj, 0);
   },
   openBroker(code, isHostInit, onConnected, keepCid, lwtEpoch) {
-    const cid = keepCid || this.genCid(); this.cid = cid; this.code = code;
+    const cid = keepCid || this.cid || this.genCid(); this.cid = cid; this.code = code;
     const base = this.base(code), willEpoch = (lwtEpoch !== undefined) ? lwtEpoch : this.epoch;
     const will = isHostInit
       ? { topic: base + '/bcast', payload: JSON.stringify({ t:'hostGone', epoch:willEpoch, cid }), qos:0, retain:false }
-      : { topic: base + '/toHost', payload: JSON.stringify({ t:'leave', cid }), qos:0, retain:false };
+      : { topic: this.presenceTopic(cid), payload: '', qos:0, retain:true };
     const cli = mqtt.connect(this.brokerUrl, {
       clientId: 'sw3d_' + cid + '_' + Date.now().toString(36).slice(-4),
       clean: true, connectTimeout: 5500, keepalive: 20, reconnectPeriod: 2000, will
@@ -1283,10 +1448,13 @@ const NET = {
     cli.on('connect', () => {
       if (this.client !== cli) return;
       if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = null; }
+      cli.subscribe([this.topicRoot + 'presence/+', this.globalHistTopic()], { qos: 0 }, () => { this.startPresenceLoop(); });
       if (!readyCalled) { readyCalled = true; onConnected(cli); }
     });
     cli.on('message', (topic, payload) => {
       if (this.client !== cli) return;
+      if (topic.startsWith(this.topicRoot + 'presence/')) { this.onPresenceMsg(topic, payload); return; }
+      if (topic === this.globalHistTopic()) { this.onGlobalHistoryMsg(payload); return; }
       let msg; try { msg = JSON.parse(payload.toString()); } catch(e) { return; }
       if (!msg || typeof msg !== 'object') return;
       if (topic.endsWith('/toHost')) this.onHostMsg(msg);
@@ -1435,12 +1603,24 @@ const NET = {
     }
   },
   startHostLoops() {
-    if (this.syncTimer) clearInterval(this.syncTimer);
-    this.syncTimer = setInterval(() => {
-      if (APP.isSolo || !this.isHost() || !APP.inGame || !SIM.running) return;
-      const snap = buildCompactSnapshot(); APP.lastSnap = snap;
-      this.broadcast({ t:'snap', s:snap });
-    }, 160);
+    if (this.syncTimer) { clearTimeout(this.syncTimer); clearInterval(this.syncTimer); this.syncTimer = null; }
+    const pumpSnap = () => {
+      if (APP.isSolo || !this.isHost()) { this.syncTimer = null; return; }
+      let delay = 140;
+      if (APP.inGame && SIM.running) {
+        const uLen = SIM.units.length;
+        delay = uLen > 120 ? 230 : (uLen > 60 ? 190 : 140);
+        if (this.slotByCid.size > 0 && this.client && this.client.connected) {
+          const snap = buildCompactSnapshot(); APP.lastSnap = snap;
+          this.broadcast({ t:'snap', s:snap });
+          // MQTT WSS chạy trên TCP nên xóa hàng đợi sự kiện sau khi phát để không gửi lặp gây nghẽn băng thông
+          SIM.recentEvts.length = 0;
+          SIM.recentFx.length = 0;
+        }
+      }
+      this.syncTimer = setTimeout(pumpSnap, delay);
+    };
+    this.syncTimer = setTimeout(pumpSnap, 120);
     if (this.hbTimer) clearInterval(this.hbTimer);
     this.hbTimer = setInterval(() => {
       if (APP.isSolo || !this.isHost() || !APP.room) return;
@@ -1533,6 +1713,7 @@ function uiLeaveLobby() {
   document.getElementById('roomHeaderRight').style.display = 'none';
   document.getElementById('entryStep').style.display = 'block';
   renderMatchHistory();
+  if (typeof mqtt !== 'undefined') { NET.connectAmbient(); NET.setPresenceState('lobby'); }
 }
 function uiQuitGame() {
   NET.leaveGraceful(); APP.inGame = false; SIM.running = false; R3.aimingUlt = false;
@@ -1546,11 +1727,11 @@ function uiQuitGame() {
   uiLeaveLobby();
   if (prevMap === 'default') initLobbyScene('default');
 }
-window.addEventListener('beforeunload', () => { try { NET.leaveGraceful(); } catch(e){} });
+window.addEventListener('beforeunload', () => { try { NET.clearPresence(); NET.leaveGraceful(); } catch(e){} });
 
 // ==================== 6. SIMULATION (BALANCED, ECLIPSE, SWAMP WARN, RETREAT, EVTS) ====================
 const SIM = {
-  running:false, mode:'ffa', map:'default', botDiff:'normal', time:0, nextId:1, nextBuildingId:1, snapSeq:0,
+  running:false, mode:'ffa', map:'default', botDiff:'normal', time:0, nextId:1, nextBuildingId:1, snapSeq:0, matchId:'',
   players:[], units:[], towers:[], mines:[], specialBuildings:[], collectibles:[], hazards:[], delayedStrikes:[], activeEclipses:[],
   recentFx:[], fxSeq:0, recentEvts:[], evSeq:0,
   centerSpawnTimer:8, centerWaveCount:0, swampTimer:0, iceTimer:4, fireTimer:6, botTimer:0, winner:null, _historySaved:false,
@@ -1630,6 +1811,7 @@ function pushSyncedEvtWarn(kind, x, z, color, rad) {
 function initSimulation() {
   const r = APP.room;
   SIM.running = true; SIM.mode = r.mode; SIM.map = r.map; SIM.botDiff = r.botDiff;
+  SIM.matchId = (APP.isSolo ? 'SOLO' : (APP.code || 'ONL')) + '_' + Date.now().toString(36);
   SIM.time = 0; SIM.nextId = 1; SIM.nextBuildingId = 1; SIM.snapSeq = 0; APP.lastSnapSeq = 0; APP._unitMap.clear();
   SIM.units = []; SIM.specialBuildings = []; SIM.collectibles = []; SIM.hazards = []; SIM.delayedStrikes = []; SIM.activeEclipses = [];
   SIM.recentFx = []; SIM.fxSeq = 0; APP.lastSeenFxSeq = 0;
@@ -1644,10 +1826,10 @@ function initSimulation() {
     slot:i, active:s.occupied, isBot:s.isBot, name: s.name || pickBotName(s.faction || 'stick', i, 0),
     faction: s.faction || 'stick', teamGroup: s.teamGroup || ((i===0||i===2)?'A':'B'),
     x: CORNER_POS[i].x, z: CORNER_POS[i].z,
-    gold: (s.isBot && r.botDiff==='hell' ? 450 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 345 : 300))),
+    gold: (s.isBot && r.botDiff==='superhell' ? 560 : (s.isBot && r.botDiff==='hell' ? 450 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 345 : 300)))),
     hp:s.occupied?2600:0, maxHp:2600, ring1Hp:0, ring1Max:950, ring2Hp:0, ring2Max:1450,
     stance:'attack', targetSlot:-1, priorityPt:null,
-    upgrades:{ atk:(s.isBot && r.botDiff==='hell' ? 1 : 0), arm:0, mine:0 }, skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
+    upgrades:(s.isBot && r.botDiff==='superhell') ? { atk:2, arm:2, mine:2 } : { atk:(s.isBot && r.botDiff==='hell' ? 1 : 0), arm:0, mine:0 }, skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
     bombWaveUsed:0, bombWaveCd:0, zombWaveUsed:0, zombWaveCd:0, obeliskBuff:0, alive:s.occupied
   }));
   SIM.mines = [];
@@ -1679,6 +1861,19 @@ function initSimulation() {
       const rm = { tech:'tech_sniper', elem:'elem_fire', zomb:'zomb_spit', stick:'stick_mage', light:'light_mage', dark:'dark_warlock' };
       spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x+sx*112, p.z+sz*112);
       spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x+sx*136, p.z+sz*86);
+    } else if (p.isBot && SIM.botDiff==='superhell') {
+      const sx = p.x < HALF_MAP ? 1 : -1, sz = p.z < HALF_MAP ? 1 : -1;
+      spawnUnit(p.slot, f+'_miner', p.x+sx*68, p.z+sz*68);
+      spawnUnit(p.slot, f+'_miner', p.x+sx*55, p.z+sz*95);
+      spawnUnit(p.slot, f+'_miner', p.x+sx*95, p.z+sz*55);
+      const tm = { tech:'tech_shield', elem:'elem_rock', zomb:'zomb_brute', stick:'stick_spear', light:'light_paladin', dark:'dark_reaver' };
+      const rm = { tech:'tech_sniper', elem:'elem_fire', zomb:'zomb_spit', stick:'stick_mage', light:'light_mage', dark:'dark_warlock' };
+      const sm = { tech:'tech_summoner', elem:'elem_druid', zomb:'zomb_necro', stick:'stick_mage', light:'light_priest', dark:'dark_necro' };
+      const bm = { tech:'tech_tank', elem:'elem_titan', zomb:'zomb_titan', stick:'stick_giant', light:'light_archangel', dark:'dark_overlord' };
+      spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x+sx*112, p.z+sz*112);
+      spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x+sx*138, p.z+sz*86);
+      spawnUnit(p.slot, sm[f] || (f+'_miner'), p.x+sx*86, p.z+sz*138);
+      spawnUnit(p.slot, bm[f] || (f+'_miner'), p.x+sx*148, p.z+sz*148);
     }
   });
   const mapRule = MAP_RULES[SIM.map] || MAP_RULES.default;
@@ -1869,7 +2064,7 @@ function applyPlayerCommand(slot, type, data) {
       ? { x: Math.max(90,Math.min(MAP_SIZE-90,data.x)), z: Math.max(90,Math.min(MAP_SIZE-90,data.z)) }
       : findBestUltTarget(p);
     if (!customTgt || isUltPosBlockedByFort(customTgt.x, customTgt.z, slot)) return; // Chặn cứng không trừ skillCd!
-    p.skillCd = (p.isBot && SIM.botDiff==='hell') ? 38 : ULT_COOLDOWN;
+    p.skillCd = (p.isBot && SIM.botDiff==='superhell') ? 30 : ((p.isBot && SIM.botDiff==='hell') ? 38 : ULT_COOLDOWN);
     triggerCommanderSkill(p, customTgt);
   }
 }
@@ -1877,10 +2072,11 @@ function applyPlayerCommand(slot, type, data) {
 function findBestUltTarget(p) {
   const f = p.faction, rad = ULT_RADII[f] || 175;
   let tx = CENTER_POS.x, tz = CENTER_POS.z, bestScore = -1;
+  const uLen = SIM.units.length, step = uLen > 70 ? Math.ceil(uLen / 70) : 1;
   if (f === 'stick' || f === 'light') {
     // Bot Stick / Light: quét cụm ĐỒNG MINH đang giao tranh ngoài vùng cấm Thành địch
     const scanR = f === 'stick' ? 230 : 220;
-    for (let i = 0; i < SIM.units.length; i++) {
+    for (let i = 0; i < uLen; i += step) {
       const a = SIM.units[i]; if (!isAllyTeam(p.slot, a.team) || isUltPosBlockedByFort(a.x, a.z, p.slot)) continue;
       let score = 0; let nearEnemy = false;
       SPATIAL.queryRadius(a.x, a.z, scanR, NEAR_BUF);
@@ -1894,7 +2090,7 @@ function findBestUltTarget(p) {
     }
     return bestScore >= 3 ? { x: tx, z: tz } : null;
   }
-  for (let i = 0; i < SIM.units.length; i++) {
+  for (let i = 0; i < uLen; i += step) {
     const e = SIM.units[i]; if (!isEnemyTeam(p.slot, e.team) || isUltPosBlockedByFort(e.x, e.z, p.slot)) continue;
     let score = 0; SPATIAL.queryRadius(e.x, e.z, rad, NEAR_BUF);
     for (let j = 0; j < NEAR_BUF.length; j++) {
@@ -2135,7 +2331,7 @@ function stepSimulation(dt) {
     if (p.goldFrozen <= 0) {
       let inc = p.faction === 'stick' ? STICK_GOLD_PER_SEC : 4;
       if (SIM.towers[0] && isAllyTeam(p.slot, SIM.towers[0].owner)) inc += 5;
-      if (p.isBot && SIM.botDiff==='hell') inc *= 1.55; else if (p.isBot && SIM.botDiff==='nightmare') inc *= 1.35; else if (p.isBot && SIM.botDiff==='insane') inc *= 1.15;
+      if (p.isBot && SIM.botDiff==='superhell') inc *= 1.80; else if (p.isBot && SIM.botDiff==='hell') inc *= 1.55; else if (p.isBot && SIM.botDiff==='nightmare') inc *= 1.35; else if (p.isBot && SIM.botDiff==='insane') inc *= 1.15;
       p.gold += inc * dt;
     }
   }
@@ -2146,12 +2342,18 @@ function stepSimulation(dt) {
     SIM.centerSpawnTimer = 14; let mCount = 0; for (let i=0;i<SIM.units.length;i++) if (SIM.units[i].team===99) mCount++;
     if (mCount < 28) {
       const mr = MAP_RULES[SIM.map] || MAP_RULES.default, gKey = mr.guardKey || 'npc_guard', bKey = mr.bossKey || 'npc_boss';
+      const spX = SIM.map === 'fire' ? 1500 : CENTER_POS.x, spZ = SIM.map === 'fire' ? 1350 : CENTER_POS.z;
       SIM.centerWaveCount++; const activeSlots = []; for (let ai=0;ai<SIM.players.length;ai++) if (SIM.players[ai].active&&SIM.players[ai].alive) activeSlots.push(SIM.players[ai].slot);
+      if (SIM.map === 'fire' && isWorldExplored(spX, spZ)) { spawnDomeVFX(spX, spZ, 0xf97316, 105, 0.52); spawnBurst(spX, spZ, 12, ['#fde047','#f97316','#1e293b'], 28, 120, 5.2, 'glow'); }
       for (let k=0;k<4;k++) {
-        const ang=Math.random()*6.2832, rad=90+Math.random()*90, m=spawnUnit(99,gKey,CENTER_POS.x+Math.cos(ang)*rad,CENTER_POS.z+Math.sin(ang)*rad);
-        if (m) { if (k<2&&activeSlots.length>0) m._roamSlot=activeSlots[(SIM.centerWaveCount+k)%activeSlots.length]; else { m.homeX=CENTER_POS.x; m.homeZ=CENTER_POS.z; } }
+        const ang=Math.random()*6.2832, rad=SIM.map==='fire'?(20+Math.random()*38):(90+Math.random()*90), m=spawnUnit(99,gKey,spX+Math.cos(ang)*rad,spZ+Math.sin(ang)*rad);
+        if (m) { if (SIM.map==='fire') m._emergeT=0.65; if (k<2&&activeSlots.length>0) m._roamSlot=activeSlots[(SIM.centerWaveCount+k)%activeSlots.length]; else { m.homeX=CENTER_POS.x; m.homeZ=CENTER_POS.z; } }
       }
-      if (SIM.centerWaveCount%3===0) { const b=spawnUnit(99,bKey,CENTER_POS.x,CENTER_POS.z+50); if (b) { b.homeX=CENTER_POS.x; b.homeZ=CENTER_POS.z; } if (isWorldExplored(CENTER_POS.x,CENTER_POS.z)) showToast(`${UNIT_DEFS[bKey].name} vừa xuất hiện ở Trung Tâm!`); }
+      if (SIM.centerWaveCount%3===0) {
+        const b=spawnUnit(99,bKey,spX,spZ+(SIM.map==='fire'?0:50));
+        if (b) { if (SIM.map==='fire') b._emergeT=0.65; b.homeX=CENTER_POS.x; b.homeZ=CENTER_POS.z; }
+        if (isWorldExplored(spX,spZ)) showToast(SIM.map==='fire' ? `${UNIT_DEFS[bKey].name} trồi lên từ miệng núi lửa!` : `${UNIT_DEFS[bKey].name} vừa xuất hiện ở Trung Tâm!`);
+      }
     }
   }
 
@@ -2217,12 +2419,18 @@ function stepSimulation(dt) {
         });
       }
     }
-    // Lửa trại sưởi ấm: miễn đóng băng & hồi 6 HP/s
-    for (let c = 0; c < ICE_CAMPFIRES.length; c++) {
-      const cf = ICE_CAMPFIRES[c];
-      SPATIAL.queryRadius(cf.x, cf.z, rIc.campRad, NEAR_BUF).forEach(u => {
-        if (u.hp > 0 && u.team >= 0 && u.team <= 3) { u.freezeTimer = 0; if (u.hp < u.maxHp) applyHeal(u, rIc.campHeal * dt); }
-      });
+    // Lửa trại sưởi ấm: miễn đóng băng & hồi 6 HP/s (tiết lưu 0.2s để giữ mượt 120 FPS)
+    SIM._envZoneTick = (SIM._envZoneTick || 0) + dt;
+    if (SIM._envZoneTick >= 0.20) {
+      const zDt = SIM._envZoneTick; SIM._envZoneTick = 0;
+      for (let c = 0; c < ICE_CAMPFIRES.length; c++) {
+        const cf = ICE_CAMPFIRES[c];
+        SPATIAL.queryRadius(cf.x, cf.z, rIc.campRad, NEAR_BUF);
+        for (let j = 0; j < NEAR_BUF.length; j++) {
+          const u = NEAR_BUF[j];
+          if (u.hp > 0 && u.team >= 0 && u.team <= 3) { u.freezeTimer = 0; if (u.hp < u.maxHp) applyHeal(u, rIc.campHeal * zDt); }
+        }
+      }
     }
   } else if (SIM.map === 'fire') {
     SIM.fireTimer += dt; const rFr = MAP_RULES.fire;
@@ -2258,20 +2466,34 @@ function stepSimulation(dt) {
       SIM.hazards.push({ kind:'quicksand', x:qx, z:qz, timer:rDs.qsWarn, targetSlot:-1 });
       spawnEffect('quicksandWarn', qx, qz, 0xd97706, 95); pushSyncedEvtWarn('quicksandWarn', qx, qz, 0xd97706, 95);
     }
-    // Hồ Ốc Đảo giữa hồi nhẹ 4 HP/s
-    SPATIAL.queryRadius(CENTER_POS.x, CENTER_POS.z, rDs.oasisRad, NEAR_BUF).forEach(u => {
-      if (u.hp > 0 && u.team >= 0 && u.team <= 3 && u.hp < u.maxHp) applyHeal(u, rDs.oasisHeal * dt);
-    });
+    // Hồ Ốc Đảo giữa hồi nhẹ 4 HP/s (tiết lưu 0.2s để giữ mượt 120 FPS)
+    SIM._envZoneTick = (SIM._envZoneTick || 0) + dt;
+    if (SIM._envZoneTick >= 0.20) {
+      const zDt = SIM._envZoneTick; SIM._envZoneTick = 0;
+      SPATIAL.queryRadius(CENTER_POS.x, CENTER_POS.z, rDs.oasisRad, NEAR_BUF);
+      for (let j = 0; j < NEAR_BUF.length; j++) {
+        const u = NEAR_BUF[j];
+        if (u.hp > 0 && u.team >= 0 && u.team <= 3 && u.hp < u.maxHp) applyHeal(u, rDs.oasisHeal * zDt);
+      }
+    }
   } else if (SIM.map === 'sky') {
     const rSk = MAP_RULES.sky;
     SIM.skyClock += dt; const cy = SIM.skyClock % rSk.cycle;
     SIM.skyBridgeOn = cy < rSk.bridgeOnDur;
     SIM.skyBridgeWarn = (cy >= rSk.bridgeOnDur - rSk.bridgeWarnLead && cy < rSk.bridgeOnDur) || (cy >= rSk.cycle - rSk.bridgeWarnLead);
     SIM.skyStorming = cy >= (rSk.bridgeOnDur - 3) || (SIM.boltTimer < 2.2);
-    // Bệ gió tăng tốc
-    for (let i = 0; i < SKY_BOOST_PADS.length; i++) {
-      const bp = SKY_BOOST_PADS[i];
-      SPATIAL.queryRadius(bp.x, bp.z, rSk.boostRad, NEAR_BUF).forEach(u => { if (u.hp > 0 && u.team >= 0 && u.team <= 3) u._windBoostT = Math.max(u._windBoostT || 0, rSk.boostSec); });
+    // Bệ gió tăng tốc (tiết lưu 0.2s để giữ mượt 120 FPS)
+    SIM._envZoneTick = (SIM._envZoneTick || 0) + dt;
+    if (SIM._envZoneTick >= 0.20) {
+      SIM._envZoneTick = 0;
+      for (let i = 0; i < SKY_BOOST_PADS.length; i++) {
+        const bp = SKY_BOOST_PADS[i];
+        SPATIAL.queryRadius(bp.x, bp.z, rSk.boostRad, NEAR_BUF);
+        for (let j = 0; j < NEAR_BUF.length; j++) {
+          const u = NEAR_BUF[j];
+          if (u.hp > 0 && u.team >= 0 && u.team <= 3) u._windBoostT = Math.max(u._windBoostT || 0, rSk.boostSec);
+        }
+      }
     }
     // Lôi Phạt quét 2 cụm quân dày nhất (>=3 quân, KHÔNG đánh vào Thành chính!)
     SIM.boltTimer -= dt;
@@ -2502,8 +2724,8 @@ function stepSimulation(dt) {
   }
 
   SIM.botTimer += dt;
-  const botInt = SIM.botDiff==='hell' ? 0.30 : (SIM.botDiff==='nightmare' ? 0.45 : (SIM.botDiff==='insane' ? 0.65 : (SIM.botDiff==='hard' ? 1.0 : 1.2)));
-  if (SIM.botTimer >= botInt) { SIM.botTimer = 0; runBotAI(); }
+  const botInt = SIM.botDiff==='superhell' ? 0.32 : (SIM.botDiff==='hell' ? 0.38 : (SIM.botDiff==='nightmare' ? 0.48 : (SIM.botDiff==='insane' ? 0.65 : (SIM.botDiff==='hard' ? 1.0 : 1.2))));
+  if (SIM.botTimer >= botInt) { SIM.botTimer = 0; runBotAI(botInt); }
 
   // Units update loop
   for (let i = SIM.units.length - 1; i >= 0; i--) {
@@ -2872,8 +3094,9 @@ function getFactionRoster(f) {
   if (!BOT_ROLE_CACHE[f]) BOT_ROLE_CACHE[f] = UNIT_KEYS.filter(k => UNIT_DEFS[k].fac===f && !UNIT_DEFS[k].isMinion && !UNIT_DEFS[k].isNpc && !UNIT_DEFS[k].miner);
   return BOT_ROLE_CACHE[f];
 }
-function runBotAI() {
-  const diff = SIM.botDiff, isHell = (diff==='hell'), isSmart = (diff==='hard'||diff==='insane'||diff==='nightmare'||isHell);
+function runBotAI(dtAi) {
+  const stepAi = dtAi || 0.5;
+  const diff = SIM.botDiff, isSuperHell = (diff==='superhell'), isHell = (diff==='hell'||isSuperHell), isSmart = (diff==='hard'||diff==='insane'||diff==='nightmare'||isHell);
   const isNight = (diff==='nightmare'||isHell), isIns = (diff==='insane');
   const myCnt=[0,0,0,0], myMin=[0,0,0,0], myFront=[0,0,0,0], myBack=[0,0,0,0], myHpPct=[0,0,0,0];
   for (let i=0;i<SIM.units.length;i++) {
@@ -2885,7 +3108,7 @@ function runBotAI() {
     const p=SIM.players[slot]; if(!p.active||!p.alive||!p.isBot) continue;
     const f=p.faction, total=myCnt[slot], miners=myMin[slot], army=total-miners;
     const avgHp = total>0 ? myHpPct[slot]/total : 1;
-    if (isHell) p.gold+=7; else if (diff==='nightmare') p.gold+=8; else if (isIns) p.gold+=4; else if (diff==='hard') p.gold+=2;
+    if (isSuperHell) p.gold+=10; else if (isHell) p.gold+=9; else if (diff==='nightmare') p.gold+=8.5; else if (isIns) p.gold+=4; else if (diff==='hard') p.gold+=2;
 
     let threat=0, weakestSlot=-1, weakestHp=1e9, enFacs={};
     SPATIAL.queryRadius(p.x,p.z,isNight?540:460,NEAR_BUF);
@@ -2897,14 +3120,14 @@ function runBotAI() {
     }
 
     // Kinh tế chuẩn: dựng tường / đồn / sửa thành đúng lúc
-    if (isSmart && p.gold>=FORT_COSTS.repair && (p.hp<p.maxHp*0.72||(p.ring1Hp>0&&p.ring1Hp<p.ring1Max*0.55))) applyPlayerCommand(slot,'build','repair');
-    if (p.gold>(isNight?300:360)&&p.ring1Hp<=0&&(threat>0||army>=5||isNight)) applyPlayerCommand(slot,'build','ring1');
+    if (isSmart && p.gold>=FORT_COSTS.repair && (p.hp<p.maxHp*(isSuperHell?0.82:0.72)||(p.ring1Hp>0&&p.ring1Hp<p.ring1Max*(isSuperHell?0.65:0.55)))) applyPlayerCommand(slot,'build','repair');
+    if (p.gold>(isSuperHell?240:(isNight?300:360))&&p.ring1Hp<=0&&(threat>0||army>=5||isNight)) applyPlayerCommand(slot,'build','ring1');
     if (p.gold>(isNight?420:480)&&p.ring2Hp<=0&&(isNight||Math.random()<0.35)) applyPlayerCommand(slot,'build','ring2');
     if (p.gold>(isNight?260:320)&&SIM.towers.some(tw=>isAllyTeam(slot,tw.owner)&&tw.outpostHp<=0)) applyPlayerCommand(slot,'build','outpost');
     if (isSmart) {
       const spCfg = SPECIAL_BUILDINGS[f], curSp = countSpecialBuildings(slot);
       const wantSp = f === 'stick' ? (army >= 9 ? 3 : (army >= 5 ? 2 : 1)) : (spCfg ? spCfg.max : 0);
-      if (spCfg && curSp < wantSp && p.gold >= spCfg.cost + (isNight ? 30 : 110) && (army >= 4 || miners >= 5 || threat === 0)) {
+      if (spCfg && curSp < wantSp && p.gold >= spCfg.cost + (isSuperHell ? 0 : (isNight ? 30 : 110)) && (isSuperHell || army >= 4 || miners >= 5 || threat === 0)) {
         applyPlayerCommand(slot, 'buildSpecial', {});
       }
     }
@@ -2918,10 +3141,14 @@ function runBotAI() {
       }
     }
 
-    // Ult thông minh: luôn tuân thủ isUltPosBlockedByFort (trong findBestUltTarget)
+    // Ult thông minh: cache quét mục tiêu 1.05s & luôn tuân thủ isUltPosBlockedByFort
     if (p.skillCd<=0&&(army>=4||threat>=3)) {
-      const tgt=findBestUltTarget(p);
-      if (tgt && !isUltPosBlockedByFort(tgt.x, tgt.z, slot)) applyPlayerCommand(slot,'skill',tgt);
+      if ((p._ultScanCd || 0) <= 0) {
+        p._ultScanCd = 1.05;
+        p._cachedUltTgt = findBestUltTarget(p);
+      } else p._ultScanCd -= stepAi;
+      const tgt = p._cachedUltTgt;
+      if (tgt && !isUltPosBlockedByFort(tgt.x, tgt.z, slot)) { applyPlayerCommand(slot,'skill',tgt); p._cachedUltTgt = null; p._ultScanCd = 0; }
     }
 
     // Bot tech xả gọn 5 Drone Ném Bom & Bot zomb xả gọn 5 Zombie Nổ theo đúng đợt!
@@ -2984,14 +3211,14 @@ function runBotAI() {
     }
     // Né Ult / bảo toàn lực lượng khi thua quân số hoặc máu thấp
     const enemyBuffed = isSmart && SIM.players.some(ep=>ep.active&&ep.alive&&isEnemyTeam(slot,ep.slot)&&ep.skillBuff>1.5);
-    if (isSmart && ((avgHp<0.42 && army>=4 && threat===0) || (enemyBuffed && army<10 && threat===0))) {
+    if (isSmart && !isSuperHell && ((avgHp<0.42 && army>=4 && threat===0) || (enemyBuffed && army<10 && threat===0))) {
       applyPlayerCommand(slot,'retreat',{});
       continue;
     }
 
-    const waveReady = isHell ? 7 : (diff==='nightmare' ? 8 : (isIns ? 9 : (diff==='hard' ? 10 : 12)));
+    const waveReady = isSuperHell ? 1 : (diff==='hell' ? 7 : (diff==='nightmare' ? 8 : (isIns ? 9 : (diff==='hard' ? 10 : 12))));
     const nearCol = isSmart && army >= 3 && SIM.collectibles.find(c => (c.kind==='chest'||c.kind==='obelisk') && Math.hypot(c.x-p.x, c.z-p.z) < 1200);
-    if (threat>=(isNight?1:2)) { p.stance='defend'; p.priorityPt=null; }
+    if (threat>=(isSuperHell?3:(isNight?1:2))) { p.stance='defend'; p.priorityPt=null; }
     else if (helpAlly) { p.stance='attack'; p.priorityPt=helpAlly; }
     else if (nearCol) { p.stance='attack'; p.priorityPt={ x:nearCol.x, z:nearCol.z }; }
     else if (isSmart && army>=5 && army<waveReady) {
@@ -3014,11 +3241,12 @@ function runBotAI() {
 }
 
 // ==================== 9. SNAPSHOT SYNC (SHIELD, BUFFS, EMERGE, EVENTS & WEATHER) ====================
+let _unitKeyIdxCache = null;
 function buildCompactSnapshot() {
-  return {
+  if (!_unitKeyIdxCache) { _unitKeyIdxCache = {}; for (let i = 0; i < UNIT_KEYS.length; i++) _unitKeyIdxCache[UNIT_KEYS[i]] = i; }
+  const out = {
     seq: ++SIM.snapSeq, t: Math.round(SIM.time * 10) / 10, w: SIM.winner,
     it: Math.round(SIM.iceTimer * 10) / 10, ft: Math.round(SIM.fireTimer * 10) / 10,
-    fx: SIM.recentFx, ev: SIM.recentEvts,
     p: SIM.players.map(p => [Math.round(p.gold), Math.round(p.hp), p.alive?1:0, Math.round(p.skillCd), p.upgrades.atk, p.upgrades.arm, p.upgrades.mine, p.armorBonus, Math.round(p.ring1Hp), Math.round(p.ring2Hp), p.skillBuff>0?1:0, p.goldFrozen>0?1:0, p.bombWaveUsed||0, Math.round(p.bombWaveCd||0), p.zombWaveUsed||0, Math.round(p.zombWaveCd||0)]),
     tw: SIM.towers.map(tw => [tw.owner, Math.round(tw.capProg), tw.capTeam, Math.round(tw.outpostHp)]),
     sb: SIM.specialBuildings.map(b => [b.id, b.team, b.key, Math.round(b.x), Math.round(b.z), Math.round(b.hp), Math.round(b.maxHp), Math.round(b.timer*10)/10]),
@@ -3028,12 +3256,18 @@ function buildCompactSnapshot() {
       ds: SIM.desertStorm?1:0, dw: SIM.desertStormWarn?1:0, ao: SIM.activeObeliskIdx,
       c: SIM.collectibles.map(o => [o.id, o.kind==='chest'?0:(o.kind==='obelisk'?1:2), Math.round(o.x), Math.round(o.z)])
     },
-    u: SIM.units.map(u => [
-      u.id, u.team, UNIT_KEYS.indexOf(u.type), Math.round(u.x), Math.round(u.z), Math.round(u.hp),
-      (u.freezeTimer>0?1:0)|(u.burnTimer>0?2:0)|(u.poisonTimer>0?4:0)|(u.stunTimer>0?8:0)|(u.stealthed?16:0)|(u.revealedMark>0?32:0)|(u.rootTimer>0?64:0)|(u._emergeT>0?128:0)|(u._atkAnim>0?256:0)|(u.blindTimer>0?512:0)|(u.curseTimer>0?1024:0)|(u._converted?2048:0)|(u.revived?4096:0)|(u._fromBuilding?8192:0),
-      Math.round(u.vx||0), Math.round(u.vz||0), Math.round(u.shieldHp||0)
-    ])
+    u: SIM.units.map(u => {
+      const fl = (u.freezeTimer>0?1:0)|(u.burnTimer>0?2:0)|(u.poisonTimer>0?4:0)|(u.stunTimer>0?8:0)|(u.stealthed?16:0)|(u.revealedMark>0?32:0)|(u.rootTimer>0?64:0)|(u._emergeT>0?128:0)|(u._atkAnim>0?256:0)|(u.blindTimer>0?512:0)|(u.curseTimer>0?1024:0)|(u._converted?2048:0)|(u.revived?4096:0)|(u._fromBuilding?8192:0);
+      const vx = Math.round(u.vx||0), vz = Math.round(u.vz||0), sh = Math.round(u.shieldHp||0);
+      const ki = _unitKeyIdxCache[u.type] !== undefined ? _unitKeyIdxCache[u.type] : 0;
+      if (sh > 0) return [u.id, u.team, ki, Math.round(u.x), Math.round(u.z), Math.round(u.hp), fl, vx, vz, sh];
+      if (vx !== 0 || vz !== 0) return [u.id, u.team, ki, Math.round(u.x), Math.round(u.z), Math.round(u.hp), fl, vx, vz];
+      return [u.id, u.team, ki, Math.round(u.x), Math.round(u.z), Math.round(u.hp), fl];
+    })
   };
+  if (SIM.recentFx.length > 0) out.fx = SIM.recentFx;
+  if (SIM.recentEvts.length > 0) out.ev = SIM.recentEvts;
+  return out;
 }
 function calcUnitMaxHp(team, tp, hpFallback) {
   const def = UNIT_DEFS[tp]; if (!def) return hpFallback || 100;
@@ -3113,11 +3347,13 @@ function applyClientSnapshot(s) {
   for (let i=0;i<s.u.length;i++){
     const arr=s.u[i], id=arr[0], tp=UNIT_KEYS[arr[2]]||'stick_sword', f=arr[6];
     let unit=map.get(id);
-    if (!unit) unit={id,x:arr[3],z:arr[4],anim:0,_atkAnim:0,_hitFlash:0,_recoil:0,_emergeT:0,_roleTagT:2.4,shieldHp:0};
-    else if (arr[5]<unit.hp) unit._hitFlash=0.14;
+    if (!unit) {
+      const defN = UNIT_DEFS[tp], skipTag = APP.lastSnapSeq <= 2 || (defN && (defN.fac === 'npc' || defN.isMinion) && !(f&2048) && !(f&8192));
+      unit={id,x:arr[3],z:arr[4],anim:0,_atkAnim:0,_hitFlash:0,_recoil:0,_emergeT:0,_roleTagT:skipTag?0:2.4,_snapAge:0,shieldHp:0};
+    } else if (arr[5]<unit.hp) unit._hitFlash=0.14;
     if (!unit._revPrev && (f&4096) && UNIT_DEFS[tp] && UNIT_DEFS[tp].fac==='zomb') unit._roleTagT = 2.4;
     unit._revPrev = !!(f&4096);
-    unit.team=arr[1]; unit.type=tp; unit.targetX=arr[3]; unit.targetZ=arr[4]; unit.hp=arr[5]; unit.maxHp=calcUnitMaxHp(arr[1],tp,arr[5]);
+    unit.team=arr[1]; unit.type=tp; unit.targetX=arr[3]; unit.targetZ=arr[4]; unit._snapAge=0; unit.hp=arr[5]; unit.maxHp=calcUnitMaxHp(arr[1],tp,arr[5]);
     unit.shieldHp=arr[9]||0; unit.vx=arr[7]||0; unit.vz=arr[8]||0;
     unit.freezeTimer=(f&1)?1:0; unit.burnTimer=(f&2)?1:0; unit.poisonTimer=(f&4)?1:0; unit.stunTimer=(f&8)?1:0;
     unit.stealthed=!!(f&16); unit.revealedMark=(f&32)?1:0; unit.rootTimer=(f&64)?1:0;
@@ -3892,6 +4128,30 @@ function buildInstancedProps(mapId, lobbyPreview) {
     }
     flock.position.set(HALF_MAP, 320, HALF_MAP); R3.scene.add(flock);
     R3.ambientAnims.push({ kind:'flock', obj:flock, ph:0 });
+    // Cây Đại Thụ khổng lồ sát rìa Bắc đảo giữa (vòm tán nâng cao bán trong suốt, không che Trụ)
+    const gt = new THREE.Group(); gt.position.set(1500, 0, 1365);
+    const gtBark = getMat('gtBark', ()=>new THREE.MeshLambertMaterial({color:0x4a3222}));
+    const gtTrunk = new THREE.Mesh(getGeo('gtTr',()=>new THREE.CylinderGeometry(16, 28, 128, 9)), gtBark); gtTrunk.position.y=64; gtTrunk.castShadow=high; gt.add(gtTrunk);
+    const rtG = getGeo('gtRt',()=>new THREE.BoxGeometry(10, 12, 48));
+    for (let r = 0; r < 8; r++) { const a=(r/8)*6.2832; const rt=new THREE.Mesh(rtG, gtBark); rt.position.set(Math.cos(a)*28, 5, Math.sin(a)*28); rt.rotation.y=-a+Math.PI/2; rt.rotation.x=0.22; gt.add(rt); }
+    const gtLeafM = high
+      ? getMat('gtLfH',()=>new THREE.MeshLambertMaterial({color:0x16a34a, transparent:true, opacity:0.78, depthWrite:false}))
+      : getMat('gtLfL',()=>new THREE.MeshLambertMaterial({color:0x16a34a}));
+    const gtGoldM = high
+      ? getMat('gtGdH',()=>new THREE.MeshLambertMaterial({color:0x84cc16, transparent:true, opacity:0.76, depthWrite:false}))
+      : getMat('gtGdL',()=>new THREE.MeshLambertMaterial({color:0x84cc16}));
+    const gtCnGeo = getGeo(high?'gtCnH':'gtCnL',()=>new THREE.DodecahedronGeometry(1,high?1:0));
+    [[0,148,0,64,gtLeafM],[-42,138,16,42,gtGoldM],[44,142,-12,46,gtLeafM],[0,178,-8,44,gtGoldM]].forEach(cf => {
+      const sp = new THREE.Mesh(gtCnGeo, cf[4]);
+      sp.position.set(cf[0], cf[1], cf[2]); sp.scale.set(cf[3], cf[3]*0.58, cf[3]); gt.add(sp);
+    });
+    const ffCnt = R3.quality === 'fast' ? 3 : 6;
+    for (let i = 0; i < ffCnt; i++) {
+      const ff = makeGlowSprite(i%2?0xfde047:0x4ade80, 20, 0.85, true);
+      ff.position.set(Math.cos(i)*55, 65+(i%3)*26, Math.sin(i)*55); gt.add(ff);
+      R3.ambientAnims.push({ kind:'wisp', obj:ff, cx:0, cz:0, baseY:55+(i%3)*28, rad:48+(i%2)*18, ph:i*1.1, local:true });
+    }
+    regScenery(gt, 1500, 1365);
 
   } else if (mapId === 'swamp') {
     place(new THREE.CylinderGeometry(16,16,1.5,8), new THREE.MeshLambertMaterial({color:0x15803d}), 95, (x,z)=>isInRiver(x,z,'swamp'), (d,x,z,i)=>{d.position.set(x,1.5,z);d.scale.setScalar(0.7+(i%3)*0.28);}, false);
@@ -3929,6 +4189,25 @@ function buildInstancedProps(mapId, lobbyPreview) {
       const b = new THREE.Mesh(bubG, bubM); b.position.set(CENTER_POS.x+Math.cos(ang)*rad, 1.2, CENTER_POS.z+Math.sin(ang)*rad);
       R3.scene.add(b); R3.ambientAnims.push({ kind:'bubble', obj:b, ph:i*0.63 });
     }
+    // Nghĩa địa cổ ôm vòng cung rìa đảo giữa (chừa 4 lối cầu N/S/E/W)
+    const grM = getMat('swGr', ()=>new THREE.MeshLambertMaterial({color:0x475569})), irM = getMat('swIr', ()=>new THREE.MeshLambertMaterial({color:0x1e293b}));
+    const mossM = getMat('swMs', ()=>new THREE.MeshLambertMaterial({color:0x3f6212}));
+    const gyG = new THREE.Group(); gyG.position.set(CENTER_POS.x, 0, CENTER_POS.z);
+    for (let i = 0; i < 20; i++) {
+      const q = i % 4, off = (q*Math.PI/2) + 0.34 + ((Math.floor(i/4))/5)*0.88, r = 148 + (i%3)*24;
+      const gx = Math.cos(off)*r, gz = Math.sin(off)*r;
+      const st = new THREE.Mesh(i%3===0?getGeo('swCr',()=>new THREE.BoxGeometry(5,26,4)):getGeo('swTm',()=>new THREE.BoxGeometry(11,18,4)), grM);
+      st.position.set(gx, 9, gz); st.rotation.set((i%2?0.12:-0.12), -off, (i%3-1)*0.16); gyG.add(st);
+      if (i%3===0) { const bar = new THREE.Mesh(getGeo('swCrB',()=>new THREE.BoxGeometry(14,4,4)), grM); bar.position.set(gx, 14, gz); bar.rotation.y=-off; gyG.add(bar); }
+      if (i%7===0) { const cf = new THREE.Mesh(getGeo('swCf',()=>new THREE.BoxGeometry(20,9,32)), mossM); cf.position.set(gx*0.92, 4.5, gz*0.92); cf.rotation.y=-off; gyG.add(cf); }
+    }
+    [-42, 42].forEach(ox => { const p = new THREE.Mesh(getGeo('gyP',()=>new THREE.CylinderGeometry(3.5,4,44,6)), irM); p.position.set(ox, 22, -135); gyG.add(p); const wl = makeGlowSprite(0x2dd4bf, 28, 0.85, true); wl.position.set(ox, 46, -135); gyG.add(wl); });
+    const arch = new THREE.Mesh(getGeo('gyA',()=>new THREE.TorusGeometry(42,3,5,14,Math.PI)), irM); arch.position.set(0, 40, -135); gyG.add(arch);
+    for (let i = 0; i < 4; i++) {
+      const wp = makeGlowSprite(i%2?0xa78bfa:0x2dd4bf, 24, 0.82, true); gyG.add(wp);
+      R3.ambientAnims.push({ kind:'wisp', obj:wp, cx:0, cz:0, baseY:22+(i%2)*14, rad:156, ph:i*1.57, local:true });
+    }
+    regScenery(gyG, CENTER_POS.x, CENTER_POS.z);
 
   } else if (mapId === 'ice') {
     place(new THREE.OctahedronGeometry(18,0), new THREE.MeshLambertMaterial({color:0x7dd3fc,emissive:0x0284c7,emissiveIntensity:0.45}), 70, dryOk, (d,x,z,i)=>{d.position.set(x,18+(i%14),z);d.scale.set(0.65,1.8+(i%3)*0.4,0.65);d.rotation.set(0.2,i,0.15);}, true);
@@ -3962,6 +4241,23 @@ function buildInstancedProps(mapId, lobbyPreview) {
       const c = new THREE.Mesh(getGeo('sCry',()=>new THREE.OctahedronGeometry(8,0)), orbM);
       R3.scene.add(c); R3.ambientAnims.push({ kind:'orbit', obj:c, cx:CENTER_POS.x, cz:CENTER_POS.z, rad:155, h:72, ph:i*1.57 });
     }
+    // Tượng Chiến Binh Băng khổng lồ lệch rìa Bắc đảo giữa (không che Trụ)
+    const stG = new THREE.Group(); stG.position.set(1500, 0, 1375);
+    const iceStatM = R3.quality === 'fast'
+      ? getMat('iStatF',()=>new THREE.MeshLambertMaterial({color:0xbae6fd, emissive:0x0284c7, emissiveIntensity:0.32}))
+      : getMat('iStat',()=>new THREE.MeshPhongMaterial({color:0xbae6fd, emissive:0x0284c7, emissiveIntensity:0.42, shininess:95, transparent:true, opacity:0.84}));
+    const ped = new THREE.Mesh(getGeo('iPed',()=>new THREE.CylinderGeometry(36, 44, 18, 8)), getMat('iPedM',()=>new THREE.MeshLambertMaterial({color:0xe2e8f0}))); ped.position.y=9; stG.add(ped);
+    const legs = new THREE.Mesh(getGeo('iLeg',()=>new THREE.BoxGeometry(26, 36, 16)), iceStatM); legs.position.y=36; stG.add(legs);
+    const body = new THREE.Mesh(getGeo('iBod',()=>new THREE.BoxGeometry(36, 44, 22)), iceStatM); body.position.y=74; stG.add(body);
+    const pldG = getGeo('iPld',()=>new THREE.DodecahedronGeometry(14,0));
+    [-24,24].forEach(x=>{const p=new THREE.Mesh(pldG,iceStatM);p.position.set(x,92,0);stG.add(p);});
+    const hd = new THREE.Mesh(getGeo('iHd',()=>new THREE.OctahedronGeometry(14,0)), iceStatM); hd.position.y=108; stG.add(hd);
+    const crw = new THREE.Mesh(getGeo('iCrw',()=>new THREE.ConeGeometry(13, 18, 5)), iceStatM); crw.position.y=124; stG.add(crw);
+    const swd = new THREE.Mesh(getGeo('iSwd',()=>new THREE.BoxGeometry(5, 86, 9)), iceStatM); swd.position.set(0, 56, 20); stG.add(swd);
+    const rRune = new THREE.Mesh(getGeo('iRn',()=>{const p=new THREE.PlaneGeometry(116,116);p.rotateX(-Math.PI/2);return p;}), getMat('iRnM',()=>new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.rune,color:0x7dd3fc,transparent:true,opacity:0.65,depthWrite:false})));
+    rRune.position.y=18.5; stG.add(rRune); R3.ambientAnims.push({ kind:'pad', obj:rRune, ph:0 });
+    if (R3.quality !== 'fast') { const fGlow = makeGlowSprite(0x7dd3fc, 95, 0.42, true); fGlow.position.y=76; stG.add(fGlow); }
+    regScenery(stG, 1500, 1375);
 
   } else if (mapId === 'desert') {
     const dOk = (x, z) => !isOnRoad(x, z, 72) && CORNER_POS.every(c => Math.hypot(c.x-x, c.z-z) > 360) && SHIELD_TOWERS.every(t => Math.hypot(t.x-x, t.z-z) > 210) && EXTRA_MINES.every(m => Math.hypot(m.x-x, m.z-z) > 115) && Math.hypot(x-CENTER_POS.x, z-CENTER_POS.z) > 290 && DESERT_CLIFFS.every(cl => Math.hypot(cl.x-x, cl.z-z) > cl.r + 35);
@@ -4000,6 +4296,44 @@ function buildInstancedProps(mapId, lobbyPreview) {
       dd.rotation.z = Math.PI; dd.position.set(700+i*750, 32, 950+i*480); R3.scene.add(dd);
       R3.ambientAnims.push({ kind:'dust', obj:dd, baseX:700+i*750, baseZ:950+i*480, ph:i*2.1 });
     }
+    // Đường ray cũ, đoàn tàu hơi nước trật bánh, thân tàu rỉ sét & xương rồng Saguaro
+    const rustM = getMat('dsRust',()=>new THREE.MeshLambertMaterial({color:0x5c3420})), ironM = getMat('dsIr',()=>new THREE.MeshLambertMaterial({color:0x334155}));
+    const tieM = getMat('dsTie',()=>new THREE.MeshLambertMaterial({color:0x4a3222})), cacM = getMat('dsCac',()=>new THREE.MeshLambertMaterial({color:0x15803d}));
+    const trG = new THREE.Group(); trG.position.set(1990, 0, 540); trG.rotation.y = 0.42;
+    for (let t = -7; t <= 7; t++) {
+      const tie = new THREE.Mesh(getGeo('dsSl',()=>new THREE.BoxGeometry(36, 2.2, 5)), tieM); tie.position.set(0, 1.1, t*22); trG.add(tie);
+    }
+    [-12, 12].forEach(rx => { const rl = new THREE.Mesh(getGeo('dsRl',()=>new THREE.BoxGeometry(2.5, 3, 330)), ironM); rl.position.set(rx, 2.5, 0); trG.add(rl); });
+    const loco = new THREE.Group(); loco.position.set(16, 8, -28); loco.rotation.set(0.24, 0.35, 0.34);
+    const blr = new THREE.Mesh(getGeo('lcBl',()=>new THREE.CylinderGeometry(12, 12, 46, 10)), ironM); blr.rotation.x=Math.PI/2; blr.position.y=12; loco.add(blr);
+    const cab = new THREE.Mesh(getGeo('lcCb',()=>new THREE.BoxGeometry(24, 24, 20)), rustM); cab.position.set(0, 18, -26); loco.add(cab);
+    const smk = new THREE.Mesh(getGeo('lcSk',()=>new THREE.CylinderGeometry(4, 5.5, 16, 6)), ironM); smk.position.set(0, 26, 16); loco.add(smk);
+    const lamp = makeGlowSprite(0xfde047, 22, 0.35, true); lamp.position.set(0, 14, 24); loco.add(lamp);
+    trG.add(loco);
+    [[-22,38,0.28,0.4],[18,92,-0.22,-0.32],[-14,132,0.18,0.2]].forEach(c => {
+      const car = new THREE.Mesh(getGeo('dsCar',()=>new THREE.BoxGeometry(22, 18, 38)), rustM);
+      car.position.set(c[0], 7, c[1]); car.rotation.set(c[2], c[3], 0.2); trG.add(car);
+    });
+    const tsP = new THREE.Mesh(getGeo('dsSm',()=>new THREE.DodecahedronGeometry(14,0)), getMat('dsSmM',()=>new THREE.MeshBasicMaterial({color:0xd6c7b2,transparent:true,opacity:0.32,depthWrite:false})));
+    R3.scene.add(tsP); R3.ambientAnims.push({ kind:'smoke', obj:tsP, baseX:1990, baseZ:515, ph:0 });
+    regScenery(trG, 1990, 540);
+    // 2 thân tàu rỉ sét cũ ở rìa hành lang cát phía Nam
+    [[1020, 2460, 0.48], [1980, 2460, -0.52]].forEach(sh => {
+      const sg = new THREE.Group(); sg.position.set(sh[0], 0, sh[1]); sg.rotation.set(0.18, sh[2], 0.28);
+      const hl = new THREE.Mesh(getGeo('shHl',()=>new THREE.BoxGeometry(34, 22, 92)), rustM); hl.position.y=7; sg.add(hl);
+      const mast = new THREE.Mesh(getGeo('shMs',()=>new THREE.CylinderGeometry(2.5, 4, 54, 6)), tieM); mast.position.set(0, 32, -8); mast.rotation.z=0.14; sg.add(mast);
+      regScenery(sg, sh[0], sh[1]);
+    });
+    // Xương rồng Saguaro 2 tay có hoa
+    const mkCac = (cx, cz, sc) => {
+      const cg = new THREE.Group(); cg.position.set(cx, 0, cz); cg.scale.setScalar(sc);
+      const m = new THREE.Mesh(getGeo('cgM',()=>new THREE.CylinderGeometry(3.2, 4, 34, 6)), cacM); m.position.y=17; cg.add(m);
+      const aL = new THREE.Mesh(getGeo('cgA',()=>new THREE.CylinderGeometry(2.2, 2.5, 16, 5)), cacM); aL.position.set(-6, 18, 0); aL.rotation.z=0.45; cg.add(aL);
+      const aR = new THREE.Mesh(getGeo('cgA',()=>new THREE.CylinderGeometry(2.2, 2.5, 16, 5)), cacM); aR.position.set(6, 22, 0); aR.rotation.z=-0.45; cg.add(aR);
+      const fl = new THREE.Mesh(getGeo('cgF',()=>new THREE.SphereGeometry(2.3,5,4)), getMat('cgFM',()=>new THREE.MeshBasicMaterial({color:0xf43f5e}))); fl.position.y=35; cg.add(fl);
+      regScenery(cg, cx, cz);
+    };
+    [[1900,520,1.1],[2085,590,0.95],[1950,645,0.85],[960,2420,1.1],[1090,2490,0.9],[1920,2490,1.05],[2045,2415,0.85]].forEach(p=>mkCac(p[0],p[1],p[2]));
   } else if (mapId === 'sky') {
     const sWood = getMat('skW', ()=>new THREE.MeshLambertMaterial({color:0x94a3b8}));
     const sPink = getMat('skP', ()=>new THREE.MeshLambertMaterial({color:0xf9a8d4})), sGold = getMat('skG', ()=>new THREE.MeshLambertMaterial({color:0xfde047}));
@@ -4032,6 +4366,25 @@ function buildInstancedProps(mapId, lobbyPreview) {
       rk.scale.set(1.2, 0.55, 1.1); rk.position.set(fx, -12, fz); R3.scene.add(rk);
       R3.ambientAnims.push({ kind:'floe', obj:rk, baseY:-12, ph:i*0.8 });
     }
+    // Quần thể Đền Cẩm Thạch trên trời (4 đền góc + 4 cổng đền Trụ Khiên + Đại Đền Thiên Đỉnh)
+    const tmW = getMat('skTmW',()=>new THREE.MeshLambertMaterial({color:0xf8fafc})), tmG = getMat('skTmG',()=>new THREE.MeshLambertMaterial({color:0xfacc15,emissive:0xca8a04,emissiveIntensity:0.25}));
+    const mkTemple = (tx, tz, sc, isGrand) => {
+      const tg = new THREE.Group(); tg.position.set(tx, 0, tz); tg.scale.setScalar(sc);
+      const pl = new THREE.Mesh(getGeo('tmPl',()=>new THREE.BoxGeometry(72, 10, 56)), tmW); pl.position.y=5; tg.add(pl);
+      const cols = isGrand ? [[-26,-16],[-9,-16],[9,-16],[26,-16],[-26,16],[26,16]] : [[-24,-14],[24,-14],[-24,14],[24,14]];
+      cols.forEach(pt => { const c = new THREE.Mesh(getGeo('tmCl',()=>new THREE.CylinderGeometry(3.2, 3.8, 38, 7)), tmW); c.position.set(pt[0], 29, pt[1]); tg.add(c); });
+      const beam = new THREE.Mesh(getGeo('tmBm',()=>new THREE.BoxGeometry(68, 6, 50)), tmG); beam.position.y=50; tg.add(beam);
+      const roof = new THREE.Mesh(getGeo('tmRf',()=>new THREE.ConeGeometry(46, 22, 4)), tmG); roof.position.y=64; roof.rotation.y=Math.PI/4; roof.scale.set(1.05, 1, 0.8); tg.add(roof);
+      if (isGrand) {
+        const cry = new THREE.Mesh(getGeo('tmCr',()=>new THREE.OctahedronGeometry(11,0)), getMat('tmCrM',()=>new THREE.MeshBasicMaterial({color:0x38bdf8}))); cry.position.y=86; tg.add(cry);
+        R3.ambientAnims.push({ kind:'orbit', obj:cry, cx:0, cz:0, rad:0, h:86, ph:0 });
+        [-32, 32].forEach(bx => { const sp = makeGlowSprite(0xfde047, 32, 0.85, true); sp.position.set(bx, 18, 22); tg.add(sp); });
+      }
+      regScenery(tg, tx, tz);
+    };
+    CORNER_POS.forEach(c => { const sx = c.x<HALF_MAP?-1:1, sz = c.z<HALF_MAP?-1:1; mkTemple(c.x+sx*155, c.z+sz*155, 0.82, false); });
+    [[1500,485],[2515,1500],[1500,2515],[485,1500]].forEach(pt => mkTemple(pt[0], pt[1], 0.62, false));
+    mkTemple(1500, 1345, 1.15, true);
   } else {
     // Fire map: basalt columns, charred boulders, dead burnt trees, magma fissures, braziers, demon skull landmarks
     place(new THREE.CylinderGeometry(14,15,58,6), new THREE.MeshLambertMaterial({color:0x292524}), 66, dryOk, (d,x,z,i)=>{d.position.set(x,18+(i%18),z);d.scale.set(1,0.7+(i%3)*0.38,1);}, true);
@@ -4056,13 +4409,28 @@ function buildInstancedProps(mapId, lobbyPreview) {
     });
     // Volcanic rising smoke plumes at rim corners
     const smM = new THREE.MeshBasicMaterial({color:0x44403c, transparent:true, opacity:0.35, depthWrite:false});
+    const smCnt = R3.quality === 'fast' ? 1 : (R3.quality === 'bal' ? 2 : 3);
     [[180,1500],[2820,1500],[1500,180],[1500,2820]].forEach((pt, i) => {
-      for (let k=0;k<3;k++) {
+      for (let k=0;k<smCnt;k++) {
         const sm = new THREE.Mesh(getGeo('vSm',()=>new THREE.DodecahedronGeometry(34,0)), smM);
         sm.position.set(pt[0], 110+k*70, pt[1]); R3.scene.add(sm);
         R3.ambientAnims.push({ kind:'smoke', obj:sm, baseX:pt[0], baseZ:pt[1], ph:(i*0.3+k*0.33)%1 });
       }
     });
+    // Ngọn núi lửa / miệng hố dung nham tại (1500, 1350) — nơi quái trung tâm trồi lên!
+    const vcG = new THREE.Group(); vcG.position.set(1500, 0, 1350);
+    const vcRockM = getMat('vcRk',()=>new THREE.MeshLambertMaterial({color:0x1c1917, emissive:0x450a0a, emissiveIntensity:0.25}));
+    const pkG = getGeo('vcPk',()=>new THREE.ConeGeometry(24, 58, 5));
+    for (let i = 0; i < 10; i++) {
+      const a=(i/10)*6.2832, pk=new THREE.Mesh(pkG, vcRockM);
+      pk.position.set(Math.cos(a)*58, 22+(i%3)*7, Math.sin(a)*58); pk.scale.y=0.8+(i%3)*0.22; pk.rotation.z=(Math.random()-0.5)*0.22; vcG.add(pk);
+    }
+    const lavaPool = new THREE.Mesh(getGeo('vcLv',()=>{const c=new THREE.CircleGeometry(56,22);c.rotateX(-Math.PI/2);return c;}), getMat('vcLvM',()=>new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.waterBase, color:0xf97316})));
+    lavaPool.position.y = 4.2; vcG.add(lavaPool);
+    for (let i = 0; i < 4; i++) { const a=(i/4)*6.2832+0.78, fis=new THREE.Mesh(getGeo('vcFs',()=>new THREE.PlaneGeometry(10,74)), getMat('vcFsM',()=>new THREE.MeshBasicMaterial({color:0xf97316,side:THREE.DoubleSide}))); fis.rotation.x=-Math.PI/2; fis.rotation.z=-a; fis.position.set(Math.cos(a)*82, 1.5, Math.sin(a)*82); vcG.add(fis); }
+    const vGl = makeGlowSprite(0xf97316, 128, 0.72, true); vGl.position.y=18; vcG.add(vGl);
+    for (let k = 0; k < smCnt; k++) { const sm = new THREE.Mesh(getGeo('vSm',()=>new THREE.DodecahedronGeometry(34,0)), smM); sm.scale.setScalar(0.7); sm.position.set(1500, 60+k*55, 1350); R3.scene.add(sm); R3.ambientAnims.push({ kind:'smoke', obj:sm, baseX:1500, baseZ:1350, ph:k*0.33 }); }
+    regScenery(vcG, 1500, 1350);
   }
 }
 
@@ -4091,11 +4459,14 @@ function buildWorldBase(mapId, lobbyPreview) {
     ? new THREE.MeshPhongMaterial({ map:ASSET_BANK.tex.groundMap, bumpMap:ASSET_BANK.tex.groundBump, bumpScale:5.5, shininess:mapId==='ice'?72:14 })
     : new THREE.MeshLambertMaterial({ map:ASSET_BANK.tex.groundMap });
   if (mapId === 'sky') {
-    const c1 = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+1800, MAP_SIZE+1800), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.cloud, color:0xe0f2fe, transparent:true, opacity:0.86, depthWrite:false }));
+    const c1 = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+900, MAP_SIZE+900), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.cloud, color:0xe0f2fe, transparent:R3.quality!=='fast', opacity:0.88, depthWrite:false }));
     c1.rotation.x=-Math.PI/2; c1.position.set(HALF_MAP, -24, HALF_MAP); R3.scene.add(c1);
-    const c2 = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+2200, MAP_SIZE+2200), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.waterBase, color:0xbae6fd, transparent:true, opacity:0.55, depthWrite:false }));
-    c2.rotation.x=-Math.PI/2; c2.position.set(HALF_MAP, -46, HALF_MAP); R3.scene.add(c2);
-    R3.cloudLayers.push(c1, c2);
+    R3.cloudLayers.push(c1);
+    if (R3.quality !== 'fast') {
+      const c2 = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+1100, MAP_SIZE+1100), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.waterBase, color:0xbae6fd, transparent:true, opacity:0.50, depthWrite:false }));
+      c2.rotation.x=-Math.PI/2; c2.position.set(HALF_MAP, -46, HALF_MAP); R3.scene.add(c2);
+      R3.cloudLayers.push(c2);
+    }
     const islRimM = getMat('skRim', ()=>new THREE.MeshLambertMaterial({color:0x64748b}));
     const addIsle = (ix, iz, rad) => {
       const top = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad*0.92, 16, 18), R3.groundMat); top.position.set(ix, -8, iz); top.receiveShadow=true; R3.scene.add(top);
@@ -4352,6 +4723,9 @@ function stepAmbientAnims(dt, sec) {
     } else if (a.kind === 'pad') {
       a.ph += dt * 2.4; a.obj.rotation.z += dt * 2.2;
       a.obj.scale.setScalar(0.92 + Math.sin(a.ph) * 0.14);
+    } else if (a.kind === 'wisp') {
+      a.ph += dt * 0.65;
+      a.obj.position.set(a.cx + Math.cos(a.ph) * a.rad, a.baseY + Math.sin(sec * 2.1 + a.ph) * 10, a.cz + Math.sin(a.ph) * a.rad);
     }
   }
 }
@@ -5091,7 +5465,8 @@ function updateHostHudBadge() {
   if (!APP.room) return;
   const h = APP.room.slots[APP.room.hostSlot];
   const el = document.getElementById('hudHostInfo'); if (!el) return;
-  el.textContent = APP.isSolo ? `Solo (${APP.room.botDiff})` : `Host: ${h ? h.name : '-'} • ${NET.isHost() ? 'WSS' : APP.lastRttMs + 'ms'}`;
+  const onC = (NET.client && NET.client.connected) ? ` • ${NET.getOnlineCounts().total} online` : '';
+  el.textContent = (APP.isSolo ? `Solo (${APP.room.botDiff})` : `Host: ${h ? h.name : '-'} • ${NET.isHost() ? 'WSS' : APP.lastRttMs + 'ms'}`) + onC;
 }
 
 // ==================== 16. MAIN LOOP (120 FPS, WEATHER, ANIMATIONS & TRAPEZOID MINIMAP) ====================
@@ -5102,7 +5477,7 @@ function launchGame() {
   APP.inGame = true;
   document.getElementById('lobbyScreen').style.display = 'none';
   document.getElementById('gameWrap').style.display = 'block';
-  initSimulation(); init3DScene(); setupCameraInput(); buildShopAndForgeUI(); updateHostHudBadge();
+  initSimulation(); init3DScene(); setupCameraInput(); buildShopAndForgeUI(); NET.setPresenceState('playing'); updateHostHudBadge();
   lastLogicMs = performance.now(); fogTick = 0; hudTick = 0; lblTick = 0; mmTick = 0; envTick = 0;
   requestAnimationFrame(gameLoop);
 }
@@ -5116,7 +5491,8 @@ function gameLoop(now) {
 
   if (APP.isSolo || NET.isHost()) stepSimulation(dt);
   else {
-    const alpha = Math.min(1, dt * 11);
+    // Nội suy Dead-Reckoning mượt cho Client Online (tự dẫn đầu tối đa 0.24s, giật nhảy >260px thì snap ngay)
+    const alpha = Math.min(1, dt * 12);
     for (let i = 0; i < SIM.units.length; i++) {
       const u = SIM.units[i];
       if (u._hitFlash > 0) u._hitFlash = Math.max(0, u._hitFlash - dt);
@@ -5124,8 +5500,14 @@ function gameLoop(now) {
       if (u._roleTagT > 0) u._roleTagT = Math.max(0, u._roleTagT - dt);
       if (u._atkAnim > 0) u._atkAnim = Math.max(0, u._atkAnim - dt);
       if (u.targetX !== undefined) {
-        u.x += (u.targetX - u.x) * alpha + (u.vx || 0) * dt * 0.28;
-        u.z += (u.targetZ - u.z) * alpha + (u.vz || 0) * dt * 0.28;
+        if ((u._snapAge || 0) < 0.24) {
+          u._snapAge = (u._snapAge || 0) + dt;
+          u.targetX += (u.vx || 0) * dt;
+          u.targetZ += (u.vz || 0) * dt;
+        }
+        const dx = u.targetX - u.x, dz = u.targetZ - u.z;
+        if (Math.abs(dx) + Math.abs(dz) > 260) { u.x = u.targetX; u.z = u.targetZ; }
+        else { u.x += dx * alpha; u.z += dz * alpha; }
         const spd = Math.hypot(u.vx || 0, u.vz || 0);
         if (spd > 4) u.anim += dt * (spd / 18);
       }
@@ -5180,11 +5562,11 @@ function gameLoop(now) {
   }
   if (R3.rallyPing && R3.rallyPing.t > 0) R3.rallyPing.t = Math.max(0, R3.rallyPing.t - dt);
 
-  envTick += dt; const doEnv = envTick >= 0.033; if (doEnv) envTick = 0;
-  lblTick += dt; const doLbl = lblTick >= 0.04;  if (doLbl) lblTick = 0;
+  envTick += dt; const doEnv = envTick >= (R3.quality === 'fast' ? 0.05 : 0.033); if (doEnv) envTick = 0;
+  lblTick += dt; const doLbl = lblTick >= (R3.quality === 'fast' ? 0.06 : 0.045); if (doLbl) lblTick = 0;
   fogTick += dt; if (fogTick >= 0.12) { fogTick = 0; updateFogOfWar(); }
   hudTick += dt; if (hudTick >= 0.20) { hudTick = 0; updateHudRuntime(); }
-  mmTick  += dt; if (mmTick  >= 0.16) { mmTick  = 0; drawMinimap(); }
+  mmTick  += dt; if (mmTick  >= (R3.quality === 'fast' ? 0.22 : 0.16)) { mmTick  = 0; drawMinimap(); }
 
   stepAmbientAnims(dt, now * 0.001);
   WEATHER.update(dt, now * 0.001, true);
@@ -5362,7 +5744,8 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
 
   _seenUnits.clear();
   const labelLayer = R3.labelLayer || document.getElementById('labelLayer'), wHalf = window.innerWidth * 0.5, hHalf = window.innerHeight * 0.5;
-  const maxLbl = R3.quality === 'fast' ? 34 : (R3.quality === 'bal' ? 54 : 80); let lblCount = 0;
+  const maxLbl = R3.quality === 'fast' ? 24 : (R3.quality === 'bal' ? 42 : 64); let lblCount = 0;
+  const maxBossLbl = maxLbl + 8, isFastQ = R3.quality === 'fast', camX = R3.camTarget.x, camZ = R3.camTarget.z;
   for (let i = 0; i < SIM.units.length; i++) {
     const u = SIM.units[i]; _seenUnits.add(String(u.id));
     let mesh = R3.unitMeshes[u.id];
@@ -5412,10 +5795,11 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
       let lbl = R3.labels[u.id];
       const def = UNIT_DEFS[u.type];
       const hasStatus = u.freezeTimer>0||u.burnTimer>0||u.poisonTimer>0||u.rootTimer>0||u.blindTimer>0||u.curseTimer>0||u.stunTimer>0;
-      const showRoleFull = u._roleTagT > 0;
+      const showRoleFull = u._roleTagT > 0 && (!isFastQ || def.isBoss || u._converted || u.revived || (!def.isMinion && def.fac !== 'npc'));
       const showRoleMini = !showRoleFull && (u._converted || u._fromBuilding);
-      const wantLbl = visible && (showRoleFull || showRoleMini || u.hp < u.maxHp || u.shieldHp > 0 || def.isBoss || hasStatus);
-      const priority = def.isBoss || showRoleFull;
+      const farSkip = isFastQ && !def.isBoss && (Math.abs(u.x - camX) > 1350 || Math.abs(u.z - camZ) > 1350);
+      const wantLbl = visible && !farSkip && (showRoleFull || showRoleMini || u.hp < u.maxHp || u.shieldHp > 0 || def.isBoss || hasStatus);
+      const priority = def.isBoss && lblCount < maxBossLbl;
       if (!wantLbl || (!priority && lblCount >= maxLbl)) { if (lbl) lbl.style.display = 'none'; }
       else {
         SCRATCH.v1.set(u.x, def.air ? 74 : (def.isBoss ? 68 : 44), u.z).project(R3.camera);
