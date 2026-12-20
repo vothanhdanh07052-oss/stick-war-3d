@@ -57,7 +57,7 @@
   .btn-sec.active { background: linear-gradient(135deg, #0284c7, #1d4ed8); border-color: #7dd3fc; color: #fff; }
   .grid-6 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
   .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  @media (min-width: 720px) { .grid-6 { grid-template-columns: repeat(3, 1fr); } .grid-4.maps { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 720px) { .grid-6 { grid-template-columns: repeat(3, 1fr); } .grid-4.maps { grid-template-columns: repeat(3, 1fr); } }
   .fac-btn { padding: 8px 9px; border-radius: 10px; background: rgba(8,13,26,0.88); border: 1.5px solid var(--border); color: #e2e8f0; text-align: left; display: flex; flex-direction: column; gap: 2px; }
   .fac-btn.active { border-color: var(--gold); background: rgba(245,197,66,0.18); box-shadow: 0 0 12px rgba(245,197,66,0.22); }
   .fac-btn b { font-size: 12.2px; display: flex; align-items: center; gap: 6px; }
@@ -69,6 +69,19 @@
   .badge.teamA { background: #0284c7; color: #fff; }
   .badge.teamB { background: #dc2626; color: #fff; }
   .room-code-box { font-size: 20px; font-weight: 900; letter-spacing: 4px; color: #fde047; background: rgba(0,0,0,0.55); padding: 4px 11px; border-radius: 8px; border: 1px dashed var(--gold); }
+  .badge.win { background: #16a34a; color: #fff; }
+  .badge.lose { background: #dc2626; color: #fff; }
+  .badge.draw { background: #ca8a04; color: #fff; }
+  .badge.web { background: #7c3aed; color: #f5f3ff; }
+  .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 225px; overflow-y: auto; padding-right: 2px; }
+  .hist-card { background: rgba(6,10,20,0.86); border: 1px solid var(--border); border-left: 3.5px solid #94a3b8; border-radius: 9px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; }
+  .hist-card.win { border-left-color: #22c55e; }
+  .hist-card.lose { border-left-color: #ef4444; }
+  .hist-card.draw { border-left-color: #facc15; }
+  .hist-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hist-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 4px; }
+  .hist-p { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(15,23,42,0.72); border: 1px solid rgba(148,163,184,0.18); border-radius: 6px; padding: 3px 6px; font-size: 10.5px; }
+  .hist-p.me { border-color: rgba(56,189,248,0.58); background: rgba(14,116,144,0.22); }
 
   /* GAME HUD LAYER (pointer-events pass through to #threeCanvas) */
   #gameWrap { position: fixed; inset: 0; display: none; z-index: 10; pointer-events: none; }
@@ -90,6 +103,9 @@
   .st-dot.curse { background: #f43f5e; color: #fff; }
   .st-dot.stun { background: #fde047; }
   .boss-tag { font-size: 8.5px; font-weight: 900; color: #fde047; text-shadow: 0 1px 2px #000; margin-bottom: 1px; letter-spacing: 0.3px; }
+  .u-role { font-size: 8.8px; font-weight: 800; line-height: 1.1; color: #f8fafc; background: rgba(7,11,22,0.92); border: 1px solid #94a3b8; border-radius: 5px; padding: 1px 4px; margin-bottom: 2px; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+  .sb-bar { width: 58px; height: 3px; background: rgba(2,6,14,0.85); border-radius: 2px; overflow: hidden; margin-top: 1px; }
+  .sb-bar-fill { height: 100%; background: #38bdf8; }
   .fort-name { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; margin-bottom: 2px; }
 
   #aimBanner {
@@ -126,6 +142,8 @@
   #minimapBox.mm-warn-ice { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56,189,248,0.75); animation: mmWarn 0.7s infinite alternate; }
   #minimapBox.mm-warn-fire { border-color: #f97316; box-shadow: 0 0 18px rgba(249,115,22,0.80); animation: mmWarn 0.55s infinite alternate; }
   #minimapBox.mm-warn-swamp { border-color: #84cc16; box-shadow: 0 0 15px rgba(132,204,22,0.65); }
+  #minimapBox.mm-warn-desert { border-color: #facc15; box-shadow: 0 0 18px rgba(250,204,21,0.78); animation: mmWarn 0.65s infinite alternate; }
+  #minimapBox.mm-warn-sky { border-color: #a855f7; box-shadow: 0 0 18px rgba(168,85,247,0.80); animation: mmWarn 0.60s infinite alternate; }
   @keyframes mmWarn { from { opacity: 1; } to { opacity: 0.78; } }
   .mm-frame { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid rgba(245,197,66,0.32); }
   #minimapCanvas { width: 146px; height: 146px; display: block; cursor: crosshair; background: #03050c; touch-action: none; }
@@ -180,6 +198,7 @@
   .uc-role.nat { background: rgba(34,197,94,0.28); color: #86efac; }
   .uc-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.08); z-index: 2; }
   .uc-name { font-size: 9.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; z-index: 2; }
+  .uc-tags { font-size: 7.4px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; z-index: 2; opacity: 0.92; }
   .uc-cost { font-size: 10.5px; font-weight: 900; color: #fde047; display: flex; align-items: center; gap: 3px; z-index: 2; }
   .uc-cd { position: absolute; left: 0; bottom: 0; height: 3px; background: #38bdf8; width: 0%; z-index: 3; }
 
@@ -187,6 +206,7 @@
   .build-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; width: 192px; }
   .build-btn { background: linear-gradient(180deg, rgba(30,41,59,0.96), rgba(13,20,36,0.98)); border: 1px solid rgba(245,197,66,0.42); color: #fef08a; border-radius: 8px; padding: 4px 5px; font-size: 9.8px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 46px; }
   .build-btn.built { border-color: #22c55e; color: #86efac; background: rgba(20,83,45,0.58); }
+  .build-btn.special { grid-column: 1 / -1; min-height: 36px; border-color: rgba(56,189,248,0.68); color: #e0f2fe; background: linear-gradient(180deg, rgba(17,37,60,0.96), rgba(9,16,30,0.98)); }
   .forge-box { display: flex; flex-direction: column; gap: 4px; }
   .forge-btn { background: rgba(24,34,54,0.96); border: 1px solid rgba(148,163,184,0.34); color: #e2e8f0; border-radius: 7px; padding: 4px 7px; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 118px; min-height: 30px; }
   .forge-btn.maxed { border-color: #22c55e; color: #86efac; }
@@ -289,6 +309,16 @@
           </div>
         </div>
       </div>
+      <div class="panel" style="margin-top:2px; margin-bottom:0;">
+        <div class="panel-title">
+          <span>3. Lịch Sử 5 Ván Gần Nhất</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span id="historySummary" style="font-size:10.5px; color:#94a3b8; text-transform:none; letter-spacing:0;">Chưa có ván nào</span>
+            <button class="btn-sec" style="min-height:24px; padding:2px 8px; font-size:10px;" onclick="MATCH_HISTORY.clear()">Xóa</button>
+          </span>
+        </div>
+        <div class="hist-list" id="historyList"></div>
+      </div>
     </div>
 
     <div id="roomStep" style="display:none;">
@@ -323,6 +353,7 @@
               <button class="btn-sec" id="btnDiffHard" onclick="uiHostAction({type:'setBotDiff', diff:'hard'})">Khó</button>
               <button class="btn-sec" id="btnDiffInsane" onclick="uiHostAction({type:'setBotDiff', diff:'insane'})">Siêu Khó</button>
               <button class="btn-sec" id="btnDiffNightmare" style="border-color:#ef4444;color:#fca5a5;" onclick="uiHostAction({type:'setBotDiff', diff:'nightmare'})">Phá Đảo</button>
+              <button class="btn-sec" id="btnDiffHell" style="border-color:#dc2626;background:rgba(127,29,29,0.72);color:#fef08a;" onclick="uiHostAction({type:'setBotDiff', diff:'hell'})">Địa Ngục</button>
             </div>
             <button class="btn-primary" id="btnStartMatch" style="width:100%; font-size:15.5px;" onclick="uiHostAction({type:'start'})">BẮT ĐẦU TRẬN ĐẤU</button>
             <div id="lblWaitHost" style="display:none; text-align:center; color:var(--gold); font-size:13px; padding:10px;">Đang chờ Chủ phòng bắt đầu trận...</div>
@@ -433,7 +464,8 @@
     <div class="end-card">
       <div id="endEmoji" style="font-size:46px; margin-bottom:8px;">🏆</div>
       <h2 id="endTitle" style="font-size:24px; color:#fde047; margin-bottom:8px;">CHIẾN THẮNG!</h2>
-      <p id="endMsg" style="font-size:14px; color:#cbd5e1; margin-bottom:20px; line-height:1.5;"></p>
+      <p id="endMsg" style="font-size:14px; color:#cbd5e1; margin-bottom:8px; line-height:1.5;"></p>
+      <div id="endTime" style="font-size:12.5px; color:#7dd3fc; font-weight:800; margin-bottom:18px;"></div>
       <button class="btn-primary" style="width:100%;" onclick="uiQuitGame()">Quay về Sảnh Chờ</button>
     </div>
   </div>
@@ -467,9 +499,36 @@ const GLOBAL_ATK_CD_MULT = 1.35;
 const STICK_GOLD_PER_SEC = 8; // Đổi 1 dòng này thành 15 nếu muốn +15v/s
 const TECH_BOMB_MAX = 5;
 const TECH_BOMB_WAVE_CD = 20;
+const ZOMB_BOOM_MAX = 5;
+const ZOMB_BOOM_WAVE_CD = 20;
 const DARK_CONVERT_MAX = 16;
+const WATCHTOWER_RANGE = Math.round(MAP_SIZE * Math.SQRT2 / 2); // 2121px (dễ đổi xuống 1850 nếu cần)
+const SPECIAL_BUILDINGS = {
+  zomb:  { key:'crypt',           name:'Mộ Triệu Hồi',    cost:450, hp:1100, max:1, interval:5.0, spawn:'zomb_brute',  spawnScale:0.60, maxAlive:3, color:0x84cc16, hex:'#84cc16', desc:'Cứ 5s gọi 1 Xác Giáp Sắt (60% HP/DMG, tối đa 3)' },
+  tech:  { key:'generator',       name:'Máy Phát Điện',   cost:330, hp:1050, max:1, interval:5.0, healAll:35,                                         color:0x06b6d4, hex:'#06b6d4', desc:'Cứ 5s hồi 35 HP cho toàn quân đồng minh' },
+  light: { key:'cross',           name:'Thánh Giá',       cost:300, hp:1050, max:1, interval:5.0, buffSec:1.0, asMult:1.60, msMult:1.50,            color:0xfef08a, hex:'#fef08a', desc:'Cứ 5s tăng +60% tốc đánh & +50% tốc chạy (1s)' },
+  dark:  { key:'blackhole',       name:'Hố Đen',          cost:480, hp:1150, max:1, interval:5.0, spawn:'dark_reaver', spawnScale:0.60, maxAlive:3, color:0xa855f7, hex:'#a855f7', desc:'Cứ 5s gọi 1 Huyết Kỵ Sĩ (60% HP/DMG, tối đa 3 riêng)' },
+  stick: { key:'watchtower',      name:'Tháp Canh',       cost:240, hp:900,  max:3, interval:2.5, dmg:28, pierce:0.30, rng:WATCHTOWER_RANGE, reveal:1100, color:0xfacc15, hex:'#facc15', desc:'Mở sương 1100px, bắn địch lộ diện tầm nửa chéo (tối đa 3)' },
+  elem:  { key:'primordial_tree', name:'Cây Nguyên Sinh', cost:330, hp:1050, max:1, interval:5.0, healAll:35,                                         color:0x22c55e, hex:'#22c55e', desc:'Cứ 5s hồi 35 HP cho toàn quân đồng minh' }
+};
 const ULT_RADII = { tech: 170, elem: 175, zomb: 175, stick: 190, light: 175, dark: 175 };
 const PROJ_KINDS = ['bullet','laser','shell','arrow','lightArrow','darkArrow','ice','fireball','starOrb','poison','curseOrb','voidBolt','shuriken','boulder','nature'];
+const ICE_FORT_MIN_HP = 260; // Đổi thành 0 nếu muốn lạnh tự phá hủy Thành về 0 trên map ice
+const DESERT_CLIFFS = [{ x:1120, z:1120, r:82 }, { x:1880, z:1120, r:82 }, { x:1120, z:1880, r:82 }, { x:1880, z:1880, r:82 }];
+const DESERT_OBELISKS = [{ x:1120, z:1380 }, { x:1880, z:1380 }, { x:1120, z:1620 }, { x:1880, z:1620 }];
+const SWAMP_MIST_PATCHES = [{ x:1040, z:1500, r:115 }, { x:1960, z:1500, r:115 }, { x:1500, z:1040, r:115 }, { x:1500, z:1960, r:115 }];
+const ICE_CAMPFIRES = [{ x:618, z:1080 }, { x:2258, z:1920 }, { x:1438, z:880 }, { x:1438, z:2120 }];
+const SKY_TEMP_BRIDGES = [{ x:1060, z:1500, w:540, h:120 }, { x:1940, z:1500, w:540, h:120 }];
+const SKY_BOOST_PADS = [{ x:680, z:1260 }, { x:2320, z:1740 }, { x:1500, z:920 }, { x:1500, z:2080 }];
+const SKY_ROD_PILLARS = SHIELD_TOWERS.map((st, idx) => ({ x: st.x + (idx%2?78:-78), z: st.z + (idx<2?78:-78) }));
+const MAP_RULES = {
+  default: { extraMineMult:1.15, rainRiverMult:0.62, rainBurnMult:0.70, rainFortHeal:8, repairFortMult:0.30, chestInterval:65, chestGold:180, guardKey:'npc_def_guard', bossKey:'npc_def_boss', towerGuards:8 },
+  swamp:   { tentInterval:2.4, tentChance:0.50, tentMin:2, tentMax:3, tentCap:6, tentWarn:1.2, tentDmg:75, tentTankPct:0.12, tentRoot:0.9, farmSafeRad:340, tentMinGap:200, mistRangedRes:0.15, fogVisionMult:0.82, acidWallDps:6, acidFortDps:4, wallMinPct:0.20, fortMinHp:260, guardKey:'npc_sw_guard', bossKey:'npc_sw_boss', towerGuards:6 },
+  ice:     { cycle:14, stormStart:9.5, goldFreezeSec:2.5, iceRiverMult:1.15, iceKbMult:1.25, campRad:130, campHeal:6, fortColdDps:12, ring1ColdMult:0.50, fortMinHp:ICE_FORT_MIN_HP, guardKey:'npc_ic_guard', bossKey:'npc_ic_boss', towerGuards:6 },
+  fire:    { dmgMult:1.15, cycle:11, eruptStart:8.0, warnSec:2.2, eruptHealMult:0.85, obsidianGold:35, fortCd:1.0, fortDmg:42, fortHeatDps:10, fortMinHp:260, guardKey:'npc_fr_guard', bossKey:'npc_fr_boss', towerGuards:6 },
+  desert:  { cycle:22, stormDur:6.0, warnLead:3.0, stormRangedMult:0.85, stormSniperMult:0.92, windTailMult:1.15, windHeadMult:0.88, hotDuneHeavyMult:0.90, mirageSec:2.0, mirageFortSafe:500, obeliskInterval:55, obeliskGold:140, obeliskBuffSec:8.0, obeliskSpeedMult:1.12, extraMineMult:1.25, qsInterval:9.5, qsWarn:1.2, qsSlowSec:2.0, qsSlowMult:0.60, oasisRad:260, oasisHeal:4, fortStormRngMult:0.85, fortStormRangedRes:0.10, guardKey:'npc_ds_guard', bossKey:'npc_ds_boss', towerGuards:6 },
+  sky:     { cycle:37, bridgeOnDur:25, bridgeWarnLead:3.0, voidGroundMult:0.55, voidAirDmgMult:1.25, boostRad:62, boostMult:1.35, boostSec:2.2, boltInterval:15, boltWarn:1.6, boltDmg:70, boltStun:0.7, pillarRad:90, pillarShockDmg:35, pillarShockRad:120, zenithInterval:40, zenithCdCut:3.0, zenithShield:15, fortStormHeal:12, fortStormCd:1.04, guardKey:'npc_sk_guard', bossKey:'npc_sk_boss', towerGuards:6 }
+};
 
 function distToSegment(px, pz, x1, z1, x2, z2) {
   const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz;
@@ -501,8 +560,20 @@ function isOnDryLandmark(x, z) {
   }
   return false;
 }
-function isOnBridge(x, z, mapId) {
+function isOnBridge(x, z, mapId, skipTemp) {
   const m = mapId || (typeof SIM !== 'undefined' ? SIM.map : 'default');
+  if (m === 'desert') return Math.hypot(x - CENTER_POS.x, z - CENTER_POS.z) < 260;
+  if (m === 'sky') {
+    if (Math.hypot(x - CENTER_POS.x, z - CENTER_POS.z) < 285) return true;
+    if (Math.abs(x - 1500) < 76 && z >= 620 && z <= 2380) return true;
+    if (Math.abs(x - 680) < 76 && z >= 920 && z <= 2080) return true;
+    if (Math.abs(x - 2320) < 76 && z >= 920 && z <= 2080) return true;
+    for (let i = 0; i < 4; i++) { const s = ROAD_SEGMENTS[i]; if (distToSegment(x, z, s[0], s[1], s[2], s[3]) < 78) return true; }
+    if (!skipTemp && (typeof SIM === 'undefined' || SIM.skyBridgeOn)) {
+      for (let i = 0; i < SKY_TEMP_BRIDGES.length; i++) { const b = SKY_TEMP_BRIDGES[i]; if (Math.abs(x - b.x) < b.w * 0.5 && Math.abs(z - b.z) < b.h * 0.5) return true; }
+    }
+    return false;
+  }
   if (Math.hypot(x - CENTER_POS.x, z - CENTER_POS.z) < 245) return true;
   if (Math.abs(x - 680) < 88 && Math.abs(z - riverCenterZ(680, m)) < 175) return true;
   if (Math.abs(x - 2320) < 88 && Math.abs(z - riverCenterZ(2320, m)) < 175) return true;
@@ -510,8 +581,18 @@ function isOnBridge(x, z, mapId) {
   else if (m === 'fire') { if (Math.abs(x-1500)<78&&Math.abs(z-1500)<490) return true; if (Math.abs(z-1500)<78&&Math.abs(x-1500)<490) return true; }
   return false;
 }
-function isInRiver(x, z, mapId) {
+function isInRiver(x, z, mapId, skipTemp) {
   const m = mapId || (typeof SIM !== 'undefined' ? SIM.map : 'default');
+  if (m === 'desert') return false;
+  if (m === 'sky') {
+    if (Math.hypot(x - CENTER_POS.x, z - CENTER_POS.z) < 285) return false;
+    for (let i = 0; i < 4; i++) {
+      if (Math.hypot(x - CORNER_POS[i].x, z - CORNER_POS[i].z) < 510) return false;
+      if (Math.hypot(x - SHIELD_TOWERS[i].x, z - SHIELD_TOWERS[i].z) < 245) return false;
+      if (Math.hypot(x - EXTRA_MINES[i].x, z - EXTRA_MINES[i].z) < 155) return false;
+    }
+    return !isOnBridge(x, z, m, skipTemp);
+  }
   if (isOnDryLandmark(x, z) || isOnBridge(x, z, m)) return false;
   const cd = Math.hypot(x - CENTER_POS.x, z - CENTER_POS.z);
   if (m === 'swamp') return (cd > 245 && cd < 475) || Math.abs(z - riverCenterZ(x, m)) < 88;
@@ -531,18 +612,20 @@ const BOT_POOLS = {
 function pickBotName(fac, slotIdx, seed) { const list = BOT_POOLS[fac] || BOT_POOLS.stick; return list[(slotIdx + (seed || 0)) % list.length]; }
 
 const FACTION_META = {
-  tech:  { name:'Công Nghệ Cao', color:'#06b6d4', hex:0x06b6d4, popCap:50, passive:'+10% tầm xa • 5 Drone Bom tàng ngắm', skillName:'Oanh Tạc Laser', skillDesc:'3 tia plasma vùng 170 (315 chuẩn AoE • không đánh Thành)' },
-  elem:  { name:'Nguyên Tố',     color:'#f97316', hex:0xf97316, popCap:50, passive:'Đốt+Băng/Gió/Cây +15% • Gọi 3 thú', skillName:'Bão Băng Hỏa', skillDesc:'Thiên thạch + gai băng vùng 175 (210 dame, băng/trói 2.2s, đốt 18/s)' },
-  zomb:  { name:'Zombie',        color:'#84cc16', hex:0x84cc16, popCap:50, passive:'Độc -55% hồi Light • Hồi sinh 1 lần (75%)', skillName:'Đại Dịch', skillDesc:'4 Zombie + 1 Nổ trồi vùng 175 + độc 14 DPS/4.5s & buff 6.5s' },
-  stick: { name:'Người Que',     color:'#facc15', hex:0xfacc15, popCap:80, passive:`80 Quân, +${STICK_GOLD_PER_SEC}v/s • Đào +5% • Kiếm Sĩ vượt sông`, skillName:'Tổng Tiến Công', skillDesc:'Vùng 230: +30% tốc đánh/chạy, +20% dame & hồi 65 HP (7s)' },
-  light: { name:'Ánh Sáng',      color:'#fef08a', hex:0xfef08a, popCap:50, passive:'+15% vs Tối/Zomb • -20% độc/đốt • Kháng thu phục (45%)', skillName:'Thánh Quang', skillDesc:'Vùng 220 hồi 140HP + 125 Khiên • Vùng 175: 180 chuẩn, choáng 1.3s' },
-  dark:  { name:'Bóng Tối',      color:'#a855f7', hex:0xa855f7, popCap:50, passive:'10% hút máu • +15% địch debuff • Thu phục 75% (max 16)', skillName:'Nhật Thực', skillDesc:'Hố đen vùng 175: 165 chuẩn + Mù/Nguyền/Độc 3.5s + 3 Bóng Ma' }
+  tech:  { name:'Công Nghệ Cao', color:'#06b6d4', hex:0x06b6d4, popCap:50, passive:'+10% tầm xa • 5 Drone Bom ẩn • Máy Phát Điện', skillName:'Oanh Tạc Laser', skillDesc:'3 tia plasma vùng 170 (315 chuẩn AoE • không đánh Thành)' },
+  elem:  { name:'Nguyên Tố',     color:'#f97316', hex:0xf97316, popCap:50, passive:'Đốt+Băng/Gió/Cây +15% • Gọi 3 thú • Cây NS', skillName:'Bão Băng Hỏa', skillDesc:'Thiên thạch + gai băng vùng 175 (210 dame, băng/trói 2.2s, đốt 18/s)' },
+  zomb:  { name:'Zombie',        color:'#84cc16', hex:0x84cc16, popCap:50, passive:'Độc -55% Light • Hồi sinh 75% • 5 Boom • Mộ', skillName:'Đại Dịch', skillDesc:'4 Zombie + 1 Nổ trồi vùng 175 + độc 14 DPS/4.5s & buff 6.5s' },
+  stick: { name:'Người Que',     color:'#facc15', hex:0xfacc15, popCap:80, passive:`80 Quân, +${STICK_GOLD_PER_SEC}v/s • Đào +5% • 3 Tháp Canh`, skillName:'Tổng Tiến Công', skillDesc:'Vùng 230: +30% tốc đánh/chạy, +20% dame & hồi 65 HP (7s)' },
+  light: { name:'Ánh Sáng',      color:'#fef08a', hex:0xfef08a, popCap:50, passive:'+15% vs Tối/Zomb • -20% độc • Thánh Giá', skillName:'Thánh Quang', skillDesc:'Vùng 220 hồi 140HP + 125 Khiên • Vùng 175: 180 chuẩn, choáng 1.3s' },
+  dark:  { name:'Bóng Tối',      color:'#a855f7', hex:0xa855f7, popCap:50, passive:'10% hút máu • Thu phục 75% (max 16) • Hố Đen', skillName:'Nhật Thực', skillDesc:'Hố đen vùng 175: 165 chuẩn + Mù/Nguyền/Độc 3.5s + 3 Bóng Ma' }
 };
 const MAP_META = {
-  default: { name:'Thung Lũng Lục Bảo', desc:'Rừng cỏ, hoa dại 3 màu, biển gỗ, tàn tích đá, sông xanh có lau sậy & đàn chim. Thời tiết: Nắng gió → Mưa rào → Hoàng hôn dịu.' },
-  swamp:   { name:'Đầm Lầy Tử Thần',    desc:'Hồ bùn ôm đảo, bia mộ, xương thú, thuyền nát, nấm dạ quang & bong bóng độc. Thời tiết: Sương độc, mưa phùn & sấm xa. Xúc tu cảnh báo 1s.' },
-  ice:     { name:'Vùng Đất Băng Giá',  desc:'Thông tuyết, tảng băng trôi, bia rune, lửa trại & tượng cổ. Thời tiết: Tuyết rơi + Cực quang + Bão Tuyết đồng bộ chu kỳ đóng băng.' },
-  fire:    { name:'Địa Ngục Dung Nham', desc:'Cột bazan, khe magma, chậu lửa, xích cầu sắt, tượng quỷ & khói núi lửa. Thời tiết: Mưa tro + Bão tro phun trào (+15% dame toàn bản đồ).' }
+  default: { name:'Thung Lũng Lục Bảo', desc:'Nắng gió: mỏ phụ +15% • Mưa: sông chậm, giảm đốt -30%, Thành hồi +8/s • Rương cầu +180g (65s). Quái Rừng Xanh.' },
+  swamp:   { name:'Đầm Lầy Tử Thần',    desc:'Xúc tu Mức Vừa mọc khắp nơi (trừ góc farm 340px) • Bụi sương -15% dame xa • Axit ăn mòn tường. Quái Độc Bùn.' },
+  ice:     { name:'Vùng Đất Băng Giá',  desc:'Bão tuyết: sông đóng băng đi thẳng • 4 Lửa trại sưởi miễn băng & hồi máu • Thành rét -12/s (sàn 260, Thành Trong -50%). Quái Băng.' },
+  fire:    { name:'Địa Ngục Dung Nham', desc:'+15% dame toàn map • Phun giữa sân + mảnh Hắc Diện (+35g) • Bão tro -15% hồi • Thành bắn mạnh hơn. Quỷ Lửa.' },
+  desert:  { name:'Sa Mạc Cổ Tự',       desc:'Ốc đảo & hành lang vách cát • Bão Cát (22s/6s): xa -15%, gió đẩy, ảo ảnh 2s • Hũ Kho Báu (+140g) • Cát Lún & Mỏ +25%. Vệ Binh Pharaon.' },
+  sky:     { name:'Đảo Mây Cổ Đại',     desc:'5 đảo nổi & biển mây 2 tầng • 4 Bệ gió (+35% tốc) • 2 Cầu Ánh Sáng 25s/12s • Lôi Phạt & Trụ hút sét • Thiên Đỉnh. Thiên Binh Sét.' }
 };
 
 const UNIT_DEFS = {
@@ -553,7 +636,7 @@ const UNIT_DEFS = {
   tech_sniper:   { fac:'tech', group:'back', role:'Bắn tỉa', roleCls:'', name:'Xạ Thủ Điện Từ', cost:220, hp:120, dmg:52, def:2, rng:280, spd:74, atkCd:2.05, antiAir:true, armorPierce:0.45, pKind:'laser', cd:3.2, svg:'rifle', desc:'Tầm xa (+10% hệ Tech), xuyên 45% giáp, hạ Drone' },
   tech_suicide:  { fac:'tech', group:'back', role:'Bom', roleCls:'air', name:'Drone Ném Bom', cost:75, hp:42, dmg:78, def:0, rng:38, spd:150, atkCd:0.5, air:true, suicide:true, untargetable:true, splash:65, cd:1.8, svg:'bombDrone', desc:'Không thể bị ngắm • Nổ lan 78 • Tối đa 5 con/lượt (hồi 20s)' },
   tech_drone:    { fac:'tech', group:'back', role:'Bay', roleCls:'air', name:'Drone Tia', cost:120, hp:75, dmg:19, def:0, rng:225, spd:115, atkCd:0.88, air:true, antiAir:true, pKind:'laser', cd:2.2, svg:'drone', desc:'Bay vượt sông bắn laser, máu mỏng' },
-  tech_summoner: { fac:'tech', group:'back', role:'Gọi', roleCls:'', name:'Kỹ Sư', cost:225, hp:150, dmg:22, def:2, rng:220, spd:78, atkCd:1.25, antiAir:true, pKind:'laser', summon:'min_bot', maxSum:2, cd:3.4, svg:'staff', desc:'Bắn xung & gọi 2 Robot Con' },
+  tech_summoner: { fac:'tech', group:'back', role:'Gọi', roleCls:'', name:'Kỹ Sư', cost:225, hp:150, dmg:22, def:2, rng:220, spd:78, atkCd:1.25, antiAir:true, pKind:'laser', splash:60, burn:8, summon:'min_bot', maxSum:2, cd:3.4, svg:'staff', desc:'Xung laser lan 60 + đốt 8 DPS & gọi 2 Robot Con' },
 
   elem_miner:    { fac:'elem', group:'econ', role:'Đào', roleCls:'econ', name:'Thợ Đá', cost:50, hp:120, dmg:9, def:2, rng:42, spd:95, atkCd:1.1, miner:true, cd:1.6, svg:'miner', desc:'Khai thác vàng bền bỉ' },
   elem_rock:     { fac:'elem', group:'front', role:'Tank', roleCls:'tank', name:'Vệ Binh Đá', cost:100, hp:380, dmg:22, def:8, rng:46, spd:72, atkCd:1.1, allRes:0.25, cd:2.0, svg:'shield', desc:'Giáp đá giảm 25% mọi sát thương' },
@@ -566,11 +649,11 @@ const UNIT_DEFS = {
 
   zomb_miner:    { fac:'zomb', group:'econ', role:'Đào', roleCls:'econ', name:'Xác Đào', cost:50, hp:115, dmg:9, def:1, rng:42, spd:95, atkCd:1.1, miner:true, cd:1.6, svg:'miner', desc:'Khai thác vàng • Hồi sinh 1 lần (75%)' },
   zomb_basic:    { fac:'zomb', group:'front', role:'Bơi', roleCls:'', name:'Zombie', cost:50, hp:120, dmg:17, def:1, rng:42, spd:110, atkCd:0.84, waterWalker:true, poison:7, cd:1.1, svg:'skull', desc:'Vượt sông, độc 7 DPS • Hồi sinh 1 lần (75%)' },
-  zomb_boom:     { fac:'zomb', group:'front', role:'Nổ', roleCls:'tank', name:'Zombie Nổ', cost:85, hp:110, dmg:82, def:0, rng:40, spd:125, atkCd:0.5, suicide:true, splash:85, cd:1.8, svg:'bombDrone', desc:'Lao vào nổ lan 82 sát thương (ko hồi sinh)' },
+  zomb_boom:     { fac:'zomb', group:'front', role:'Nổ', roleCls:'tank', name:'Zombie Nổ', cost:85, hp:110, dmg:88, def:0, rng:40, spd:125, atkCd:0.5, suicide:true, splash:85, cd:1.8, svg:'bombDrone', desc:'Bị ngắm • Nổ lan 88 • Tối đa 5 con/lượt (hồi 20s, ko hồi sinh)' },
   zomb_brute:    { fac:'zomb', group:'front', role:'Tank', roleCls:'tank', name:'Xác Giáp Sắt', cost:145, hp:290, dmg:24, def:8, rng:46, spd:76, atkCd:1.1, rangedRes:0.28, regen:5, cd:2.6, svg:'brute', desc:'-28% dame xa, hồi 5 HP/s • Hồi sinh 1 lần (75%)' },
   zomb_titan:    { fac:'zomb', group:'front', role:'Tướng', roleCls:'tank', name:'Quái Khổng Lồ', cost:290, hp:650, dmg:60, def:8, rng:66, spd:64, atkCd:1.45, healOnKill:35, poison:8, siegeBonus:1.25, cd:4.5, isBoss:true, svg:'boss', desc:'Đánh đơn (+25% phá thành), hồi 35 HP/kill • Hồi sinh 75%' },
   zomb_vamp:     { fac:'zomb', group:'front', role:'Hút máu', roleCls:'', name:'Ma Cà Rồng Đêm', cost:195, hp:195, dmg:28, def:3, rng:48, spd:132, atkCd:0.82, lifesteal:0.22, poison:8, cd:2.8, svg:'fang', desc:'Hút 22% máu, độc 8 DPS • Hồi sinh 1 lần (75%)' },
-  zomb_spit:     { fac:'zomb', group:'back', role:'Xa', roleCls:'', name:'Phun Độc', cost:105, hp:135, dmg:20, def:1, rng:220, spd:86, atkCd:1.0, antiAir:true, poison:10, pKind:'poison', cd:2.0, svg:'flask', desc:'Độc 10 DPS, -25% hồi máu (-55% lên Ánh Sáng)' },
+  zomb_spit:     { fac:'zomb', group:'back', role:'Xa', roleCls:'', name:'Phun Độc', cost:135, hp:135, dmg:18, def:1, rng:220, spd:86, atkCd:1.0, antiAir:true, splash:60, poison:8, pKind:'poison', cd:2.0, svg:'flask', desc:'Độc lan 60 (8 DPS), -25% hồi máu (-55% lên Ánh Sáng)' },
   zomb_necro:    { fac:'zomb', group:'back', role:'Gọi', roleCls:'', name:'Gọi Hồn', cost:205, hp:155, dmg:24, def:2, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'poison', summon:'min_zomb', maxSum:3, poison:9, cd:3.3, svg:'staff', desc:'Gọi tối đa 3 Tiểu Zombie • Hồi sinh 1 lần (75%)' },
 
   stick_miner:    { fac:'stick', group:'econ', role:'Đào', roleCls:'econ', name:'Thợ Vàng', cost:50, hp:115, dmg:9, def:2, rng:42, spd:98, atkCd:1.05, miner:true, mineSpeedMult:1.05, cd:1.5, svg:'miner', desc:'Đào vàng nhanh hơn +5%' },
@@ -600,17 +683,76 @@ const UNIT_DEFS = {
   dark_warlock:   { fac:'dark', group:'back', role:'Nguyền', roleCls:'', name:'Nguyền Rủa', cost:140, hp:135, dmg:15, def:2, rng:220, spd:82, atkCd:1.25, antiAir:true, splash:65, curseRadius:130, pKind:'curseOrb', cd:2.5, svg:'flask', desc:'Đánh lan 65 & yểm bùa vùng 130 (-30% Giáp, -35% hồi)' },
   dark_necro:     { fac:'dark', group:'back', role:'Gọi', roleCls:'', name:'Chiêu Hồn', cost:220, hp:150, dmg:27, def:2, rng:225, spd:78, atkCd:1.30, antiAir:true, dotDps:11, dotSec:4.0, summon:'min_wraith', maxSum:2, pKind:'voidBolt', cd:3.4, svg:'skull', desc:'Rút 11 DPS/4s & gọi 2 Bóng Ma Hư Không' },
 
-  min_bot:   { fac:'tech',  name:'Robot Con',        hp:75,  dmg:14, def:1, rng:38, spd:125, atkCd:0.75, isMinion:true },
-  min_golem: { fac:'elem',  name:'Tinh Linh',        hp:105, dmg:17, def:3, rng:38, spd:122, atkCd:0.78, isMinion:true },
-  min_wolf:  { fac:'elem',  name:'Sói Xanh',         hp:105, dmg:18, def:1, rng:40, spd:148, atkCd:0.68, waterWalker:true, bleedDps:8, bleedSec:2.5, isMinion:true, isBeast:'wolf' },
-  min_bear:  { fac:'elem',  name:'Gấu Cổ Thụ',       hp:185, dmg:24, def:5, rng:44, spd:92,  atkCd:1.15, waterWalker:true, knockback:18, stunSec:0.6, isMinion:true, isBeast:'bear' },
-  min_zomb:  { fac:'zomb',  name:'Tiểu Zomb',        hp:72,  dmg:13, def:1, rng:36, spd:128, atkCd:0.74, poison:6, isMinion:true },
-  min_stick: { fac:'stick', name:'Đệ Tử',            hp:78,  dmg:14, def:1, rng:38, spd:125, atkCd:0.75, isMinion:true },
-  min_wraith:{ fac:'dark',  name:'Bóng Ma Hư Không', hp:76,  dmg:14, def:1, rng:40, spd:130, atkCd:0.75, lifesteal:0.14, isMinion:true },
-  npc_guard: { fac:'zomb',  name:'Quái Trung Tâm',   hp:145, dmg:17, def:2, rng:44, spd:92,  atkCd:0.95, poison:7, bounty:18, isNpc:true },
-  npc_boss:  { fac:'zomb',  name:'Boss Trung Tâm',   hp:540, dmg:46, def:6, rng:62, spd:76,  atkCd:1.30, poison:9, bounty:75, isNpc:true, isBoss:true }
+  min_bot:   { fac:'tech',  role:'Đệ Xa',        roleCls:'',     name:'Robot Con',        hp:75,  dmg:14, def:1, rng:38, spd:125, atkCd:0.75, isMinion:true },
+  min_golem: { fac:'elem',  role:'Đệ Tank',      roleCls:'tank', name:'Tinh Linh',        hp:105, dmg:17, def:3, rng:38, spd:122, atkCd:0.78, isMinion:true },
+  min_wolf:  { fac:'elem',  role:'Đệ Sát thương',roleCls:'nat',  name:'Sói Xanh',         hp:105, dmg:18, def:1, rng:40, spd:148, atkCd:0.68, waterWalker:true, bleedDps:8, bleedSec:2.5, isMinion:true, isBeast:'wolf' },
+  min_bear:  { fac:'elem',  role:'Đệ Tank',      roleCls:'tank', name:'Gấu Cổ Thụ',       hp:185, dmg:24, def:5, rng:44, spd:92,  atkCd:1.15, waterWalker:true, knockback:18, stunSec:0.6, isMinion:true, isBeast:'bear' },
+  min_zomb:  { fac:'zomb',  role:'Đệ Độc',       roleCls:'',     name:'Tiểu Zomb',        hp:72,  dmg:13, def:1, rng:36, spd:128, atkCd:0.74, poison:6, isMinion:true },
+  min_stick: { fac:'stick', role:'Đệ Cận',       roleCls:'',     name:'Đệ Tử',            hp:78,  dmg:14, def:1, rng:38, spd:125, atkCd:0.75, isMinion:true },
+  min_wraith:{ fac:'dark',  role:'Đệ Ma',        roleCls:'',     name:'Bóng Ma Hư Không', hp:76,  dmg:14, def:1, rng:40, spd:130, atkCd:0.75, lifesteal:0.14, isMinion:true },
+  npc_guard:    { fac:'npc', role:'Quái',            roleCls:'',     name:'Quái Trung Tâm',         hp:145, dmg:17, def:2, rng:44,  spd:92,  atkCd:0.95, poison:7, bounty:18, isNpc:true },
+  npc_boss:     { fac:'npc', role:'Tướng',           roleCls:'tank', name:'Boss Trung Tâm',         hp:540, dmg:46, def:6, rng:62,  spd:76,  atkCd:1.30, poison:9, bounty:75, isNpc:true, isBoss:true },
+  npc_def_guard:{ fac:'npc', role:'Quái • Tank',     roleCls:'tank', name:'Kỵ Sĩ Rừng Xanh',        hp:150, dmg:17, def:3, rng:44,  spd:92,  atkCd:0.95, rangedRes:0.15, bounty:18, isNpc:true },
+  npc_def_boss: { fac:'npc', role:'Tướng • Hộ vệ',   roleCls:'tank', name:'Thủ Vệ Cổ Thụ',          hp:560, dmg:46, def:7, rng:62,  spd:74,  atkCd:1.30, regen:8, knockback:22, bounty:78, isNpc:true, isBoss:true },
+  npc_sw_guard: { fac:'npc', role:'Quái • Độc',      roleCls:'',     name:'Xác Đầm Lầy',            hp:140, dmg:16, def:2, rng:44,  spd:90,  atkCd:0.95, waterWalker:true, poison:8, bounty:20, isNpc:true },
+  npc_sw_boss:  { fac:'npc', role:'Tướng • Trói',    roleCls:'tank', name:'Trùng Chúa Đầm Lầy',     hp:540, dmg:44, def:6, rng:62,  spd:74,  atkCd:1.30, waterWalker:true, rootChance:0.25, rootSec:1.0, sporeSkillCd:6.0, bounty:82, isNpc:true, isBoss:true },
+  npc_ic_guard: { fac:'npc', role:'Quái • Băng',     roleCls:'',     name:'Hộ Vệ Sương Giá',        hp:160, dmg:17, def:4, rng:44,  spd:86,  atkCd:0.98, freezeChance:0.22, freezeSec:1.0, bounty:20, isNpc:true },
+  npc_ic_boss:  { fac:'npc', role:'Tướng • Đóng băng',roleCls:'tank',name:'Khổng Lồ Băng Vĩnh Cửu', hp:640, dmg:45, def:8, rng:62,  spd:68,  atkCd:1.35, allRes:0.15, frostSkillCd:7.0, bounty:88, isNpc:true, isBoss:true },
+  npc_fr_guard: { fac:'npc', role:'Quái • Đốt',      roleCls:'',     name:'Tiểu Quỷ Tro Tàn',       hp:125, dmg:22, def:1, rng:44,  spd:108, atkCd:0.90, burn:10, deathBlastDmg:28, deathBlastRad:65, bounty:22, isNpc:true },
+  npc_fr_boss:  { fac:'npc', role:'Tướng • Lửa',     roleCls:'tank', name:'Ma Vương Nham Thạch',    hp:580, dmg:56, def:6, rng:62,  spd:78,  atkCd:1.25, burnAura:12, burn:12, bounty:92, isNpc:true, isBoss:true },
+  npc_ds_guard: { fac:'npc', role:'Quái • Nguyền',   roleCls:'',     name:'Xác Ướp Kim Tự Tháp',    hp:145, dmg:19, def:3, rng:44,  spd:94,  atkCd:0.94, curseChance:0.25, curseSec:2.5, bounty:21, isNpc:true },
+  npc_ds_boss:  { fac:'npc', role:'Tướng • Hút/Mù',  roleCls:'tank', name:'Vệ Thần Nhân Sư',        hp:570, dmg:50, def:7, rng:62,  spd:82,  atkCd:1.26, lifesteal:0.12, sandSkillCd:6.5, bounty:88, isNpc:true, isBoss:true },
+  npc_sk_guard: { fac:'npc', role:'Quái • Bay',      roleCls:'air',  name:'Tinh Linh Gió Sét',      hp:120, dmg:20, def:2, rng:175, spd:112, atkCd:0.96, air:true, antiAir:true, dodgeRanged:0.15, pKind:'laser', bounty:22, isNpc:true },
+  npc_sk_boss:  { fac:'npc', role:'Tướng • Sét',     roleCls:'air',  name:'Thần Sấm Thiên Đỉnh',    hp:530, dmg:48, def:6, rng:195, spd:90,  atkCd:1.24, air:true, antiAir:true, chainCount:3, chainRad:110, chainStunChance:0.30, chainStunSec:0.6, shieldSelf:60, shieldAlly:0, shieldCount:0, skillCd:9.0, pKind:'laser', bounty:95, isNpc:true, isBoss:true }
 };
 const UNIT_KEYS = Object.keys(UNIT_DEFS);
+const ROLE_COLORS = {
+  'Đào':'#facc15', 'Tank':'#fb923c', 'Đệ Tank':'#fb923c', 'Tướng':'#fde047', 'Pháo':'#f59e0b',
+  'Cận':'#f87171', 'Đệ Cận':'#f87171', 'Xa':'#38bdf8', 'Đệ Xa':'#38bdf8', 'Xa/Bơi':'#38bdf8',
+  'Bắn tỉa':'#22d3ee', 'Bơi':'#2dd4bf', 'Bơi/Xa':'#2dd4bf', 'Bay':'#c084fc', 'Bom':'#f43f5e',
+  'Nổ':'#ef4444', 'Phép':'#a855f7', 'Hỗ trợ':'#4ade80', 'Gọi':'#818cf8', 'Gọi thú':'#4ade80',
+  'Đệ Sát thương':'#4ade80', 'Hút máu':'#e879f9', 'Nguyền':'#f43f5e', 'Đệ Độc':'#84cc16', 'Đệ Ma':'#c084fc', 'Quái':'#94a3b8',
+  'Quái • Tank':'#84cc16','Tướng • Hộ vệ':'#4ade80','Quái • Độc':'#a3e635','Tướng • Trói':'#22c55e',
+  'Quái • Băng':'#7dd3fc','Tướng • Đóng băng':'#38bdf8','Quái • Đốt':'#fb923c','Tướng • Lửa':'#ef4444',
+  'Quái • Nguyền':'#facc15','Tướng • Hút/Mù':'#f59e0b','Quái • Bay':'#c084fc','Tướng • Sét':'#a855f7'
+};
+function getUnitRoleInfo(u) {
+  const def = UNIT_DEFS[u.type]; if (!def) return { text:'', short:'', color:'#cbd5e1' };
+  const baseRole = def.role || 'Lính';
+  if (def.isNpc) return { text: baseRole, short:'', color: ROLE_COLORS[baseRole] || '#cbd5e1' };
+  if (u._fromBuilding) {
+    if (def.fac === 'zomb') return { text:'Mộ • Tank', short:'Mộ', color:'#a3e635' };
+    if (def.fac === 'dark') return { text:'Hố • Tank', short:'Hố', color:'#c084fc' };
+  }
+  if (u._converted) {
+    const pct = def.fac === 'light' ? '45%' : '75%';
+    return { text:`Thu phục ${pct}`, short:'TP', color:'#c084fc' };
+  }
+  if (u.revived && def.fac === 'zomb' && !def.isMinion && !def.suicide) {
+    return { text:'Hồi sinh 75%', short:'HS', color:'#a3e635' };
+  }
+  let txt = baseRole;
+  if (def.isBoss && baseRole !== 'Tướng') txt = 'Tướng • ' + baseRole;
+  if (!def.isMinion) {
+    const tags = [];
+    if (def.splash) tags.push('Lan');
+    else if (def.hp > 200) tags.push('Đơn');
+    if (def.untargetable) tags.push('Ẩn');
+    else if (def.air) tags.push('Bay');
+    if (def.waterWalker && !baseRole.includes('Bơi')) tags.push('Bơi');
+    if (tags.length > 0) txt += ' • ' + tags.slice(0, 2).join('/');
+  }
+  return { text: txt, short: '', color: ROLE_COLORS[baseRole] || '#e2e8f0' };
+}
+function getCardTagsHtml(def) {
+  const t = [];
+  if (def.splash) t.push('<span style="color:#fb923c">Lan</span>');
+  else if (def.hp > 200) t.push('<span style="color:#fde047">Đơn</span>');
+  if (def.untargetable) t.push('<span style="color:#22d3ee">Ẩn</span>');
+  if (def.air) t.push('<span style="color:#d8b4fe">Bay</span>');
+  if (def.waterWalker) t.push('<span style="color:#2dd4bf">Bơi</span>');
+  return t.join(' • ');
+}
 
 const SVG_PATHS = {
   gold:'<circle cx="12" cy="12" r="9" fill="#facc15" stroke="#a16207" stroke-width="2"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.7-1 1.5-2.5 1.8-2.5.8-2.5 1.9 1 1.6 2.5 1.6 2.5-.6 2.5-1.6" stroke="#713f12" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
@@ -857,6 +999,103 @@ function setEntryFaction(k) {
   APP.myFaction = k;
   renderFactionButtons('entryFactionGrid', k, setEntryFaction);
 }
+const HISTORY_KEY = 'sw3d_match_history_v1';
+const HISTORY_MAX = 5;
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+}
+function fmtMatchDur(sec) {
+  const s = Math.max(0, Math.round(sec || 0)), m = Math.floor(s / 60), r = s % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+}
+function fmtMatchClock(ts) {
+  const d = new Date(ts || Date.now()), p2 = n => (n < 10 ? '0' : '') + n;
+  return `${p2(d.getHours())}:${p2(d.getMinutes())} ${p2(d.getDate())}/${p2(d.getMonth() + 1)}`;
+}
+const MATCH_HISTORY = {
+  load() {
+    try { const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(0, HISTORY_MAX) : []; }
+    catch (e) { return []; }
+  },
+  save(list) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX))); } catch (e) {}
+  },
+  add(entry) {
+    const list = this.load(); list.unshift(entry); this.save(list.slice(0, HISTORY_MAX));
+  },
+  clear() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderMatchHistory();
+  }
+};
+function calcSlotResult(p, winner) {
+  if (winner === 'TEAM_A' || winner === 'TEAM_B') return p.teamGroup === (winner === 'TEAM_A' ? 'A' : 'B') ? 'win' : 'lose';
+  if (typeof winner === 'number' && winner >= 0 && winner <= 3) return p.slot === winner ? 'win' : 'lose';
+  return 'draw';
+}
+function recordMatchHistory() {
+  const me = SIM.players[APP.mySlot];
+  const players = SIM.players.filter(p => p && p.active).map(p => {
+    const rs = APP.room && APP.room.slots ? APP.room.slots[p.slot] : null;
+    const disc = !!(rs && rs.disconnected);
+    return {
+      slot: p.slot, name: p.name || 'Chỉ Huy', faction: p.faction || 'stick', teamGroup: p.teamGroup || 'A',
+      isBot: !!p.isBot && !disc, isDisc: disc, isMe: p.slot === APP.mySlot, result: calcSlotResult(p, SIM.winner)
+    };
+  });
+  MATCH_HISTORY.add({
+    at: Date.now(), isSolo: !!APP.isSolo, roomCode: APP.isSolo ? 'SOLO' : (APP.code || ''),
+    mode: SIM.mode || 'ffa', map: SIM.map || 'default', botDiff: SIM.botDiff || 'normal',
+    duration: Math.max(1, Math.round(SIM.time || 0)),
+    myResult: me ? calcSlotResult(me, SIM.winner) : 'draw',
+    players
+  });
+  renderMatchHistory();
+}
+function renderMatchHistory() {
+  const listEl = document.getElementById('historyList'), sumEl = document.getElementById('historySummary');
+  if (!listEl) return;
+  const items = MATCH_HISTORY.load();
+  if (sumEl) {
+    let w = 0, l = 0, d = 0, tot = 0;
+    items.forEach(it => { if (it.myResult === 'win') w++; else if (it.myResult === 'lose') l++; else d++; tot += (it.duration || 0); });
+    sumEl.textContent = items.length ? `Thắng: ${w} • Thua: ${l}${d ? ' • Hòa: ' + d : ''} • Tổng: ${fmtMatchDur(tot)}` : 'Chưa có ván nào';
+  }
+  if (!items.length) {
+    listEl.innerHTML = '<div style="font-size:11.5px;color:#64748b;text-align:center;padding:10px 0;">Chưa có lịch sử đấu. Kết thúc trận để lưu tự động 5 ván gần nhất!</div>';
+    return;
+  }
+  const resLbl = { win:'THẮNG', lose:'THUA', draw:'HÒA' };
+  const diffLbl = { easy:'Dễ', normal:'Thường', hard:'Khó', insane:'Siêu Khó', nightmare:'Phá Đảo', hell:'Địa Ngục' };
+  listEl.innerHTML = items.map(it => {
+    const mName = (MAP_META[it.map] && MAP_META[it.map].name) || it.map || 'Map';
+    const modeTxt = it.isSolo ? `Solo (${diffLbl[it.botDiff] || it.botDiff})` : `Online ${it.roomCode ? '#' + escHtml(it.roomCode) : ''}`;
+    const typeTxt = it.mode === '2v2' ? '2v2' : 'Tự Do';
+    const sorted = (it.players || []).slice().sort((a, b) => (a.isMe ? -2 : (a.isBot ? 1 : -1)) - (b.isMe ? -2 : (b.isBot ? 1 : -1)));
+    const pHtml = sorted.map(p => {
+      const fm = FACTION_META[p.faction] || FACTION_META.stick;
+      const tag = p.isMe ? '<span class="badge teamA" style="font-size:8.5px;padding:1px 4px;">BẠN</span>'
+        : (!p.isBot ? `<span class="badge web" style="font-size:8.5px;padding:1px 4px;">${p.isDisc ? 'WEB•Rời' : 'WEB'}</span>`
+        : '<span class="badge" style="font-size:8.5px;padding:1px 4px;opacity:0.75;">BOT</span>');
+      const teamTag = it.mode === '2v2' ? `<span class="badge ${p.teamGroup === 'A' ? 'teamA' : 'teamB'}" style="font-size:8.5px;padding:1px 4px;">${p.teamGroup === 'A' ? 'Đội Xanh' : 'Đội Đỏ'}</span>` : '';
+      return `<div class="hist-p${p.isMe ? ' me' : ''}">
+        <span style="display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;">${tag}${teamTag}<b style="color:${fm.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(p.name)}</b><span style="color:#94a3b8;font-size:9.5px;white-space:nowrap;">${fm.name}</span></span>
+        <span class="badge ${p.result}" style="font-size:8.5px;padding:1px 6px;">${resLbl[p.result] || 'HÒA'}</span>
+      </div>`;
+    }).join('');
+    return `<div class="hist-card ${it.myResult}">
+      <div class="hist-top">
+        <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="badge ${it.myResult}">${resLbl[it.myResult] || 'HÒA'}</span>
+          <b style="font-size:11.5px;color:#e2e8f0;">${modeTxt} • ${typeTxt}</b>
+          <span style="font-size:10.5px;color:#94a3b8;">${escHtml(mName)}</span>
+        </span>
+        <span style="font-size:10.5px;color:#7dd3fc;font-weight:800;white-space:nowrap;">${fmtMatchDur(it.duration)} • ${fmtMatchClock(it.at)}</span>
+      </div>
+      <div class="hist-players">${pHtml}</div>
+    </div>`;
+  }).join('');
+}
 function initLobby() {
   document.getElementById('icoGold').innerHTML = svgIco('gold', 15);
   document.getElementById('icoPop').innerHTML = svgIco('pop', 15, '#7dd3fc');
@@ -866,6 +1105,7 @@ function initLobby() {
   document.getElementById('icoAtk').innerHTML = svgIco('sword', 14, '#f87171');
   document.getElementById('icoRet').innerHTML = svgIco('retreat', 14, '#fbbf24');
   renderFactionButtons('entryFactionGrid', APP.myFaction, setEntryFaction);
+  renderMatchHistory();
 }
 function uiStartQuickSolo(mode) {
   SFX.init();
@@ -935,7 +1175,7 @@ function renderRoomStep() {
 
   renderFactionButtons('roomFactionGrid', r.slots[APP.mySlot].faction, k => uiHostAction({ type:'setFaction', faction:k }));
   const mg = document.getElementById('mapGrid'); mg.innerHTML = '';
-  const mapCol = { default:'#22c55e', swamp:'#84cc16', ice:'#7dd3fc', fire:'#fb923c' };
+  const mapCol = { default:'#22c55e', swamp:'#84cc16', ice:'#7dd3fc', fire:'#fb923c', desert:'#facc15', sky:'#c084fc' };
   Object.keys(MAP_META).forEach(k => {
     const m = MAP_META[k], b = document.createElement('button'); b.className = 'fac-btn' + (r.map === k ? ' active' : '');
     b.innerHTML = `<b style="color:${mapCol[k]}">${m.name}</b>`;
@@ -948,9 +1188,10 @@ function renderRoomStep() {
   document.getElementById('btnDiffEasy').classList.toggle('active', r.botDiff==='easy');
   document.getElementById('btnDiffNorm').classList.toggle('active', r.botDiff==='normal');
   document.getElementById('btnDiffHard').classList.toggle('active', r.botDiff==='hard');
-  const bi = document.getElementById('btnDiffInsane'), bn = document.getElementById('btnDiffNightmare');
+  const bi = document.getElementById('btnDiffInsane'), bn = document.getElementById('btnDiffNightmare'), bh = document.getElementById('btnDiffHell');
   if (bi) bi.classList.toggle('active', r.botDiff==='insane');
   if (bn) bn.classList.toggle('active', r.botDiff==='nightmare');
+  if (bh) bh.classList.toggle('active', r.botDiff==='hell');
   document.getElementById('btnStartMatch').style.display = isHost ? 'block' : 'none';
   document.getElementById('lblWaitHost').style.display = isHost ? 'none' : 'block';
   syncLobbyMap();
@@ -981,7 +1222,7 @@ function applyLobbyActionOnRoom(r, slot, action) {
   } else if (action.type === 'renameBot' && isHost && action.name && r.slots[action.slot].isBot) {
     r.slots[action.slot].name = action.name.slice(0, 16);
   } else if (action.type === 'setBotDiff' && isHost) {
-    r.botDiff = ['easy','normal','hard','insane','nightmare'].includes(action.diff) ? action.diff : 'normal';
+    r.botDiff = ['easy','normal','hard','insane','nightmare','hell'].includes(action.diff) ? action.diff : 'normal';
   } else if (action.type === 'setMap' && isHost && MAP_META[action.map]) r.map = action.map;
   else if (action.type === 'setMode' && isHost) r.mode = action.mode === '2v2' ? '2v2' : 'ffa';
   else if (action.type === 'start' && isHost) {
@@ -1291,6 +1532,7 @@ function uiLeaveLobby() {
   document.getElementById('roomStep').style.display = 'none';
   document.getElementById('roomHeaderRight').style.display = 'none';
   document.getElementById('entryStep').style.display = 'block';
+  renderMatchHistory();
 }
 function uiQuitGame() {
   NET.leaveGraceful(); APP.inGame = false; SIM.running = false; R3.aimingUlt = false;
@@ -1308,10 +1550,13 @@ window.addEventListener('beforeunload', () => { try { NET.leaveGraceful(); } cat
 
 // ==================== 6. SIMULATION (BALANCED, ECLIPSE, SWAMP WARN, RETREAT, EVTS) ====================
 const SIM = {
-  running:false, mode:'ffa', map:'default', botDiff:'normal', time:0, nextId:1, snapSeq:0,
-  players:[], units:[], towers:[], mines:[], hazards:[], delayedStrikes:[], activeEclipses:[],
+  running:false, mode:'ffa', map:'default', botDiff:'normal', time:0, nextId:1, nextBuildingId:1, snapSeq:0,
+  players:[], units:[], towers:[], mines:[], specialBuildings:[], collectibles:[], hazards:[], delayedStrikes:[], activeEclipses:[],
   recentFx:[], fxSeq:0, recentEvts:[], evSeq:0,
-  centerSpawnTimer:8, centerWaveCount:0, swampTimer:0, iceTimer:4, fireTimer:6, botTimer:0, winner:null
+  centerSpawnTimer:8, centerWaveCount:0, swampTimer:0, iceTimer:4, fireTimer:6, botTimer:0, winner:null, _historySaved:false,
+  nextCollectId:1, chestTimer:45, obeliskTimer:35, qsTimer:6, boltTimer:10, zenithTimer:30,
+  desertStorm:false, desertStormWarn:false, desertClock:0, windDirX:1, windDirZ:0.25, activeObeliskIdx:-1,
+  skyBridgeOn:true, skyBridgeWarn:false, skyStorming:false, skyClock:0
 };
 const NEAR_BUF = [];
 const CURSE_BUF = [];
@@ -1323,8 +1568,33 @@ function isAllyTeam(a, b) {
 function isEnemyTeam(a, b) { return !isAllyTeam(a, b); }
 function getPopCap(fac) { return FACTION_META[fac] ? FACTION_META[fac].popCap : 50; }
 function countPop(slot) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && !SIM.units[i].isMinion) n++; return n; }
-function countConverted(slot) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && SIM.units[i]._converted) n++; return n; }
+function countConverted(slot) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && SIM.units[i]._converted && !SIM.units[i]._fromBuilding) n++; return n; }
 function countUnitType(slot, type) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && SIM.units[i].type === type && SIM.units[i].hp > 0) n++; return n; }
+function countShopZombBoom(slot) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].team === slot && SIM.units[i].type === 'zomb_boom' && SIM.units[i].hp > 0 && !SIM.units[i]._fromUlt) n++; return n; }
+function countSpecialBuildings(slot) { let n = 0; for (let i = 0; i < SIM.specialBuildings.length; i++) if (SIM.specialBuildings[i].team === slot && SIM.specialBuildings[i].hp > 0) n++; return n; }
+function countBuildingSpawns(bId) { let n = 0; for (let i = 0; i < SIM.units.length; i++) if (SIM.units[i].hp > 0 && SIM.units[i]._fromBuilding && SIM.units[i].ownerId === bId) n++; return n; }
+function getSpecialCfgByKey(key) { for (const f in SPECIAL_BUILDINGS) if (SPECIAL_BUILDINGS[f].key === key) return SPECIAL_BUILDINGS[f]; return null; }
+function findSpecialBuildSpot(slot) {
+  const p = SIM.players[slot]; if (!p) return null;
+  const sx = p.x < HALF_MAP ? 1 : -1, sz = p.z < HALF_MAP ? 1 : -1;
+  const cands = [
+    [sx * 165, -sz * 65], [-sx * 65, sz * 165],
+    [sx * 290, sz * 10],  [sx * 10,  sz * 290],
+    [sx * 335, sz * 145], [sx * 145, sz * 335],
+    [sx * 360, sz * 30],  [sx * 30,  sz * 360],
+    [sx * 410, sz * 215], [sx * 215, sz * 410]
+  ];
+  for (let i = 0; i < cands.length; i++) {
+    const cx = Math.max(110, Math.min(MAP_SIZE - 110, p.x + cands[i][0]));
+    const cz = Math.max(110, Math.min(MAP_SIZE - 110, p.z + cands[i][1]));
+    if (isInRiver(cx, cz) || isOnBridge(cx, cz) || isOnRoad(cx, cz, 44)) continue;
+    if (Math.hypot(cx - p.x, cz - p.z) < 165) continue;
+    if (SIM.mines.some(m => Math.hypot(m.x - cx, m.z - cz) < 80)) continue;
+    if (SIM.specialBuildings.some(b => b.hp > 0 && Math.hypot(b.x - cx, b.z - cz) < 95)) continue;
+    return { x: cx, z: cz };
+  }
+  return { x: Math.max(120, Math.min(MAP_SIZE - 120, p.x + sx * 300)), z: Math.max(120, Math.min(MAP_SIZE - 120, p.z + sz * 50)) };
+}
 function isUltPosBlockedByFort(wx, wz, casterSlot) {
   const cp = SIM.players[casterSlot];
   const rad = (cp && ULT_RADII[cp.faction]) ? ULT_RADII[cp.faction] : 175;
@@ -1350,26 +1620,35 @@ function pushSyncedEvtSlash(x, z, rotY, color) {
   SIM.recentEvts.push([SIM.evSeq, 's', Math.round(x), Math.round(z), Math.round(rotY * 100) / 100, color]);
   if (SIM.recentEvts.length > 18) SIM.recentEvts.shift();
 }
+function pushSyncedEvtWarn(kind, x, z, color, rad) {
+  if (APP.isSolo || !NET.isHost()) return;
+  SIM.evSeq++;
+  SIM.recentEvts.push([SIM.evSeq, 'w', kind, Math.round(x), Math.round(z), color, Math.round(rad || 60)]);
+  if (SIM.recentEvts.length > 24) SIM.recentEvts.shift();
+}
 
 function initSimulation() {
   const r = APP.room;
   SIM.running = true; SIM.mode = r.mode; SIM.map = r.map; SIM.botDiff = r.botDiff;
-  SIM.time = 0; SIM.nextId = 1; SIM.snapSeq = 0; APP.lastSnapSeq = 0; APP._unitMap.clear();
-  SIM.units = []; SIM.hazards = []; SIM.delayedStrikes = []; SIM.activeEclipses = [];
+  SIM.time = 0; SIM.nextId = 1; SIM.nextBuildingId = 1; SIM.snapSeq = 0; APP.lastSnapSeq = 0; APP._unitMap.clear();
+  SIM.units = []; SIM.specialBuildings = []; SIM.collectibles = []; SIM.hazards = []; SIM.delayedStrikes = []; SIM.activeEclipses = [];
   SIM.recentFx = []; SIM.fxSeq = 0; APP.lastSeenFxSeq = 0;
   SIM.recentEvts = []; SIM.evSeq = 0; APP.lastSeenEvSeq = 0;
-  SIM.winner = null;
+  SIM.winner = null; SIM._historySaved = false;
   SIM.centerSpawnTimer = 7; SIM.centerWaveCount = 0; SIM.swampTimer = 0; SIM.iceTimer = 4; SIM.fireTimer = 6; SIM.botTimer = 0;
+  SIM.nextCollectId = 1; SIM.chestTimer = 42; SIM.obeliskTimer = 32; SIM.qsTimer = 5; SIM.boltTimer = 10; SIM.zenithTimer = 30;
+  SIM.desertStorm = false; SIM.desertStormWarn = false; SIM.desertClock = 0; SIM.windDirX = 1; SIM.windDirZ = 0.25; SIM.activeObeliskIdx = -1;
+  SIM.skyBridgeOn = true; SIM.skyBridgeWarn = false; SIM.skyStorming = false; SIM.skyClock = 0;
 
   SIM.players = r.slots.map((s, i) => ({
     slot:i, active:s.occupied, isBot:s.isBot, name: s.name || pickBotName(s.faction || 'stick', i, 0),
     faction: s.faction || 'stick', teamGroup: s.teamGroup || ((i===0||i===2)?'A':'B'),
     x: CORNER_POS[i].x, z: CORNER_POS[i].z,
-    gold: (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 345 : 300)),
+    gold: (s.isBot && r.botDiff==='hell' ? 450 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 345 : 300))),
     hp:s.occupied?2600:0, maxHp:2600, ring1Hp:0, ring1Max:950, ring2Hp:0, ring2Max:1450,
     stance:'attack', targetSlot:-1, priorityPt:null,
-    upgrades:{ atk:0, arm:0, mine:0 }, skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
-    bombWaveUsed:0, bombWaveCd:0, alive:s.occupied
+    upgrades:{ atk:(s.isBot && r.botDiff==='hell' ? 1 : 0), arm:0, mine:0 }, skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
+    bombWaveUsed:0, bombWaveCd:0, zombWaveUsed:0, zombWaveCd:0, obeliskBuff:0, alive:s.occupied
   }));
   SIM.mines = [];
   CORNER_POS.forEach((c, idx) => {
@@ -1392,17 +1671,25 @@ function initSimulation() {
       spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?68:-68), p.z+(p.z<HALF_MAP?68:-68));
       const tm = { tech:'tech_shield', elem:'elem_rock', zomb:'zomb_brute', stick:'stick_spear', light:'light_paladin', dark:'dark_reaver' };
       spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x+(p.x<HALF_MAP?108:-108), p.z+(p.z<HALF_MAP?108:-108));
+    } else if (p.isBot && SIM.botDiff==='hell') {
+      const sx = p.x < HALF_MAP ? 1 : -1, sz = p.z < HALF_MAP ? 1 : -1;
+      spawnUnit(p.slot, f+'_miner', p.x+sx*68, p.z+sz*68);
+      spawnUnit(p.slot, f+'_miner', p.x+sx*55, p.z+sz*95);
+      const tm = { tech:'tech_shield', elem:'elem_rock', zomb:'zomb_brute', stick:'stick_spear', light:'light_paladin', dark:'dark_reaver' };
+      const rm = { tech:'tech_sniper', elem:'elem_fire', zomb:'zomb_spit', stick:'stick_mage', light:'light_mage', dark:'dark_warlock' };
+      spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x+sx*112, p.z+sz*112);
+      spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x+sx*136, p.z+sz*86);
     }
   });
-  if (SIM.map === 'default') {
-    SHIELD_TOWERS.forEach(st => {
-      for (let g = 0; g < 13; g++) {
-        const ang = (g/13)*6.2832, rad = 85+(g%2)*35, u = spawnUnit(-1, 'npc_guard', st.x+Math.cos(ang)*rad, st.z+Math.sin(ang)*rad);
-        u.homeX = st.x; u.homeZ = st.z;
-      }
-      const b = spawnUnit(-1, 'npc_boss', st.x, st.z+40); b.homeX = st.x; b.homeZ = st.z;
-    });
-  }
+  const mapRule = MAP_RULES[SIM.map] || MAP_RULES.default;
+  const gKey = mapRule.guardKey || 'npc_guard', bKey = mapRule.bossKey || 'npc_boss', gCnt = mapRule.towerGuards || 6;
+  SHIELD_TOWERS.forEach(st => {
+    for (let g = 0; g < gCnt; g++) {
+      const ang = (g / gCnt) * 6.2832, rad = 85 + (g % 2) * 35, u = spawnUnit(-1, gKey, st.x + Math.cos(ang) * rad, st.z + Math.sin(ang) * rad);
+      if (u) { u.homeX = st.x; u.homeZ = st.z; }
+    }
+    const b = spawnUnit(-1, bKey, st.x, st.z + 40); if (b) { b.homeX = st.x; b.homeZ = st.z; }
+  });
 }
 function spawnUnit(team, type, x, z, ownerId) {
   const def = UNIT_DEFS[type]; if (!def) return null;
@@ -1411,10 +1698,11 @@ function spawnUnit(team, type, x, z, ownerId) {
     id:SIM.nextId++, team, type, x:Math.max(80,Math.min(MAP_SIZE-80,x)), z:Math.max(80,Math.min(MAP_SIZE-80,z)),
     hp:Math.round(def.hp*armMult), maxHp:Math.round(def.hp*armMult), shieldHp:0,
     atkTimer:Math.random()*0.4, sumTimer:2.5, skillTimer:2.0, auraTick:0, hitCount:0,
-    _atkAnim:0, _hitFlash:0, _recoil:0, _emergeT:0, _sumIdx:0, _hurtT:0,
+    _atkAnim:0, _hitFlash:0, _recoil:0, _emergeT:0, _sumIdx:0, _hurtT:0, _roleTagT:2.4,
     freezeTimer:0, stunTimer:0, rootTimer:0, burnTimer:0, burnDps:0, poisonTimer:0, poisonDps:0, poisonFromZomb:false,
     blindTimer:0, curseTimer:0, revealedMark:0, stealthed:!!def.stealth, berserkCd:0, berserkBuff:0,
-    revived:false, _converted:false, powerMult:1.0, _deathHandled:false, _lastDmgTeam:-1, unitBuffTimer:0,
+    revived:false, _converted:false, _fromBuilding:false, _fromUlt:false, _blastDone:false, powerMult:1.0, _deathHandled:false, _lastDmgTeam:-1, unitBuffTimer:0, crossBuffTimer:0,
+    _windBoostT:0, _mirageT:0, _mirageDone:false, _qsSlowT:0,
     retreatTimer:0, carry:0, ownerId:ownerId||0, isMinion:!!def.isMinion,
     homeX:null, homeZ:null, vx:0, vz:0, anim:Math.random()*6, _meleePressured:false, _roamSlot:-1
   };
@@ -1435,6 +1723,9 @@ function cmdBuy(type) {
   if (type === 'tech_suicide') {
     if (me.bombWaveCd > 0) return showToast(`Lượt Drone Ném Bom đang hồi (${Math.ceil(me.bombWaveCd)}s)!`);
     if (me.bombWaveUsed >= TECH_BOMB_MAX || countUnitType(APP.mySlot, 'tech_suicide') >= TECH_BOMB_MAX) return showToast(`Tối đa ${TECH_BOMB_MAX} Drone Ném Bom mỗi lượt!`);
+  } else if (type === 'zomb_boom') {
+    if (me.zombWaveCd > 0) return showToast(`Lượt Zombie Nổ đang hồi (${Math.ceil(me.zombWaveCd)}s)!`);
+    if (me.zombWaveUsed >= ZOMB_BOOM_MAX || countShopZombBoom(APP.mySlot) >= ZOMB_BOOM_MAX) return showToast(`Tối đa ${ZOMB_BOOM_MAX} Zombie Nổ mỗi lượt!`);
   }
   unitCooldowns[type] = now + (def.cd || 1.5)*1000; SFX.play('coin', 80); sendCommand('buy', type);
 }
@@ -1445,6 +1736,13 @@ function cmdBuild(kind) {
   if (kind==='ring2' && me.ring2Hp>0) return showToast('Thành Vòng Ngoài đã dựng!');
   if (kind==='outpost' && !SIM.towers.some(tw => isAllyTeam(APP.mySlot, tw.owner) && tw.outpostHp <= 0)) return showToast('Hãy chiếm 1 Trụ chưa có Đồn!');
   SFX.play('coin', 120); sendCommand('build', kind);
+}
+function cmdBuildSpecial() {
+  SFX.init(); const me = SIM.players[APP.mySlot]; if (!me || !me.alive) return;
+  const cfg = SPECIAL_BUILDINGS[me.faction]; if (!cfg) return;
+  if (countSpecialBuildings(APP.mySlot) >= cfg.max) return showToast(`Đã đạt tối đa ${cfg.max} ${cfg.name}!`);
+  if (me.gold < cfg.cost) return showToast(`Cần ${cfg.cost} vàng để xây ${cfg.name}!`);
+  SFX.play('coin', 120); sendCommand('buildSpecial', {});
 }
 function cmdUpgrade(kind) {
   SFX.init(); const me = SIM.players[APP.mySlot]; if (!me || !me.alive) return;
@@ -1525,19 +1823,37 @@ function applyPlayerCommand(slot, type, data) {
       if (p.bombWaveCd > 0 || p.bombWaveUsed >= TECH_BOMB_MAX || countUnitType(slot, 'tech_suicide') >= TECH_BOMB_MAX) return;
       p.bombWaveUsed++;
       if (p.bombWaveUsed >= TECH_BOMB_MAX) { p.bombWaveCd = TECH_BOMB_WAVE_CD; p.bombWaveUsed = 0; }
+    } else if (data === 'zomb_boom') {
+      if (p.zombWaveCd > 0 || p.zombWaveUsed >= ZOMB_BOOM_MAX || countShopZombBoom(slot) >= ZOMB_BOOM_MAX) return;
+      p.zombWaveUsed++;
+      if (p.zombWaveUsed >= ZOMB_BOOM_MAX) { p.zombWaveCd = ZOMB_BOOM_WAVE_CD; p.zombWaveUsed = 0; }
     }
     p.gold -= def.cost; const sx = p.x<HALF_MAP?1:-1, sz = p.z<HALF_MAP?1:-1;
     spawnUnit(slot, data, p.x + sx*(75+Math.random()*55), p.z + sz*(75+Math.random()*55));
+  } else if (type === 'buildSpecial') {
+    const cfg = SPECIAL_BUILDINGS[p.faction]; if (!cfg || p.gold < cfg.cost) return;
+    if (countSpecialBuildings(slot) >= cfg.max) return;
+    const spot = findSpecialBuildSpot(slot); if (!spot) return;
+    p.gold -= cfg.cost;
+    const b = { id: SIM.nextBuildingId++, team: slot, key: cfg.key, x: spot.x, z: spot.z, hp: cfg.hp, maxHp: cfg.hp, timer: cfg.interval };
+    SIM.specialBuildings.push(b);
+    spawnDomeVFX(b.x, b.z, cfg.color, 95, 0.55);
+    spawnBurst(b.x, b.z, 12, [cfg.hex, '#fff'], 25, 90, 4.5, 'glow');
+    if (cfg.reveal && isAllyTeam(APP.mySlot, slot)) { R3.fogDirty = true; updateFogOfWar(); }
+    markShadowDirty();
+    if (slot === APP.mySlot) showToast(`Đã xây ${cfg.name}!`);
   } else if (type === 'build') {
     const cost = FORT_COSTS[data]; if (!cost || p.gold < cost) return;
     if (data==='ring1' && p.ring1Hp<=0) { p.gold-=cost; p.ring1Hp=p.ring1Max; spawnDomeVFX(p.x,p.z,0xfbbf24,RING_RADII.ring1,0.5); markShadowDirty(); }
     else if (data==='ring2' && p.ring2Hp<=0) { p.gold-=cost; p.ring2Hp=p.ring2Max; spawnDomeVFX(p.x,p.z,0x38bdf8,RING_RADII.ring2,0.5); markShadowDirty(); }
     else if (data==='outpost') { const tw=SIM.towers.find(t=>isAllyTeam(slot,t.owner)&&t.outpostHp<=0); if(tw){p.gold-=cost;tw.outpostHp=tw.outpostMax;spawnDomeVFX(tw.x,tw.z,0x22c55e,140,0.5);markShadowDirty();} }
     else if (data==='repair') {
-      p.gold-=cost; p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*0.25));
+      const rpMult = SIM.map === 'default' ? MAP_RULES.default.repairFortMult : 0.25;
+      p.gold-=cost; p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*rpMult));
       if(p.ring1Hp>0)p.ring1Hp=Math.min(p.ring1Max,p.ring1Hp+Math.round(p.ring1Max*0.5));
       if(p.ring2Hp>0)p.ring2Hp=Math.min(p.ring2Max,p.ring2Hp+Math.round(p.ring2Max*0.5));
       SIM.towers.forEach(tw=>{if(isAllyTeam(slot,tw.owner)&&tw.outpostHp>0)tw.outpostHp=Math.min(tw.outpostMax,tw.outpostHp+Math.round(tw.outpostMax*0.5));});
+      SIM.specialBuildings.forEach(b=>{if(b.hp>0&&isAllyTeam(slot,b.team))b.hp=Math.min(b.maxHp,b.hp+Math.round(b.maxHp*0.5));});
     }
   } else if (type === 'upgrade') {
     const lv = p.upgrades[data]; if (lv===undefined||lv>=2) return;
@@ -1553,7 +1869,7 @@ function applyPlayerCommand(slot, type, data) {
       ? { x: Math.max(90,Math.min(MAP_SIZE-90,data.x)), z: Math.max(90,Math.min(MAP_SIZE-90,data.z)) }
       : findBestUltTarget(p);
     if (!customTgt || isUltPosBlockedByFort(customTgt.x, customTgt.z, slot)) return; // Chặn cứng không trừ skillCd!
-    p.skillCd = ULT_COOLDOWN;
+    p.skillCd = (p.isBot && SIM.botDiff==='hell') ? 38 : ULT_COOLDOWN;
     triggerCommanderSkill(p, customTgt);
   }
 }
@@ -1615,7 +1931,7 @@ function triggerCommanderSkill(p, customTgt) {
   } else if (f === 'zomb') {
     p.skillBuff = 6.5;
     for (let k = 0; k < 4; k++) { const zu = spawnUnit(p.slot, 'zomb_basic', tgt.x+(Math.random()-0.5)*85, tgt.z+(Math.random()-0.5)*85); if (zu) zu._emergeT = 0.72; }
-    const zb = spawnUnit(p.slot, 'zomb_boom', tgt.x+(Math.random()-0.5)*60, tgt.z+(Math.random()-0.5)*60); if (zb) zb._emergeT = 0.72;
+    const zb = spawnUnit(p.slot, 'zomb_boom', tgt.x+(Math.random()-0.5)*60, tgt.z+(Math.random()-0.5)*60); if (zb) { zb._emergeT = 0.72; zb._fromUlt = true; }
     SPATIAL.queryRadius(tgt.x, tgt.z, ULT_RADII.zomb, NEAR_BUF).forEach(e => {
       if (isEnemyTeam(p.slot, e.team)) { e.poisonTimer = 4.5; e.poisonDps = 14; e.poisonFromZomb = true; dealDamage(e, 60, p.slot, false, false, true); }
     });
@@ -1657,6 +1973,7 @@ function triggerCommanderSkill(p, customTgt) {
 function applyHeal(u, amt) {
   if (!u || u.hp <= 0 || amt <= 0) return 0;
   let mult = 1.0;
+  if (SIM.map === 'fire' && WEATHER.warnLevel > 0) mult *= MAP_RULES.fire.eruptHealMult;
   if (u.curseTimer > 0) mult = Math.min(mult, 0.65);
   if (u.poisonTimer > 0) {
     const isLight = UNIT_DEFS[u.type] && UNIT_DEFS[u.type].fac === 'light';
@@ -1675,16 +1992,24 @@ function handleUnitDeath(target, killerTeam) {
     target.hp = Math.max(1, Math.round(target.maxHp * 0.75));
     target.burnTimer = 0; target.poisonTimer = 0; target.poisonFromZomb = false;
     target.freezeTimer = 0; target.stunTimer = 0; target.rootTimer = 0; target.blindTimer = 0; target.curseTimer = 0;
-    target._emergeT = 0.65; target._deathHandled = false;
+    target._emergeT = 0.65; target._roleTagT = 2.4; target._deathHandled = false;
     spawnBurst(target.x, target.z, 8, ['#84cc16','#bef264','#365314'], 25, 85, 4.5, 'glow');
     spawnDamagePopup(target.x, target.z, target.hp, 'heal');
     return true;
   }
   target._deathHandled = true;
+  // Tiểu Quỷ Tro Tàn (map fire): chết phát nổ nhỏ 28 dame vùng 65px
+  if (def.deathBlastDmg && !target._blastDone) {
+    target._blastDone = true;
+    spawnDomeVFX(target.x, target.z, 0xf97316, def.deathBlastRad || 65, 0.30);
+    SPATIAL.queryRadius(target.x, target.z, def.deathBlastRad || 65, NEAR_BUF).forEach(e => {
+      if (e.id !== target.id && e.team >= 0 && e.team <= 3) dealDamage(e, def.deathBlastDmg, -1, false, false, false);
+    });
+  }
   // Ưu tiên 2: Bóng Tối thu phục địch bị hạ ở 75% (riêng Ánh Sáng 45%), tối đa 16 quân!
   const kP = (killerTeam >= 0 && killerTeam <= 3) ? SIM.players[killerTeam] : null;
   if (kP && kP.alive && kP.faction === 'dark' && isEnemyTeam(killerTeam, target.team) &&
-      !def.miner && !def.suicide && !target._converted && target.team >= 0 && target.team <= 3 &&
+      !def.miner && !def.suicide && !target._converted && !target._fromBuilding && target.team >= 0 && target.team <= 3 &&
       countConverted(killerTeam) < DARK_CONVERT_MAX) {
     const cMult = def.fac === 'light' ? 0.45 : 0.75;
     const conv = spawnUnit(killerTeam, target.type, target.x, target.z, 0);
@@ -1694,29 +2019,35 @@ function handleUnitDeath(target, killerTeam) {
       conv.powerMult = cMult;
       conv.isMinion = true;
       conv._converted = true;
+      conv._fromBuilding = false;
       conv.revived = true;
       conv._emergeT = 0.50;
+      conv._roleTagT = 2.4;
       spawnFactionBurst('dark', conv.x, conv.z);
     }
   }
   return false;
 }
-function dealDamage(target, amount, attackerTeam, isRanged, isTrueDmg, isUlt, elemReactType) {
+function dealDamage(target, amount, attackerTeam, isRanged, isTrueDmg, isUlt, elemReactType, extraTag) {
   if (!target || target.hp <= 0) return 0;
   const def = UNIT_DEFS[target.type], atkP = (attackerTeam>=0&&attackerTeam<=3) ? SIM.players[attackerTeam] : null;
-  const tgtFac = def ? def.fac : 'zomb', atkFac = atkP ? atkP.faction : 'zomb';
-  let mult = SIM.map === 'fire' ? 1.15 : 1.0;
+  const tgtFac = def ? def.fac : 'npc', atkFac = atkP ? atkP.faction : 'npc';
+  let mult = SIM.map === 'fire' ? MAP_RULES.fire.dmgMult : 1.0;
   if (isUlt && def && def.isBoss) mult *= 0.80;
   if (atkFac==='light' && (tgtFac==='dark'||tgtFac==='zomb')) mult *= 1.15;
   if (atkFac==='dark' && (target.blindTimer>0||target.curseTimer>0||target.poisonTimer>0)) mult *= 1.15;
   if (atkFac==='elem' && elemReactType && target.burnTimer > 0) mult *= 1.15;
   if (target.revealedMark > 0) mult *= 1.18;
+  if (isRanged && SIM.map === 'desert' && SIM.desertStorm) mult *= (extraTag === 'sniper' ? MAP_RULES.desert.stormSniperMult : MAP_RULES.desert.stormRangedMult);
+  if (isRanged && SIM.map === 'swamp' && SWAMP_MIST_PATCHES.some(m => Math.hypot(target.x - m.x, target.z - m.z) < m.r)) mult *= (1 - MAP_RULES.swamp.mistRangedRes);
   if (def && def.allRes) mult *= (1 - def.allRes);
   if (isRanged && def && def.rangedRes) mult *= (1 - def.rangedRes);
   if (isRanged && def && ((def.lowHpDodge && target.hp<target.maxHp*0.5 && Math.random()<def.lowHpDodge) || (def.dodgeRanged && Math.random()<def.dodgeRanged))) { spawnDamagePopup(target.x,target.z,0,'debuff'); return 0; }
   const tp = (target.team>=0&&target.team<=3) ? SIM.players[target.team] : null;
+  if (isRanged && SIM.map === 'desert' && SIM.desertStorm && tp && Math.hypot(target.x - tp.x, target.z - tp.z) < 240) mult *= (1 - MAP_RULES.desert.fortStormRangedRes);
   if (tp && tp.armorBonus > 0) mult *= 0.78;
-  const arm = isTrueDmg ? 0 : (def.def || 0) * (target.curseTimer > 0 ? 0.7 : 1);
+  const armBonusDef = tp ? ((tp.upgrades.arm || 0) * 2) : 0;
+  const arm = isTrueDmg ? 0 : ((def.def || 0) + armBonusDef) * (target.curseTimer > 0 ? 0.7 : 1);
   let dmg = Math.max(4, Math.round(amount * mult - arm));
   if (target.shieldHp > 0) { const abs = Math.min(target.shieldHp, dmg); target.shieldHp -= abs; dmg -= abs; }
   if (dmg > 0) {
@@ -1781,62 +2112,221 @@ function stepSimulation(dt) {
     if (p.skillBuff > 0) p.skillBuff = Math.max(0, p.skillBuff - dt);
     if (p.goldFrozen > 0) p.goldFrozen = Math.max(0, p.goldFrozen - dt);
     if (p.bombWaveCd > 0) p.bombWaveCd = Math.max(0, p.bombWaveCd - dt);
+    if (p.zombWaveCd > 0) p.zombWaveCd = Math.max(0, p.zombWaveCd - dt);
+    if (p.obeliskBuff > 0) p.obeliskBuff = Math.max(0, p.obeliskBuff - dt);
+    // Hiệu ứng môi trường lên Thành Trì theo từng bản đồ (sàn an toàn, không tự giết Thành về 0)
+    if (SIM.map === 'default' && WEATHER.state === 'rain' && p.hp < p.maxHp) {
+      p.hp = Math.min(p.maxHp, p.hp + MAP_RULES.default.rainFortHeal * dt);
+    } else if (SIM.map === 'swamp' && WEATHER.state === 'mist') {
+      const rSw = MAP_RULES.swamp;
+      if (p.ring2Hp > 0) p.ring2Hp = Math.max(p.ring2Max * rSw.wallMinPct, p.ring2Hp - rSw.acidWallDps * dt);
+      else if (p.ring1Hp > 0) p.ring1Hp = Math.max(p.ring1Max * rSw.wallMinPct, p.ring1Hp - rSw.acidWallDps * dt);
+      else if (p.hp > rSw.fortMinHp) p.hp = Math.max(rSw.fortMinHp, p.hp - rSw.acidFortDps * dt);
+    } else if (SIM.map === 'ice' && SIM.iceTimer >= MAP_RULES.ice.stormStart) {
+      const rIc = MAP_RULES.ice, cMult = p.ring1Hp > 0 ? rIc.ring1ColdMult : 1.0;
+      if (p.hp > rIc.fortMinHp) p.hp = Math.max(rIc.fortMinHp, p.hp - rIc.fortColdDps * cMult * dt);
+    } else if (SIM.map === 'fire' && SIM.fireTimer >= MAP_RULES.fire.eruptStart && p.ring2Hp <= 0) {
+      const rFr = MAP_RULES.fire;
+      if (p.hp > rFr.fortMinHp) p.hp = Math.max(rFr.fortMinHp, p.hp - rFr.fortHeatDps * dt);
+    } else if (SIM.map === 'sky' && SIM.skyStorming && p.hp < p.maxHp) {
+      p.hp = Math.min(p.maxHp, p.hp + MAP_RULES.sky.fortStormHeal * dt);
+    }
     p.armorBonus = SIM.towers.some(t => t.kind==='shield' && isAllyTeam(p.slot, t.owner)) ? 50 : 0;
     if (p.goldFrozen <= 0) {
       let inc = p.faction === 'stick' ? STICK_GOLD_PER_SEC : 4;
       if (SIM.towers[0] && isAllyTeam(p.slot, SIM.towers[0].owner)) inc += 5;
-      if (p.isBot && SIM.botDiff==='insane') inc *= 1.15; else if (p.isBot && SIM.botDiff==='nightmare') inc *= 1.35;
+      if (p.isBot && SIM.botDiff==='hell') inc *= 1.55; else if (p.isBot && SIM.botDiff==='nightmare') inc *= 1.35; else if (p.isBot && SIM.botDiff==='insane') inc *= 1.15;
       p.gold += inc * dt;
     }
   }
 
-  // Center NPC waves
+  // Center NPC waves (đúng quái & Boss riêng của từng map)
   SIM.centerSpawnTimer -= dt;
   if (SIM.centerSpawnTimer <= 0) {
     SIM.centerSpawnTimer = 14; let mCount = 0; for (let i=0;i<SIM.units.length;i++) if (SIM.units[i].team===99) mCount++;
     if (mCount < 28) {
+      const mr = MAP_RULES[SIM.map] || MAP_RULES.default, gKey = mr.guardKey || 'npc_guard', bKey = mr.bossKey || 'npc_boss';
       SIM.centerWaveCount++; const activeSlots = []; for (let ai=0;ai<SIM.players.length;ai++) if (SIM.players[ai].active&&SIM.players[ai].alive) activeSlots.push(SIM.players[ai].slot);
       for (let k=0;k<4;k++) {
-        const ang=Math.random()*6.2832, rad=90+Math.random()*90, m=spawnUnit(99,'npc_guard',CENTER_POS.x+Math.cos(ang)*rad,CENTER_POS.z+Math.sin(ang)*rad);
-        if (k<2&&activeSlots.length>0) m._roamSlot=activeSlots[(SIM.centerWaveCount+k)%activeSlots.length]; else { m.homeX=CENTER_POS.x; m.homeZ=CENTER_POS.z; }
+        const ang=Math.random()*6.2832, rad=90+Math.random()*90, m=spawnUnit(99,gKey,CENTER_POS.x+Math.cos(ang)*rad,CENTER_POS.z+Math.sin(ang)*rad);
+        if (m) { if (k<2&&activeSlots.length>0) m._roamSlot=activeSlots[(SIM.centerWaveCount+k)%activeSlots.length]; else { m.homeX=CENTER_POS.x; m.homeZ=CENTER_POS.z; } }
       }
-      if (SIM.centerWaveCount%3===0) { const b=spawnUnit(99,'npc_boss',CENTER_POS.x,CENTER_POS.z+50); b.homeX=CENTER_POS.x; b.homeZ=CENTER_POS.z; if (isWorldExplored(CENTER_POS.x,CENTER_POS.z)) showToast('Boss Trung Tâm vừa xuất hiện!'); }
+      if (SIM.centerWaveCount%3===0) { const b=spawnUnit(99,bKey,CENTER_POS.x,CENTER_POS.z+50); if (b) { b.homeX=CENTER_POS.x; b.homeZ=CENTER_POS.z; } if (isWorldExplored(CENTER_POS.x,CENTER_POS.z)) showToast(`${UNIT_DEFS[bKey].name} vừa xuất hiện ở Trung Tâm!`); }
     }
   }
 
-  // Map environmental hazards
-  if (SIM.map === 'swamp') {
-    SIM.swampTimer += dt;
-    if (SIM.swampTimer >= 2.2) {
+  // Map environmental hazards, storms, wind, light bridges & collectibles
+  if (SIM.map === 'default') {
+    SIM.chestTimer -= dt;
+    if (SIM.chestTimer <= 0) {
+      SIM.chestTimer = MAP_RULES.default.chestInterval;
+      if (!SIM.collectibles.some(c => c.kind === 'chest')) {
+        const bx = Math.random() < 0.5 ? 680 : 2320, bz = riverCenterZ(bx, 'default');
+        SIM.collectibles.push({ id: SIM.nextCollectId++, kind:'chest', x:bx, z:bz, life:45 });
+        showToast('Xe Vàng vừa xuất hiện trên cầu! Mau tranh đoạt (+180g)!');
+      }
+    }
+  } else if (SIM.map === 'swamp') {
+    SIM.swampTimer += dt; const rSw = MAP_RULES.swamp;
+    if (SIM.swampTimer >= rSw.tentInterval) {
       SIM.swampTimer = 0;
-      if (Math.random() < 0.08 && SIM.units.length > 0) {
-        const groundUnits = SIM.units.filter(u => !UNIT_DEFS[u.type].air);
-        if (groundUnits.length > 0) {
-          const v = groundUnits[(Math.random() * groundUnits.length) | 0];
-          SIM.hazards.push({ kind:'tentacle', x:v.x, z:v.z, timer:1.0, targetSlot:v.team });
-          spawnEffect('tentacleWarn', v.x, v.z, 0x84cc16, 62);
+      const curTents = SIM.hazards.filter(h => h.kind === 'tentacle').length;
+      if (curTents < rSw.tentCap && Math.random() < rSw.tentChance) {
+        const want = rSw.tentMin + ((Math.random() < 0.5) ? 1 : 0);
+        const allow = Math.min(want, rSw.tentCap - curTents);
+        const placed = [];
+        const okPos = (x, z) => {
+          if (x < 100 || x > MAP_SIZE-100 || z < 100 || z > MAP_SIZE-100) return false;
+          // Chỉ chừa 4 góc farm (Thành chính + 3 mỏ nhà) bán kính 340px!
+          if (CORNER_POS.some(c => Math.hypot(c.x - x, c.z - z) < rSw.farmSafeRad)) return false;
+          if (placed.some(p => Math.hypot(p.x - x, p.z - z) < rSw.tentMinGap)) return false;
+          if (SIM.hazards.some(h => h.kind === 'tentacle' && Math.hypot(h.x - x, h.z - z) < rSw.tentMinGap)) return false;
+          return true;
+        };
+        const groundUnits = SIM.units.filter(u => u.hp > 0 && !UNIT_DEFS[u.type].air);
+        for (let k = 0; k < allow; k++) {
+          let tx = 0, tz = 0, found = false;
+          if (k === 0 && groundUnits.length > 0) {
+            for (let tr = 0; tr < 8; tr++) { const v = groundUnits[(Math.random()*groundUnits.length)|0]; if (okPos(v.x, v.z)) { tx=v.x; tz=v.z; found=true; break; } }
+          }
+          if (!found) {
+            for (let tr = 0; tr < 14; tr++) {
+              const rx = 180 + Math.random()*(MAP_SIZE-360), rz = 180 + Math.random()*(MAP_SIZE-360);
+              if (okPos(rx, rz)) { tx=rx; tz=rz; found=true; break; }
+            }
+          }
+          if (found) {
+            placed.push({ x:tx, z:tz });
+            SIM.hazards.push({ kind:'tentacle', x:tx, z:tz, timer:rSw.tentWarn, targetSlot:-1 });
+            spawnEffect('tentacleWarn', tx, tz, 0x84cc16, 62);
+            pushSyncedEvtWarn('tentacleWarn', tx, tz, 0x84cc16, 62);
+          }
         }
       }
     }
   } else if (SIM.map === 'ice') {
-    SIM.iceTimer += dt;
-    if (SIM.iceTimer >= 14) {
+    SIM.iceTimer += dt; const rIc = MAP_RULES.ice;
+    if (SIM.iceTimer >= rIc.cycle) {
       SIM.iceTimer = 0;
-      if (Math.random() < 0.50) { const ps = SIM.players.filter(p => p.alive); if (ps.length > 0) ps[(Math.random()*ps.length)|0].goldFrozen = 3.5; }
+      if (Math.random() < 0.50) { const ps = SIM.players.filter(p => p.alive); if (ps.length > 0) ps[(Math.random()*ps.length)|0].goldFrozen = rIc.goldFreezeSec; }
       else if (SIM.units.length > 0) {
         const a = SIM.units[(Math.random()*SIM.units.length)|0];
         spawnEffect('blizzard', a.x, a.z, 0x7dd3fc, 190); spawnDecal('ice', a.x, a.z, 120, 6.0);
-        SPATIAL.queryRadius(a.x, a.z, 190, NEAR_BUF).forEach(u => { u.freezeTimer = 2.0; });
+        SPATIAL.queryRadius(a.x, a.z, 190, NEAR_BUF).forEach(u => {
+          if (!ICE_CAMPFIRES.some(cf => Math.hypot(u.x-cf.x, u.z-cf.z) < rIc.campRad)) u.freezeTimer = Math.max(u.freezeTimer, 2.0);
+        });
       }
     }
+    // Lửa trại sưởi ấm: miễn đóng băng & hồi 6 HP/s
+    for (let c = 0; c < ICE_CAMPFIRES.length; c++) {
+      const cf = ICE_CAMPFIRES[c];
+      SPATIAL.queryRadius(cf.x, cf.z, rIc.campRad, NEAR_BUF).forEach(u => {
+        if (u.hp > 0 && u.team >= 0 && u.team <= 3) { u.freezeTimer = 0; if (u.hp < u.maxHp) applyHeal(u, rIc.campHeal * dt); }
+      });
+    }
   } else if (SIM.map === 'fire') {
-    SIM.fireTimer += dt;
-    if (SIM.fireTimer >= 11) {
-      SIM.fireTimer = 0; const ps = SIM.players.filter(p => p.alive);
-      if (ps.length > 0) {
-        const tp = ps[(Math.random()*ps.length)|0], lx = tp.x+(tp.x<HALF_MAP?1:-1)*(120+Math.random()*140), lz = tp.z+(tp.z<HALF_MAP?1:-1)*(120+Math.random()*140);
-        SIM.hazards.push({ kind:'lava', x:lx, z:lz, timer:1.8, targetSlot:tp.slot }); spawnEffect('lavaWarn', lx, lz, 0xef4444, 150);
+    SIM.fireTimer += dt; const rFr = MAP_RULES.fire;
+    if (SIM.fireTimer >= rFr.cycle) {
+      SIM.fireTimer = 0;
+      const ang = Math.random() * 6.2832, rad = 160 + Math.random() * 420;
+      const lx = Math.max(380, Math.min(MAP_SIZE-380, CENTER_POS.x + Math.cos(ang)*rad));
+      const lz = Math.max(380, Math.min(MAP_SIZE-380, CENTER_POS.z + Math.sin(ang)*rad));
+      SIM.hazards.push({ kind:'lava', x:lx, z:lz, timer:rFr.warnSec, targetSlot:-1 });
+      spawnEffect('lavaWarn', lx, lz, 0xef4444, 150); pushSyncedEvtWarn('lavaWarn', lx, lz, 0xef4444, 150);
+    }
+  } else if (SIM.map === 'desert') {
+    const rDs = MAP_RULES.desert;
+    SIM.desertClock += dt; const cy = SIM.desertClock % rDs.cycle;
+    const wasStorm = SIM.desertStorm;
+    SIM.desertStormWarn = (cy >= rDs.cycle - rDs.warnLead);
+    SIM.desertStorm = (cy < rDs.stormDur);
+    if (SIM.desertStorm && !wasStorm) { const ang = Math.random()*6.2832; SIM.windDirX = Math.cos(ang); SIM.windDirZ = Math.sin(ang); showToast('Bão Cát tràn tới! Tầm xa -15%, tận dụng gió & ảo ảnh!'); }
+    SIM.obeliskTimer -= dt;
+    if (SIM.obeliskTimer <= 0) {
+      SIM.obeliskTimer = rDs.obeliskInterval;
+      const oi = (Math.random() * DESERT_OBELISKS.length) | 0, ob = DESERT_OBELISKS[oi];
+      SIM.activeObeliskIdx = oi;
+      SIM.collectibles = SIM.collectibles.filter(c => c.kind !== 'obelisk');
+      SIM.collectibles.push({ id: SIM.nextCollectId++, kind:'obelisk', x: ob.x + (ob.x<HALF_MAP?42:-42), z: ob.z, life: 42 });
+      showToast('Obelisk tỏa sáng! Mau tranh Hũ Kho Báu (+140g & +12% tốc)!');
+    }
+    SIM.qsTimer -= dt;
+    if (SIM.qsTimer <= 0) {
+      SIM.qsTimer = rDs.qsInterval;
+      const em = EXTRA_MINES[(Math.random()*EXTRA_MINES.length)|0];
+      const qx = em.x + (Math.random()-0.5)*150, qz = em.z + (Math.random()-0.5)*150;
+      SIM.hazards.push({ kind:'quicksand', x:qx, z:qz, timer:rDs.qsWarn, targetSlot:-1 });
+      spawnEffect('quicksandWarn', qx, qz, 0xd97706, 95); pushSyncedEvtWarn('quicksandWarn', qx, qz, 0xd97706, 95);
+    }
+    // Hồ Ốc Đảo giữa hồi nhẹ 4 HP/s
+    SPATIAL.queryRadius(CENTER_POS.x, CENTER_POS.z, rDs.oasisRad, NEAR_BUF).forEach(u => {
+      if (u.hp > 0 && u.team >= 0 && u.team <= 3 && u.hp < u.maxHp) applyHeal(u, rDs.oasisHeal * dt);
+    });
+  } else if (SIM.map === 'sky') {
+    const rSk = MAP_RULES.sky;
+    SIM.skyClock += dt; const cy = SIM.skyClock % rSk.cycle;
+    SIM.skyBridgeOn = cy < rSk.bridgeOnDur;
+    SIM.skyBridgeWarn = (cy >= rSk.bridgeOnDur - rSk.bridgeWarnLead && cy < rSk.bridgeOnDur) || (cy >= rSk.cycle - rSk.bridgeWarnLead);
+    SIM.skyStorming = cy >= (rSk.bridgeOnDur - 3) || (SIM.boltTimer < 2.2);
+    // Bệ gió tăng tốc
+    for (let i = 0; i < SKY_BOOST_PADS.length; i++) {
+      const bp = SKY_BOOST_PADS[i];
+      SPATIAL.queryRadius(bp.x, bp.z, rSk.boostRad, NEAR_BUF).forEach(u => { if (u.hp > 0 && u.team >= 0 && u.team <= 3) u._windBoostT = Math.max(u._windBoostT || 0, rSk.boostSec); });
+    }
+    // Lôi Phạt quét 2 cụm quân dày nhất (>=3 quân, KHÔNG đánh vào Thành chính!)
+    SIM.boltTimer -= dt;
+    if (SIM.boltTimer <= 0) {
+      SIM.boltTimer = rSk.boltInterval;
+      const cands = [];
+      for (let i = 0; i < SIM.units.length; i++) {
+        const u = SIM.units[i]; if (u.hp <= 0 || u.team < 0 || u.team > 3) continue;
+        if (CORNER_POS.some(c => Math.hypot(c.x-u.x, c.z-u.z) < 280)) continue;
+        let cnt = 0; SPATIAL.queryRadius(u.x, u.z, 110, NEAR_BUF);
+        for (let j = 0; j < NEAR_BUF.length; j++) if (NEAR_BUF[j].team >= 0 && NEAR_BUF[j].team <= 3) cnt++;
+        if (cnt >= 3) cands.push({ x:u.x, z:u.z, cnt });
       }
+      cands.sort((a, b) => b.cnt - a.cnt);
+      const hits = [];
+      for (let i = 0; i < cands.length && hits.length < 2; i++) {
+        if (hits.some(h => Math.hypot(h.x-cands[i].x, h.z-cands[i].z) < 220)) continue;
+        hits.push(cands[i]);
+        SIM.hazards.push({ kind:'lightning', x:cands[i].x, z:cands[i].z, timer:rSk.boltWarn, targetSlot:-1 });
+        spawnEffect('lightningWarn', cands[i].x, cands[i].z, 0xc084fc, 95); pushSyncedEvtWarn('lightningWarn', cands[i].x, cands[i].z, 0xc084fc, 95);
+      }
+    }
+    // Cộng Hưởng Thiên Đỉnh mỗi 40s ở Trụ giữa
+    SIM.zenithTimer -= dt;
+    if (SIM.zenithTimer <= 0) {
+      SIM.zenithTimer = rSk.zenithInterval;
+      const sTw = SIM.towers[0];
+      if (sTw && sTw.owner >= 0) {
+        for (let i = 0; i < SIM.players.length; i++) {
+          const pl = SIM.players[i];
+          if (pl.active && pl.alive && isAllyTeam(sTw.owner, pl.slot) && pl.skillCd > 0) pl.skillCd = Math.max(0, pl.skillCd - rSk.zenithCdCut);
+        }
+        SPATIAL.queryRadius(CENTER_POS.x, CENTER_POS.z, 260, NEAR_BUF).forEach(u => {
+          if (isAllyTeam(sTw.owner, u.team)) u.shieldHp += rSk.zenithShield;
+          else if (!UNIT_DEFS[u.type].air) { const dx=u.x-CENTER_POS.x, dz=u.z-CENTER_POS.z, d=Math.hypot(dx,dz)||1; u.x=Math.max(80,Math.min(MAP_SIZE-80,u.x+(dx/d)*45)); u.z=Math.max(80,Math.min(MAP_SIZE-80,u.z+(dz/d)*45)); }
+        });
+        spawnDomeVFX(CENTER_POS.x, CENTER_POS.z, 0x38bdf8, 240, 0.65);
+        showToast('Cộng Hưởng Thiên Đỉnh: -3s hồi Tuyệt Chiêu & +15 Khiên!');
+      }
+    }
+  }
+
+  // Update collectibles pickup (Rương Vàng / Hũ Kho Báu / Hắc Diện Thạch)
+  for (let i = SIM.collectibles.length - 1; i >= 0; i--) {
+    const col = SIM.collectibles[i]; col.life -= dt;
+    if (col.life <= 0) { SIM.collectibles.splice(i, 1); if (col.kind==='obelisk') SIM.activeObeliskIdx = -1; continue; }
+    let finder = null;
+    SPATIAL.queryRadius(col.x, col.z, 58, NEAR_BUF);
+    for (let j = 0; j < NEAR_BUF.length; j++) { const u = NEAR_BUF[j]; if (u.hp > 0 && u.team >= 0 && u.team <= 3) { finder = SIM.players[u.team]; break; } }
+    if (finder && finder.alive) {
+      if (col.kind === 'chest') { finder.gold += MAP_RULES.default.chestGold; if (finder.slot===APP.mySlot) { SFX.play('coin',120); spawnDamagePopup(col.x,col.z,MAP_RULES.default.chestGold,'gold'); } showToast(`${finder.name} đoạt Xe Vàng (+${MAP_RULES.default.chestGold}g)!`); }
+      else if (col.kind === 'obelisk') { finder.gold += MAP_RULES.desert.obeliskGold; finder.obeliskBuff = MAP_RULES.desert.obeliskBuffSec; SIM.activeObeliskIdx = -1; if (finder.slot===APP.mySlot) { SFX.play('coin',120); spawnDamagePopup(col.x,col.z,MAP_RULES.desert.obeliskGold,'gold'); } showToast(`${finder.name} nhận Hũ Kho Báu (+${MAP_RULES.desert.obeliskGold}g & +12% tốc 8s)!`); }
+      else { finder.gold += MAP_RULES.fire.obsidianGold; if (finder.slot===APP.mySlot) { SFX.play('coin',100); spawnDamagePopup(col.x,col.z,MAP_RULES.fire.obsidianGold,'gold'); } }
+      spawnBurst(col.x, col.z, 10, ['#fde047','#f59e0b','#fff'], 28, 95, 4.5, 'glow');
+      SIM.collectibles.splice(i, 1);
     }
   }
 
@@ -1844,19 +2334,55 @@ function stepSimulation(dt) {
     const h = SIM.hazards[i]; h.timer -= dt;
     if (h.timer <= 0) {
       if (h.kind === 'tentacle') {
+        const rSw = MAP_RULES.swamp;
         spawnEffect('tentacle', h.x, h.z, 0x84cc16, 48);
         spawnBurst(h.x, h.z, 10, ['#84cc16','#365314','#bef264'], 35, 115, 5.2, 'glow');
         SFX.play('magic', 160);
         SPATIAL.queryRadius(h.x, h.z, 62, NEAR_BUF).forEach(u => {
           if (UNIT_DEFS[u.type].air) return;
-          const cap = u.maxHp >= 400 ? Math.round(u.maxHp * 0.25) : 160;
-          dealDamage(u, Math.min(160, cap), -1, false, true, false);
+          const cap = u.maxHp >= 400 ? Math.round(u.maxHp * rSw.tentTankPct) : rSw.tentDmg;
+          dealDamage(u, Math.min(rSw.tentDmg, cap), -1, false, true, false);
+          u.rootTimer = Math.max(u.rootTimer || 0, rSw.tentRoot);
         });
+      } else if (h.kind === 'quicksand') {
+        const rDs = MAP_RULES.desert;
+        spawnEffect('aura', h.x, h.z, 0xd97706, 95);
+        SPATIAL.queryRadius(h.x, h.z, 95, NEAR_BUF).forEach(u => {
+          if (UNIT_DEFS[u.type].air) return;
+          u._qsSlowT = rDs.qsSlowSec;
+          const dx=h.x-u.x, dz=h.z-u.z, d=Math.hypot(dx,dz)||1;
+          u.x = Math.max(80, Math.min(MAP_SIZE-80, u.x + (dx/d)*22)); u.z = Math.max(80, Math.min(MAP_SIZE-80, u.z + (dz/d)*22));
+        });
+      } else if (h.kind === 'lightning') {
+        const rSk = MAP_RULES.sky;
+        const pillar = SKY_ROD_PILLARS.find(pr => Math.hypot(pr.x-h.x, pr.z-h.z) < rSk.pillarRad);
+        if (pillar) {
+          spawnBeamVFX(pillar.x, pillar.z, 0xc084fc, 18, 480, 0.38);
+          spawnDomeVFX(pillar.x, pillar.z, 0x818cf8, rSk.pillarShockRad, 0.35);
+          SPATIAL.queryRadius(pillar.x, pillar.z, rSk.pillarShockRad, NEAR_BUF).forEach(u => {
+            if (u.hp > 0 && u.team >= 0 && u.team <= 3) dealDamage(u, rSk.pillarShockDmg, -1, false, true, false);
+          });
+        } else {
+          spawnBeamVFX(h.x, h.z, 0xe0f2fe, 22, 540, 0.42);
+          spawnDomeVFX(h.x, h.z, 0xc084fc, 95, 0.38);
+          if (R3.quality !== 'fast') GAME_FEEL.triggerShake(6, 0.2);
+          SFX.play('thunder', 220);
+          SPATIAL.queryRadius(h.x, h.z, 95, NEAR_BUF).forEach(u => {
+            const d = UNIT_DEFS[u.type];
+            const mult = ((d.air || d.waterWalker) && isInRiver(u.x, u.z, 'sky')) ? rSk.voidAirDmgMult : 1.0;
+            dealDamage(u, Math.round(rSk.boltDmg * mult), -1, false, true, false);
+            u.stunTimer = Math.max(u.stunTimer || 0, rSk.boltStun);
+          });
+        }
       } else {
         spawnDomeVFX(h.x,h.z,0xf97316,155,0.55); spawnDecal('scorch',h.x,h.z,95,7.0);
         spawnBurst(h.x,h.z,14,['#fde047','#f97316','#ef4444'],50,175,5.2,'glow'); GAME_FEEL.triggerShake(7,0.3); SFX.play('boom',120);
-        const base=SIM.players[h.targetSlot]; if (base&&base.alive&&Math.hypot(base.x-h.x,base.z-h.z)<280) base.hp=Math.max(0,base.hp-110);
         SPATIAL.queryRadius(h.x,h.z,160,NEAR_BUF).forEach(u=>{dealDamage(u,60,-1,false,false,false);u.burnTimer=3.0;u.burnDps=11;});
+        const cntOb = 2 + (Math.random() < 0.5 ? 1 : 0);
+        for (let ob = 0; ob < cntOb && SIM.collectibles.filter(c=>c.kind==='obsidian').length < 6; ob++) {
+          const oa = Math.random()*6.2832, orad = 180 + Math.random()*160;
+          SIM.collectibles.push({ id: SIM.nextCollectId++, kind:'obsidian', x:CENTER_POS.x+Math.cos(oa)*orad, z:CENTER_POS.z+Math.sin(oa)*orad, life:38 });
+        }
       }
       SIM.hazards.splice(i, 1);
     }
@@ -1896,10 +2422,12 @@ function stepSimulation(dt) {
     const p=SIM.players[i]; if(!p.active||!p.alive)continue;
     p.fortCd=(p.fortCd||0)-dt;
     if (p.fortCd<=0) {
-      let tgt=null, minD2=380*380; SPATIAL.queryRadius(p.x,p.z,380,NEAR_BUF);
+      const fRng = (SIM.map==='desert' && SIM.desertStorm) ? Math.round(380 * MAP_RULES.desert.fortStormRngMult) : 380;
+      let tgt=null, minD2=fRng*fRng; SPATIAL.queryRadius(p.x,p.z,fRng,NEAR_BUF);
       for(let j=0;j<NEAR_BUF.length;j++){const u=NEAR_BUF[j];if(UNIT_DEFS[u.type].untargetable)continue;if(isEnemyTeam(p.slot,u.team)){const dx=u.x-p.x,dz=u.z-p.z,d2=dx*dx+dz*dz;if(d2<minD2){minD2=d2;tgt=u;}}}
       if (tgt){
-        p.fortCd=1.15; dealDamage(tgt,36,p.slot,true,false,false);
+        p.fortCd = SIM.map==='fire' ? MAP_RULES.fire.fortCd : ((SIM.map==='sky' && SIM.skyStorming) ? MAP_RULES.sky.fortStormCd : 1.15);
+        dealDamage(tgt, SIM.map==='fire' ? MAP_RULES.fire.fortDmg : 36, p.slot, true, false, false);
         const col = TEAM_COLORS[p.slot], y2 = UNIT_DEFS[tgt.type].air?44:16;
         spawnProjectile('shell',p.x,76,p.z,tgt.x,y2,tgt.z,col);
         pushSyncedEvtProj('shell',p.x,76,p.z,tgt.x,y2,tgt.z,col);
@@ -1907,8 +2435,74 @@ function stepSimulation(dt) {
     }
   }
 
+  // 6 Special Buildings update
+  for (let i = SIM.specialBuildings.length - 1; i >= 0; i--) {
+    const b = SIM.specialBuildings[i], ownerP = SIM.players[b.team];
+    if (b.hp <= 0 || !ownerP || !ownerP.alive) {
+      if (b.hp <= 0 && ownerP && ownerP.alive && isWorldExplored(b.x, b.z)) {
+        spawnDomeVFX(b.x, b.z, 0xf97316, 110, 0.45);
+        spawnBurst(b.x, b.z, 14, ['#94a3b8','#f97316','#1e293b'], 30, 120, 5.5, 'smoke');
+        showToast(`${ownerP.name} bị phá hủy ${(getSpecialCfgByKey(b.key)||{}).name||'công trình'}!`);
+      }
+      SIM.specialBuildings.splice(i, 1);
+      continue;
+    }
+    const cfg = getSpecialCfgByKey(b.key); if (!cfg) continue;
+    b.timer -= dt;
+    if (b.timer > 0) continue;
+    b.timer = cfg.interval;
+    if (cfg.spawn) {
+      if (countBuildingSpawns(b.id) < cfg.maxAlive) {
+        const su = spawnUnit(b.team, cfg.spawn, b.x + (Math.random() - 0.5) * 44, b.z + (Math.random() - 0.5) * 44, b.id);
+        if (su) {
+          su.maxHp = Math.max(1, Math.round(su.maxHp * cfg.spawnScale));
+          su.hp = su.maxHp; su.powerMult = cfg.spawnScale;
+          su.isMinion = true; su.revived = true; su._fromBuilding = true;
+          if (b.key === 'blackhole') su._converted = true;
+          su._emergeT = 0.58; su._roleTagT = 2.4;
+          spawnDomeVFX(b.x, b.z, cfg.color, 65, 0.35);
+          spawnBurst(b.x, b.z, 8, [cfg.hex, '#fff'], 22, 70, 4.0, 'glow');
+        }
+      }
+    } else if (cfg.healAll) {
+      let healedAny = false;
+      for (let j = 0; j < SIM.units.length; j++) {
+        const u = SIM.units[j];
+        if (u.hp > 0 && u.hp < u.maxHp && isAllyTeam(b.team, u.team)) { applyHeal(u, cfg.healAll); healedAny = true; }
+      }
+      if (healedAny || isWorldExplored(b.x, b.z)) spawnDomeVFX(b.x, b.z, cfg.color, 72, 0.42);
+    } else if (cfg.buffSec) {
+      for (let j = 0; j < SIM.units.length; j++) {
+        const u = SIM.units[j];
+        if (u.hp > 0 && isAllyTeam(b.team, u.team)) u.crossBuffTimer = Math.max(u.crossBuffTimer || 0, cfg.buffSec);
+      }
+      if (isWorldExplored(b.x, b.z)) spawnDomeVFX(b.x, b.z, cfg.color, 84, 0.45);
+    } else if (b.key === 'watchtower') {
+      let tgt = null, minD2 = cfg.rng * cfg.rng;
+      SPATIAL.queryRadius(b.x, b.z, cfg.rng, NEAR_BUF);
+      for (let j = 0; j < NEAR_BUF.length; j++) {
+        const e = NEAR_BUF[j];
+        if (e.hp <= 0 || !isEnemyTeam(b.team, e.team)) continue;
+        if (UNIT_DEFS[e.type].untargetable) continue;
+        if (e.stealthed && !(e.revealedMark > 0)) continue;
+        if (!isRevealedToTeam(b.team, e.x, e.z)) continue;
+        const dx = e.x - b.x, dz = e.z - b.z, d2 = dx * dx + dz * dz;
+        if (d2 < minD2) { minD2 = d2; tgt = e; }
+      }
+      if (tgt) {
+        const dAmt = cfg.dmg + (UNIT_DEFS[tgt.type].def || 0) * cfg.pierce;
+        dealDamage(tgt, dAmt, b.team, true, false, false, false, 'sniper');
+        const col = TEAM_COLORS[b.team] || 0xfacc15, y2 = UNIT_DEFS[tgt.type].air ? 44 : 18;
+        spawnProjectile('arrow', b.x, 92, b.z, tgt.x, y2, tgt.z, col);
+        pushSyncedEvtProj('arrow', b.x, 92, b.z, tgt.x, y2, tgt.z, col);
+      } else {
+        b.timer = 0.25;
+      }
+    }
+  }
+
   SIM.botTimer += dt;
-  const botInt = SIM.botDiff==='nightmare' ? 0.45 : (SIM.botDiff==='insane' ? 0.65 : (SIM.botDiff==='hard' ? 1.0 : 1.2));
+  const botInt = SIM.botDiff==='hell' ? 0.30 : (SIM.botDiff==='nightmare' ? 0.45 : (SIM.botDiff==='insane' ? 0.65 : (SIM.botDiff==='hard' ? 1.0 : 1.2)));
   if (SIM.botTimer >= botInt) { SIM.botTimer = 0; runBotAI(); }
 
   // Units update loop
@@ -1921,8 +2515,13 @@ function stepSimulation(dt) {
     if (u._hitFlash > 0) u._hitFlash = Math.max(0, u._hitFlash - dt);
     if (u._recoil > 0) u._recoil = Math.max(0, u._recoil - dt * 4);
     if (u._emergeT > 0) u._emergeT = Math.max(0, u._emergeT - dt);
+    if (u._roleTagT > 0) u._roleTagT = Math.max(0, u._roleTagT - dt);
     if (u.unitBuffTimer > 0) u.unitBuffTimer = Math.max(0, u.unitBuffTimer - dt);
-    if (u.burnTimer > 0) { u.burnTimer -= dt; u.hp -= u.burnDps * debuffMult * dt; }
+    if (u.crossBuffTimer > 0) u.crossBuffTimer = Math.max(0, u.crossBuffTimer - dt);
+    if (u._windBoostT > 0) u._windBoostT = Math.max(0, u._windBoostT - dt);
+    if (u._qsSlowT > 0) u._qsSlowT = Math.max(0, u._qsSlowT - dt);
+    if (u._mirageT > 0) { u._mirageT = Math.max(0, u._mirageT - dt); if (u._mirageT <= 0 && !def.stealth) u.stealthed = false; }
+    if (u.burnTimer > 0) { const rainBM = (SIM.map==='default' && WEATHER.state==='rain') ? MAP_RULES.default.rainBurnMult : 1.0; u.burnTimer -= dt; u.hp -= u.burnDps * debuffMult * rainBM * dt; }
     if (u.poisonTimer > 0) { u.poisonTimer -= dt; u.hp -= u.poisonDps * debuffMult * dt; if (u.poisonTimer <= 0) u.poisonFromZomb = false; }
     if (u.blindTimer > 0) u.blindTimer -= dt; if (u.curseTimer > 0) u.curseTimer -= dt;
     if (u.revealedMark > 0) u.revealedMark -= dt; if (u.berserkCd > 0) u.berserkCd -= dt; if (u.berserkBuff > 0) u.berserkBuff -= dt;
@@ -1977,6 +2576,29 @@ function stepSimulation(dt) {
       }
     }
     if (def.burnAura) SPATIAL.queryRadius(u.x,u.z,95,NEAR_BUF).forEach(e=>{if(isEnemyTeam(u.team,e.team)){e.burnTimer=Math.max(e.burnTimer,1.0);e.burnDps=def.burnAura;}});
+    // Kỹ năng định kỳ của Boss Trụ từng bản đồ
+    if (def.sporeSkillCd) {
+      u.skillTimer -= dt; if (u.skillTimer <= 0) {
+        if (SPATIAL.queryRadius(u.x,u.z,160,NEAR_BUF).some(e=>isEnemyTeam(u.team,e.team))) {
+          u.skillTimer = def.sporeSkillCd; spawnDomeVFX(u.x,u.z,0x84cc16,110,0.45);
+          SPATIAL.queryRadius(u.x,u.z,110,NEAR_BUF).forEach(e=>{if(isEnemyTeam(u.team,e.team)){e.poisonTimer=Math.max(e.poisonTimer,3.5);e.poisonDps=Math.max(e.poisonDps||0,8);}});
+        } else u.skillTimer = 0.6;
+      }
+    } else if (def.frostSkillCd) {
+      u.skillTimer -= dt; if (u.skillTimer <= 0) {
+        if (SPATIAL.queryRadius(u.x,u.z,170,NEAR_BUF).some(e=>isEnemyTeam(u.team,e.team))) {
+          u.skillTimer = def.frostSkillCd; spawnDomeVFX(u.x,u.z,0x7dd3fc,120,0.45);
+          SPATIAL.queryRadius(u.x,u.z,120,NEAR_BUF).forEach(e=>{if(isEnemyTeam(u.team,e.team)){dealDamage(e,35,u.team,false,false,false);e.freezeTimer=Math.max(e.freezeTimer,1.2);}});
+        } else u.skillTimer = 0.6;
+      }
+    } else if (def.sandSkillCd) {
+      u.skillTimer -= dt; if (u.skillTimer <= 0) {
+        if (SPATIAL.queryRadius(u.x,u.z,180,NEAR_BUF).some(e=>isEnemyTeam(u.team,e.team))) {
+          u.skillTimer = def.sandSkillCd; spawnDomeVFX(u.x,u.z,0xfacc15,130,0.45);
+          SPATIAL.queryRadius(u.x,u.z,130,NEAR_BUF).forEach(e=>{if(isEnemyTeam(u.team,e.team)){dealDamage(e,30,u.team,false,false,false);e.blindTimer=Math.max(e.blindTimer,2.5);}});
+        } else u.skillTimer = 0.6;
+      }
+    }
     if (def.summon || def.summonList) {
       u.sumTimer -= dt;
       if (u.sumTimer <= 0) {
@@ -1992,17 +2614,41 @@ function stepSimulation(dt) {
 
     let spd = u.rootTimer > 0 ? 0 : def.spd;
     if (spd > 0 && ((ownerP && ownerP.skillBuff > 0) || u.unitBuffTimer > 0)) spd *= (ownerP && ownerP.faction === 'stick' ? 1.30 : 1.35);
+    if (spd > 0 && u.crossBuffTimer > 0) spd *= 1.50;
+    if (spd > 0 && ownerP && ownerP.obeliskBuff > 0) spd *= MAP_RULES.desert.obeliskSpeedMult;
+    if (spd > 0 && u._windBoostT > 0) spd *= MAP_RULES.sky.boostMult;
+    if (spd > 0 && u._qsSlowT > 0) spd *= MAP_RULES.desert.qsSlowMult;
     if (spd > 0 && u.retreatTimer > 0) spd *= 1.25;
+    if (spd > 0 && SIM.map === 'desert') {
+      if (SIM.desertStorm) {
+        const dot = (u.vx || 0) * SIM.windDirX + (u.vz || 0) * SIM.windDirZ;
+        const holdOasis = SIM.towers[0] && ownerP && isAllyTeam(ownerP.slot, SIM.towers[0].owner);
+        if (dot > 1) spd *= MAP_RULES.desert.windTailMult;
+        else if (dot < -1 && !holdOasis) spd *= MAP_RULES.desert.windHeadMult;
+        if (!u._mirageDone && !def.air && !def.miner && def.rng < 120 && ownerP &&
+            SIM.players.every(ep => !ep.active || !ep.alive || !isEnemyTeam(ownerP.slot, ep.slot) || Math.hypot(ep.x-u.x, ep.z-u.z) > MAP_RULES.desert.mirageFortSafe)) {
+          u._mirageDone = true; u._mirageT = MAP_RULES.desert.mirageSec; u.stealthed = true;
+        }
+      } else {
+        u._mirageDone = false;
+        if ((def.def || 0) >= 7 && !isOnRoad(u.x, u.z, 72)) spd *= MAP_RULES.desert.hotDuneHeavyMult;
+      }
+    }
     if (spd > 0 && isInRiver(u.x, u.z)) {
-      if (def.air || def.waterWalker) { spd *= 1.15; if (Math.random()<0.06) spawnFactionBurst('water', u.x, u.z); }
-      else spd *= 0.72;
+      if (SIM.map === 'sky') { if (!def.air && !def.waterWalker) spd *= MAP_RULES.sky.voidGroundMult; }
+      else if (SIM.map === 'ice' && SIM.iceTimer >= MAP_RULES.ice.stormStart) spd *= MAP_RULES.ice.iceRiverMult;
+      else if (def.air || def.waterWalker) { spd *= 1.15; if (Math.random()<0.06) spawnFactionBurst('water', u.x, u.z); }
+      else spd *= (SIM.map==='default' && WEATHER.state==='rain') ? MAP_RULES.default.rainRiverMult : 0.72;
     }
 
     if (def.miner && ownerP) {
       const carryMax = def.carryMax || 20;
       if (u.carry >= carryMax) {
         moveUnitToward(u, ownerP.x, ownerP.z, spd, dt);
-        if (Math.hypot(u.x-ownerP.x, u.z-ownerP.z)<80) { const gain=Math.round(u.carry*(1+ownerP.upgrades.mine*0.2)); ownerP.gold+=gain; u.carry=0; if(ownerP.slot===APP.mySlot)spawnDamagePopup(ownerP.x,ownerP.z,gain,'gold'); }
+        if (Math.hypot(u.x-ownerP.x, u.z-ownerP.z)<80) {
+          const exMult = u._exMineBonus || 1.0; u._exMineBonus = 1.0;
+          const gain=Math.round(u.carry*(1+ownerP.upgrades.mine*0.2)*exMult); ownerP.gold+=gain; u.carry=0; if(ownerP.slot===APP.mySlot)spawnDamagePopup(ownerP.x,ownerP.z,gain,'gold');
+        }
       } else {
         let bestMine=null, minD=99999; for(let m=0;m<SIM.mines.length;m++){const mn=SIM.mines[m];const d=Math.hypot(mn.x-u.x,mn.z-u.z)+(mn.teamHint===u.team?0:350);if(d<minD){minD=d;bestMine=mn;}}
         if (bestMine) {
@@ -2010,7 +2656,13 @@ function stepSimulation(dt) {
           else {
             const aura=SPATIAL.queryRadius(u.x,u.z,100,NEAR_BUF).some(a=>a.id!==u.id&&isAllyTeam(u.team,a.team)&&UNIT_DEFS[a.type].mineAura);
             u.atkTimer-=dt*(aura?1.10:1.0)*(def.mineSpeedMult||1.0); u.anim+=dt*5; u.vx=0; u.vz=0;
-            if(u.atkTimer<=0){u.atkTimer=0.75;u.carry+=(def.mineAmt||5);u._atkAnim=0.25;}
+            if(u.atkTimer<=0){
+              u.atkTimer=0.75;u.carry+=(def.mineAmt||5);u._atkAnim=0.25;
+              if (bestMine.teamHint === -1) {
+                if (SIM.map==='desert') u._exMineBonus = MAP_RULES.desert.extraMineMult;
+                else if (SIM.map==='default' && WEATHER.state==='sunny') u._exMineBonus = MAP_RULES.default.extraMineMult;
+              }
+            }
           }
         }
       }
@@ -2054,6 +2706,11 @@ function stepSimulation(dt) {
     let bestStructure = null, structDist = 99999;
     if (u.team !== -1) {
       for(let t=0;t<SIM.towers.length;t++){const tw=SIM.towers[t];if(tw.outpostHp>0&&isEnemyTeam(u.team,tw.owner)){const d=Math.hypot(tw.x-u.x,tw.z-u.z)-85;if(d<structDist){structDist=d;bestStructure={kind:'outpost',obj:tw,x:tw.x,z:tw.z,rad:85};}}}
+      for(let sIdx=0;sIdx<SIM.specialBuildings.length;sIdx++){
+        const sb=SIM.specialBuildings[sIdx]; if(sb.hp<=0||!isEnemyTeam(u.team,sb.team))continue;
+        const d=Math.max(0,Math.hypot(sb.x-u.x,sb.z-u.z)-48);
+        if(d<structDist){structDist=d;bestStructure={kind:'special',obj:sb,x:sb.x,z:sb.z,rad:48};}
+      }
       const prefTgt=ownerP?ownerP.targetSlot:-1;
       for(let pIdx=0;pIdx<SIM.players.length;pIdx++){
         const ep=SIM.players[pIdx]; if(!ep.active||!ep.alive||!isEnemyTeam(u.team,ep.slot))continue;
@@ -2063,7 +2720,7 @@ function stepSimulation(dt) {
       }
     }
 
-    const atkRate = (((ownerP&&ownerP.skillBuff>0)||u.unitBuffTimer>0)?(ownerP&&ownerP.faction==='stick'?1.30:1.35):1.0)*(u.berserkBuff>0?(1+(def.berserkLowHp||0.32)):1.0);
+    const atkRate = (((ownerP&&ownerP.skillBuff>0)||u.unitBuffTimer>0)?(ownerP&&ownerP.faction==='stick'?1.30:1.35):1.0)*(u.crossBuffTimer>0?1.60:1.0)*(u.berserkBuff>0?(1+(def.berserkLowHp||0.32)):1.0);
     const dmgMult = (u.powerMult||1.0)*(ownerP?(1+ownerP.upgrades.atk*0.15)*((ownerP.faction==='stick'&&u.unitBuffTimer>0)?1.20:1.0):1.0)*(u.blindTimer>0?0.75:1.0);
     const nextAtkCd = def.suicide ? def.atkCd : (def.atkCd * GLOBAL_ATK_CD_MULT);
     u.atkTimer -= dt * atkRate;
@@ -2093,7 +2750,7 @@ function stepSimulation(dt) {
   for (let i=0;i<SIM.players.length;i++) {
     const p=SIM.players[i];
     if (p.active&&p.alive&&p.hp<=0) {
-      p.alive=false; p.hp=0; spawnDomeVFX(p.x,p.z,0xfef08a,260,0.75); spawnDecal('scorch',p.x,p.z,130,10.0);
+      p.alive=false; p.hp=0; SIM.specialBuildings.forEach(b=>{if(b.team===p.slot)b.hp=0;}); spawnDomeVFX(p.x,p.z,0xfef08a,260,0.75); spawnDecal('scorch',p.x,p.z,130,10.0);
       spawnBurst(p.x,p.z,30,['#fef08a','#f97316','#ef4444'],70,250,6.5,'glow'); GAME_FEEL.triggerShake(14,0.55); SFX.play('boom',200); showToast(`Thành trì của ${p.name} đã sụp đổ!`);
     }
   }
@@ -2116,12 +2773,15 @@ function performAttack(u, tgtUnit, tgtStruct, def, dmgMult) {
   u.hitCount = (u.hitCount||0)+1; let isTrue = !!def.trueDmg;
   if (def.trueBonusEvery4 && u.hitCount%4===0) { dmg+=def.trueBonusEvery4; isTrue=true; }
   if (u.stealthed && def.ambushMult) { dmg*=def.ambushMult; u.stealthed=false; }
+  if (u._mirageT > 0) { u._mirageT = 0; u.stealthed = false; }
+  const snTag = u.type==='tech_sniper' ? 'sniper' : '';
   const isRanged = def.rng>=150, pKind = def.pKind||'bullet';
   const pCol = TEAM_COLORS[u.team]||0xffffff;
   const elemReact = (u.type==='elem_ice'||u.type==='elem_wind'||u.type==='elem_druid');
   if (tgtStruct) {
     const dAmt=Math.round(dmg * (def.siegeBonus || 1.0));
     if(tgtStruct.kind==='outpost')tgtStruct.obj.outpostHp=Math.max(0,tgtStruct.obj.outpostHp-dAmt);
+    else if(tgtStruct.kind==='special')tgtStruct.obj.hp=Math.max(0,tgtStruct.obj.hp-dAmt);
     else if(tgtStruct.kind==='ring2')tgtStruct.obj.ring2Hp=Math.max(0,tgtStruct.obj.ring2Hp-dAmt);
     else if(tgtStruct.kind==='ring1')tgtStruct.obj.ring1Hp=Math.max(0,tgtStruct.obj.ring1Hp-dAmt);
     else tgtStruct.obj.hp=Math.max(0,tgtStruct.obj.hp-dAmt);
@@ -2159,13 +2819,23 @@ function performAttack(u, tgtUnit, tgtStruct, def, dmgMult) {
     if (def.suicide) { spawnDecal('scorch', tgtUnit.x, tgtUnit.z, 46, 5.0); GAME_FEEL.triggerShake(5,0.16); spawnBurst(tgtUnit.x,tgtUnit.z,9,['#fde047','#f97316','#fff'],38,125,4.2,'glow'); }
     SFX.play(def.suicide||isRanged?'boom':'sword', 100);
     SPATIAL.queryRadius(tgtUnit.x, tgtUnit.z, def.splash, NEAR_BUF).forEach(e=>{
-      if(isEnemyTeam(u.team,e.team)){e._hitFlash=0.12;const dealt=dealDamage(e,dmg,u.team,isRanged,isTrue,false,elemReact);applyOnHitEffects(u,e,def,dealt,ownerFac);}
+      if(isEnemyTeam(u.team,e.team)){e._hitFlash=0.12;const dealt=dealDamage(e,dmg,u.team,isRanged,isTrue,false,elemReact,snTag);applyOnHitEffects(u,e,def,dealt,ownerFac);}
     });
     if (def.suicide) { u.hp = 0; u._deathHandled = true; }
   } else {
     if (u.type==='stick_catapult') spawnBoulderImpact(tgtUnit.x, tgtUnit.z);
     else if (u.type==='tech_tank') { spawnDomeVFX(tgtUnit.x, tgtUnit.z, 0x38bdf8, 42, 0.24); spawnDecal('scorch', tgtUnit.x, tgtUnit.z, 34, 4.0); }
-    const dealt = dealDamage(tgtUnit, dmg, u.team, isRanged, isTrue, false, elemReact); applyOnHitEffects(u, tgtUnit, def, dealt, ownerFac);
+    const dealt = dealDamage(tgtUnit, dmg, u.team, isRanged, isTrue, false, elemReact, snTag); applyOnHitEffects(u, tgtUnit, def, dealt, ownerFac);
+    if (def.chainCount && def.chainCount > 1) {
+      let cc = 1;
+      SPATIAL.queryRadius(tgtUnit.x, tgtUnit.z, def.chainRad || 110, NEAR_BUF).forEach(ce => {
+        if (cc >= def.chainCount || ce.id === tgtUnit.id || !isEnemyTeam(u.team, ce.team)) return;
+        cc++; dealDamage(ce, Math.round(dmg * 0.78), u.team, true, false, false, false);
+        if (def.chainStunChance && Math.random() < def.chainStunChance) ce.stunTimer = Math.max(ce.stunTimer || 0, def.chainStunSec || 0.6);
+        spawnProjectile('laser', tgtUnit.x, 30, tgtUnit.z, ce.x, UNIT_DEFS[ce.type].air?44:18, ce.z, 0xc084fc);
+      });
+      if (def.chainStunChance && Math.random() < def.chainStunChance) tgtUnit.stunTimer = Math.max(tgtUnit.stunTimer || 0, def.chainStunSec || 0.6);
+    }
     if (!isRanged && UNIT_DEFS[tgtUnit.type].thorns) u.hp -= Math.round(dmg * UNIT_DEFS[tgtUnit.type].thorns);
     if (isRanged) {
       SFX.play(u.type==='tech_ak'?'gun':'magic',95);
@@ -2184,6 +2854,7 @@ function applyOnHitEffects(u, e, def, dealt, ownerFac) {
   if (def.rootChance && !UNIT_DEFS[e.type].air && Math.random()<def.rootChance) e.rootTimer=Math.max(e.rootTimer||0,def.rootSec||1.1);
   if (def.stunSec) e.stunTimer=Math.max(e.stunTimer||0,def.stunSec);
   if (def.blindChance && Math.random()<def.blindChance) e.blindTimer=Math.max(e.blindTimer||0,def.blindSec||2.5);
+  if (def.curseChance && Math.random()<def.curseChance) e.curseTimer=Math.max(e.curseTimer||0,def.curseSec||2.5);
   if (def.revealMarkSec) { e.revealedMark=def.revealMarkSec; e.stealthed=false; }
   // Sửa lỗi dark_warlock: nguyền thực sự trên toàn bộ vùng curseRadius (dùng CURSE_BUF riêng!)
   if (def.curseRadius) {
@@ -2194,7 +2865,7 @@ function applyOnHitEffects(u, e, def, dealt, ownerFac) {
     }
   }
   const ls = def.lifesteal || (ownerFac==='dark'?0.10:0); if (ls>0 && dealt>0) applyHeal(u, Math.round(dealt*ls));
-  if (def.knockback && !UNIT_DEFS[e.type].air) { const dx=e.x-u.x,dz=e.z-u.z,d=Math.hypot(dx,dz)||1; e.x=Math.max(70,Math.min(MAP_SIZE-70,e.x+(dx/d)*def.knockback)); e.z=Math.max(70,Math.min(MAP_SIZE-70,e.z+(dz/d)*def.knockback)); }
+  if (def.knockback && !UNIT_DEFS[e.type].air) { const kbM = (SIM.map==='ice' && SIM.iceTimer >= MAP_RULES.ice.stormStart) ? MAP_RULES.ice.iceKbMult : 1.0; const dx=e.x-u.x,dz=e.z-u.z,d=Math.hypot(dx,dz)||1; e.x=Math.max(70,Math.min(MAP_SIZE-70,e.x+(dx/d)*def.knockback*kbM)); e.z=Math.max(70,Math.min(MAP_SIZE-70,e.z+(dz/d)*def.knockback*kbM)); }
 }
 const BOT_ROLE_CACHE = {};
 function getFactionRoster(f) {
@@ -2202,8 +2873,8 @@ function getFactionRoster(f) {
   return BOT_ROLE_CACHE[f];
 }
 function runBotAI() {
-  const diff = SIM.botDiff, isSmart = (diff==='hard'||diff==='insane'||diff==='nightmare');
-  const isNight = (diff==='nightmare'), isIns = (diff==='insane');
+  const diff = SIM.botDiff, isHell = (diff==='hell'), isSmart = (diff==='hard'||diff==='insane'||diff==='nightmare'||isHell);
+  const isNight = (diff==='nightmare'||isHell), isIns = (diff==='insane');
   const myCnt=[0,0,0,0], myMin=[0,0,0,0], myFront=[0,0,0,0], myBack=[0,0,0,0], myHpPct=[0,0,0,0];
   for (let i=0;i<SIM.units.length;i++) {
     const u=SIM.units[i]; if(u.hp<=0||u.isMinion||u.team<0||u.team>3) continue;
@@ -2214,7 +2885,7 @@ function runBotAI() {
     const p=SIM.players[slot]; if(!p.active||!p.alive||!p.isBot) continue;
     const f=p.faction, total=myCnt[slot], miners=myMin[slot], army=total-miners;
     const avgHp = total>0 ? myHpPct[slot]/total : 1;
-    if (diff==='hard') p.gold+=2; else if (isIns) p.gold+=4; else if (isNight) p.gold+=8;
+    if (isHell) p.gold+=7; else if (diff==='nightmare') p.gold+=8; else if (isIns) p.gold+=4; else if (diff==='hard') p.gold+=2;
 
     let threat=0, weakestSlot=-1, weakestHp=1e9, enFacs={};
     SPATIAL.queryRadius(p.x,p.z,isNight?540:460,NEAR_BUF);
@@ -2230,6 +2901,13 @@ function runBotAI() {
     if (p.gold>(isNight?300:360)&&p.ring1Hp<=0&&(threat>0||army>=5||isNight)) applyPlayerCommand(slot,'build','ring1');
     if (p.gold>(isNight?420:480)&&p.ring2Hp<=0&&(isNight||Math.random()<0.35)) applyPlayerCommand(slot,'build','ring2');
     if (p.gold>(isNight?260:320)&&SIM.towers.some(tw=>isAllyTeam(slot,tw.owner)&&tw.outpostHp<=0)) applyPlayerCommand(slot,'build','outpost');
+    if (isSmart) {
+      const spCfg = SPECIAL_BUILDINGS[f], curSp = countSpecialBuildings(slot);
+      const wantSp = f === 'stick' ? (army >= 9 ? 3 : (army >= 5 ? 2 : 1)) : (spCfg ? spCfg.max : 0);
+      if (spCfg && curSp < wantSp && p.gold >= spCfg.cost + (isNight ? 30 : 110) && (army >= 4 || miners >= 5 || threat === 0)) {
+        applyPlayerCommand(slot, 'buildSpecial', {});
+      }
+    }
 
     // Kinh tế chuẩn: ưu tiên nâng Đào Lv2 trước khi an toàn
     const upOrder = (threat===0 && p.upgrades.mine===0) ? ['mine','atk','arm'] : ['mine','atk','arm'];
@@ -2246,20 +2924,27 @@ function runBotAI() {
       if (tgt && !isUltPosBlockedByFort(tgt.x, tgt.z, slot)) applyPlayerCommand(slot,'skill',tgt);
     }
 
-    // Bot tech xả gọn 5 Drone Ném Bom theo đúng đợt khi đủ vàng!
+    // Bot tech xả gọn 5 Drone Ném Bom & Bot zomb xả gọn 5 Zombie Nổ theo đúng đợt!
     if (isSmart && f==='tech' && p.bombWaveCd<=0 && p.gold>=UNIT_DEFS.tech_suicide.cost*(TECH_BOMB_MAX-p.bombWaveUsed) && army>=4 && total+5<=getPopCap(f)) {
       let guard = 0;
       while (guard++ < TECH_BOMB_MAX && p.bombWaveCd<=0 && p.gold>=UNIT_DEFS.tech_suicide.cost && countPop(slot)<getPopCap(f) && countUnitType(slot,'tech_suicide')<TECH_BOMB_MAX) {
         applyPlayerCommand(slot,'buy','tech_suicide');
+      }
+    } else if (isSmart && f==='zomb' && p.zombWaveCd<=0 && p.gold>=UNIT_DEFS.zomb_boom.cost*(ZOMB_BOOM_MAX-p.zombWaveUsed) && army>=4 && total+5<=getPopCap(f)) {
+      let guard = 0;
+      while (guard++ < ZOMB_BOOM_MAX && p.zombWaveCd<=0 && p.gold>=UNIT_DEFS.zomb_boom.cost && countPop(slot)<getPopCap(f) && countShopZombBoom(slot)<ZOMB_BOOM_MAX) {
+        applyPlayerCommand(slot,'buy','zomb_boom');
       }
     } else if (total<getPopCap(f)) {
       const wantMin=diff==='easy'?3:(diff==='normal'?5:(diff==='hard'?6:7)), mDef=UNIT_DEFS[f+'_miner'];
       if (miners<wantMin && p.gold>=mDef.cost && (threat===0||miners<3)) applyPlayerCommand(slot,'buy',f+'_miner');
       else {
         const roster=getFactionRoster(f);
-        if (!isSmart) { const pick=roster[(Math.random()*roster.length)|0]; if(pick&&pick!=='tech_suicide'&&p.gold>=UNIT_DEFS[pick].cost) applyPlayerCommand(slot,'buy',pick); }
-        else {
-          let enAir=0, enTank=0, enCount=0;
+        if (!isSmart) {
+          const pick=roster[(Math.random()*roster.length)|0];
+          if(pick&&pick!=='tech_suicide'&&!(pick==='zomb_boom'&&(p.zombWaveCd>0||countShopZombBoom(slot)>=ZOMB_BOOM_MAX))&&p.gold>=UNIT_DEFS[pick].cost) applyPlayerCommand(slot,'buy',pick);
+        } else {
+          let enAir=SIM.map==='sky'?2:0, enTank=0, enCount=0;
           for(let j=0;j<SIM.units.length;j++){
             const eu=SIM.units[j]; if(!isEnemyTeam(slot,eu.team)||eu.team<0||eu.team>3) continue;
             enCount++; const ed=UNIT_DEFS[eu.type]; if(ed.air) enAir++; if(ed.hp>=260||ed.def>=7) enTank++;
@@ -2268,8 +2953,7 @@ function runBotAI() {
           let bestKey=null, bestScore=-1;
           for(let r=0;r<roster.length;r++){
             const k=roster[r], d=UNIT_DEFS[k]; if(p.gold<d.cost) continue;
-            if(k==='tech_suicide' && p.bombWaveCd>0) continue;
-            if(k==='tech_suicide') continue; // xả theo đợt ở trên
+            if(k==='tech_suicide' || k==='zomb_boom') continue; // xả theo đợt ở trên
             let sc=10+(d.cost/55);
             if(d.group==='front'&&needFront) sc+=14;
             if(d.group==='back'&&!needFront) sc+=11;
@@ -2305,9 +2989,11 @@ function runBotAI() {
       continue;
     }
 
-    const waveReady = isNight ? 8 : (isIns ? 9 : (diff==='hard' ? 10 : 12));
+    const waveReady = isHell ? 7 : (diff==='nightmare' ? 8 : (isIns ? 9 : (diff==='hard' ? 10 : 12)));
+    const nearCol = isSmart && army >= 3 && SIM.collectibles.find(c => (c.kind==='chest'||c.kind==='obelisk') && Math.hypot(c.x-p.x, c.z-p.z) < 1200);
     if (threat>=(isNight?1:2)) { p.stance='defend'; p.priorityPt=null; }
     else if (helpAlly) { p.stance='attack'; p.priorityPt=helpAlly; }
+    else if (nearCol) { p.stance='attack'; p.priorityPt={ x:nearCol.x, z:nearCol.z }; }
     else if (isSmart && army>=5 && army<waveReady) {
       // Chủ động tranh Trụ Khiên gần nhất chưa chiếm (+50 Giáp!) trước khi công thành
       let nearTw=null, minTD=99999;
@@ -2333,11 +3019,18 @@ function buildCompactSnapshot() {
     seq: ++SIM.snapSeq, t: Math.round(SIM.time * 10) / 10, w: SIM.winner,
     it: Math.round(SIM.iceTimer * 10) / 10, ft: Math.round(SIM.fireTimer * 10) / 10,
     fx: SIM.recentFx, ev: SIM.recentEvts,
-    p: SIM.players.map(p => [Math.round(p.gold), Math.round(p.hp), p.alive?1:0, Math.round(p.skillCd), p.upgrades.atk, p.upgrades.arm, p.upgrades.mine, p.armorBonus, Math.round(p.ring1Hp), Math.round(p.ring2Hp), p.skillBuff>0?1:0, p.goldFrozen>0?1:0, p.bombWaveUsed||0, Math.round(p.bombWaveCd||0)]),
+    p: SIM.players.map(p => [Math.round(p.gold), Math.round(p.hp), p.alive?1:0, Math.round(p.skillCd), p.upgrades.atk, p.upgrades.arm, p.upgrades.mine, p.armorBonus, Math.round(p.ring1Hp), Math.round(p.ring2Hp), p.skillBuff>0?1:0, p.goldFrozen>0?1:0, p.bombWaveUsed||0, Math.round(p.bombWaveCd||0), p.zombWaveUsed||0, Math.round(p.zombWaveCd||0)]),
     tw: SIM.towers.map(tw => [tw.owner, Math.round(tw.capProg), tw.capTeam, Math.round(tw.outpostHp)]),
+    sb: SIM.specialBuildings.map(b => [b.id, b.team, b.key, Math.round(b.x), Math.round(b.z), Math.round(b.hp), Math.round(b.maxHp), Math.round(b.timer*10)/10]),
+    ms: {
+      wp: WEATHER.state, wx: Math.round(SIM.windDirX*100)/100, wz: Math.round(SIM.windDirZ*100)/100,
+      sb: SIM.skyBridgeOn?1:0, sw: SIM.skyBridgeWarn?1:0, sk: SIM.skyStorming?1:0,
+      ds: SIM.desertStorm?1:0, dw: SIM.desertStormWarn?1:0, ao: SIM.activeObeliskIdx,
+      c: SIM.collectibles.map(o => [o.id, o.kind==='chest'?0:(o.kind==='obelisk'?1:2), Math.round(o.x), Math.round(o.z)])
+    },
     u: SIM.units.map(u => [
       u.id, u.team, UNIT_KEYS.indexOf(u.type), Math.round(u.x), Math.round(u.z), Math.round(u.hp),
-      (u.freezeTimer>0?1:0)|(u.burnTimer>0?2:0)|(u.poisonTimer>0?4:0)|(u.stunTimer>0?8:0)|(u.stealthed?16:0)|(u.revealedMark>0?32:0)|(u.rootTimer>0?64:0)|(u._emergeT>0?128:0)|(u._atkAnim>0?256:0)|(u.blindTimer>0?512:0)|(u.curseTimer>0?1024:0)|(u._converted?2048:0)|(u.revived?4096:0),
+      (u.freezeTimer>0?1:0)|(u.burnTimer>0?2:0)|(u.poisonTimer>0?4:0)|(u.stunTimer>0?8:0)|(u.stealthed?16:0)|(u.revealedMark>0?32:0)|(u.rootTimer>0?64:0)|(u._emergeT>0?128:0)|(u._atkAnim>0?256:0)|(u.blindTimer>0?512:0)|(u.curseTimer>0?1024:0)|(u._converted?2048:0)|(u.revived?4096:0)|(u._fromBuilding?8192:0),
       Math.round(u.vx||0), Math.round(u.vz||0), Math.round(u.shieldHp||0)
     ])
   };
@@ -2356,24 +3049,36 @@ function hydrateSimFromSnapshot(s) {
     const p=SIM.players[i];if(!p)return;
     p.gold=arr[0];p.hp=arr[1];p.alive=!!arr[2];p.skillCd=arr[3];
     p.upgrades={atk:arr[4],arm:arr[5],mine:arr[6]};p.armorBonus=arr[7];
-    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;p.bombWaveUsed=arr[12]||0;p.bombWaveCd=arr[13]||0;
+    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;
+    p.bombWaveUsed=arr[12]||0;p.bombWaveCd=arr[13]||0;p.zombWaveUsed=arr[14]||0;p.zombWaveCd=arr[15]||0;
   });
   s.tw.forEach((arr,i)=>{if(SIM.towers[i]){SIM.towers[i].owner=arr[0];SIM.towers[i].capProg=arr[1];SIM.towers[i].capTeam=arr[2];SIM.towers[i].outpostHp=arr[3]||0;}});
+  if (s.sb) {
+    let maxB = SIM.nextBuildingId;
+    SIM.specialBuildings = s.sb.map(a => { if (a[0] >= maxB) maxB = a[0] + 1; return { id:a[0], team:a[1], key:a[2], x:a[3], z:a[4], hp:a[5], maxHp:a[6], timer:a[7] }; });
+    SIM.nextBuildingId = maxB;
+  }
+  if (s.ms) {
+    SIM.windDirX = s.ms.wx; SIM.windDirZ = s.ms.wz; SIM.skyBridgeOn = !!s.ms.sb; SIM.skyBridgeWarn = !!s.ms.sw;
+    SIM.skyStorming = !!s.ms.sk; SIM.desertStorm = !!s.ms.ds; SIM.desertStormWarn = !!s.ms.dw; SIM.activeObeliskIdx = s.ms.ao;
+    SIM.collectibles = (s.ms.c || []).map(a => ({ id:a[0], kind:a[1]===0?'chest':(a[1]===1?'obelisk':'obsidian'), x:a[2], z:a[3], life:30 }));
+  }
   let maxId=SIM.nextId;
   SIM.units=s.u.map(arr=>{
     if(arr[0]>=maxId)maxId=arr[0]+1; const tp=UNIT_KEYS[arr[2]]||'stick_sword', f=arr[6];
     return {id:arr[0],team:arr[1],type:tp,x:arr[3],z:arr[4],hp:arr[5],maxHp:calcUnitMaxHp(arr[1],tp,arr[5]),shieldHp:arr[9]||0,
       freezeTimer:(f&1)?1:0,burnTimer:(f&2)?1:0,poisonTimer:(f&4)?1:0,poisonFromZomb:false,stunTimer:(f&8)?1:0,
       stealthed:!!(f&16),revealedMark:(f&32)?1:0,rootTimer:(f&64)?1:0,_emergeT:(f&128)?0.5:0,_atkAnim:(f&256)?0.22:0,
-      blindTimer:(f&512)?1:0,curseTimer:(f&1024)?1:0,_converted:!!(f&2048),revived:!!(f&4096),powerMult:(f&2048)||(f&4096)?0.75:1.0,
-      _deathHandled:false,_lastDmgTeam:-1,unitBuffTimer:0,
-      vx:arr[7]||0,vz:arr[8]||0,anim:0,_hitFlash:0,_recoil:0,_sumIdx:0,_hurtT:0,atkTimer:0.5,sumTimer:4,skillTimer:2,auraTick:0,hitCount:0,berserkCd:0,berserkBuff:0,carry:0,retreatTimer:0,isMinion:!!UNIT_DEFS[tp].isMinion||!!(f&2048)};
+      blindTimer:(f&512)?1:0,curseTimer:(f&1024)?1:0,_converted:!!(f&2048),revived:!!(f&4096),_fromBuilding:!!(f&8192),_fromUlt:false,
+      powerMult:(f&8192)?0.60:((f&2048)||(f&4096)?0.75:1.0),_roleTagT:0,_deathHandled:false,_lastDmgTeam:-1,unitBuffTimer:0,crossBuffTimer:0,
+      vx:arr[7]||0,vz:arr[8]||0,anim:0,_hitFlash:0,_recoil:0,_sumIdx:0,_hurtT:0,atkTimer:0.5,sumTimer:4,skillTimer:2,auraTick:0,hitCount:0,berserkCd:0,berserkBuff:0,carry:0,retreatTimer:0,isMinion:!!UNIT_DEFS[tp].isMinion||!!(f&2048)||!!(f&8192)};
   });
   SIM.nextId=maxId;
 }
 function applyClientSnapshot(s) {
   if (!s || (s.seq && s.seq <= APP.lastSnapSeq)) return;
   APP.lastSnapSeq = s.seq || (APP.lastSnapSeq + 1);
+  if (s.t !== undefined) SIM.time = s.t;
   SIM.winner=s.w;
   if (s.it !== undefined) SIM.iceTimer = s.it;
   if (s.ft !== undefined) SIM.fireTimer = s.ft;
@@ -2382,22 +3087,36 @@ function applyClientSnapshot(s) {
     const ev=s.ev[i]; if (ev[0]<=APP.lastSeenEvSeq) continue; APP.lastSeenEvSeq=ev[0];
     if (ev[1]==='p') spawnProjectile(PROJ_KINDS[ev[2]]||'bullet',ev[3],ev[4],ev[5],ev[6],ev[7],ev[8],ev[9]);
     else if (ev[1]==='s') spawnSlashVFX(ev[2],ev[3],ev[4],ev[5]);
+    else if (ev[1]==='w') spawnEffect(ev[2],ev[3],ev[4],ev[5],ev[6]);
+  }
+  if (s.ms) {
+    SIM.windDirX = s.ms.wx; SIM.windDirZ = s.ms.wz; SIM.skyBridgeOn = !!s.ms.sb; SIM.skyBridgeWarn = !!s.ms.sw;
+    SIM.skyStorming = !!s.ms.sk; SIM.desertStorm = !!s.ms.ds; SIM.desertStormWarn = !!s.ms.dw; SIM.activeObeliskIdx = s.ms.ao;
+    SIM.collectibles = (s.ms.c || []).map(a => ({ id:a[0], kind:a[1]===0?'chest':(a[1]===1?'obelisk':'obsidian'), x:a[2], z:a[3], life:30 }));
   }
   for (let i=0;i<s.p.length;i++){
     const arr=s.p[i],p=SIM.players[i];if(!p)continue;
     p.gold=arr[0];p.hp=arr[1];p.alive=!!arr[2];p.skillCd=arr[3];
     p.upgrades={atk:arr[4],arm:arr[5],mine:arr[6]};p.armorBonus=arr[7];
-    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;p.bombWaveUsed=arr[12]||0;p.bombWaveCd=arr[13]||0;
+    p.ring1Hp=arr[8]||0;p.ring2Hp=arr[9]||0;p.skillBuff=arr[10]?1:0;p.goldFrozen=arr[11]?1:0;
+    p.bombWaveUsed=arr[12]||0;p.bombWaveCd=arr[13]||0;p.zombWaveUsed=arr[14]||0;p.zombWaveCd=arr[15]||0;
   }
   for (let i=0;i<s.tw.length;i++){const arr=s.tw[i],tw=SIM.towers[i];if(!tw)continue;tw.owner=arr[0];tw.capProg=arr[1];tw.capTeam=arr[2];tw.outpostHp=arr[3]||0;}
+  if (s.sb) {
+    const prevLen = SIM.specialBuildings.length;
+    SIM.specialBuildings = s.sb.map(a => ({ id:a[0], team:a[1], key:a[2], x:a[3], z:a[4], hp:a[5], maxHp:a[6], timer:a[7] }));
+    if (SIM.specialBuildings.length !== prevLen) R3.fogDirty = true;
+  }
   const map=APP._unitMap; map.clear();
   for (let i=0;i<SIM.units.length;i++) map.set(SIM.units[i].id,SIM.units[i]);
   const nextUnits=new Array(s.u.length);
   for (let i=0;i<s.u.length;i++){
     const arr=s.u[i], id=arr[0], tp=UNIT_KEYS[arr[2]]||'stick_sword', f=arr[6];
     let unit=map.get(id);
-    if (!unit) unit={id,x:arr[3],z:arr[4],anim:0,_atkAnim:0,_hitFlash:0,_recoil:0,_emergeT:0,shieldHp:0};
+    if (!unit) unit={id,x:arr[3],z:arr[4],anim:0,_atkAnim:0,_hitFlash:0,_recoil:0,_emergeT:0,_roleTagT:2.4,shieldHp:0};
     else if (arr[5]<unit.hp) unit._hitFlash=0.14;
+    if (!unit._revPrev && (f&4096) && UNIT_DEFS[tp] && UNIT_DEFS[tp].fac==='zomb') unit._roleTagT = 2.4;
+    unit._revPrev = !!(f&4096);
     unit.team=arr[1]; unit.type=tp; unit.targetX=arr[3]; unit.targetZ=arr[4]; unit.hp=arr[5]; unit.maxHp=calcUnitMaxHp(arr[1],tp,arr[5]);
     unit.shieldHp=arr[9]||0; unit.vx=arr[7]||0; unit.vz=arr[8]||0;
     unit.freezeTimer=(f&1)?1:0; unit.burnTimer=(f&2)?1:0; unit.poisonTimer=(f&4)?1:0; unit.stunTimer=(f&8)?1:0;
@@ -2405,7 +3124,7 @@ function applyClientSnapshot(s) {
     if (f&128) unit._emergeT = Math.max(unit._emergeT || 0, 0.35);
     if (f&256) unit._atkAnim = Math.max(unit._atkAnim || 0, 0.22);
     unit.blindTimer=(f&512)?1:0; unit.curseTimer=(f&1024)?1:0;
-    unit._converted=!!(f&2048); unit.revived=!!(f&4096); unit.isMinion=!!UNIT_DEFS[tp].isMinion||unit._converted;
+    unit._converted=!!(f&2048); unit.revived=!!(f&4096); unit._fromBuilding=!!(f&8192); unit.isMinion=!!UNIT_DEFS[tp].isMinion||unit._converted||unit._fromBuilding;
     nextUnits[i]=unit;
   }
   SIM.units=nextUnits;
@@ -2436,6 +3155,12 @@ const ASSET_BANK = {
       gx.fillStyle='#c4e2f3'; gx.fillRect(0,0,gs,gs); const pal=['#dcf1fb','#9ecae4','#f0faff','#7fb8dc'];
       for(let i=0;i<360;i++){const x=Math.random()*gs,y=Math.random()*gs;gx.fillStyle=pal[i%4];gx.globalAlpha=0.34;gx.fillRect(x,y,(16+Math.random()*28)*scF,(3+Math.random()*7)*scF);bx.fillStyle=i%2?'#bdbdbd':'#626262';bx.globalAlpha=0.24;bx.fillRect(x,y,18*scF,4*scF);}
       gx.globalAlpha=0.75; gx.strokeStyle='#ffffff'; gx.lineWidth=1.5*scF; for(let i=0;i<44;i++){const x=Math.random()*gs,y=Math.random()*gs;gx.beginPath();gx.moveTo(x,y);gx.lineTo(x+(Math.random()-0.5)*56*scF,y+(Math.random()-0.5)*56*scF);gx.stroke();}
+    } else if (mapId==='desert') {
+      gx.fillStyle='#d4a96a'; gx.fillRect(0,0,gs,gs); const pal=['#e2bf85','#c99652','#b88240','#ecd09d'];
+      for(let i=0;i<420;i++){const x=Math.random()*gs,y=Math.random()*gs;gx.fillStyle=pal[i%4];gx.globalAlpha=0.32;gx.fillRect(x,y,(18+Math.random()*36)*scF,(4+Math.random()*8)*scF);bx.fillStyle=i%2?'#b0b0b0':'#686868';bx.globalAlpha=0.22;bx.fillRect(x,y,24*scF,5*scF);}
+    } else if (mapId==='sky') {
+      gx.fillStyle='#cbd5e1'; gx.fillRect(0,0,gs,gs); const pal=['#f1f5f9','#dbeafe','#bbf7d0','#e2e8f0'];
+      for(let i=0;i<360;i++){const x=Math.random()*gs,y=Math.random()*gs,r=(6+Math.random()*14)*scF;gx.fillStyle=pal[i%4];gx.globalAlpha=0.36;gx.beginPath();gx.arc(x,y,r,0,6.28);gx.fill();}
     } else {
       gx.fillStyle='#1c1211'; gx.fillRect(0,0,gs,gs);
       for(let i=0;i<220;i++){const x=Math.random()*gs,y=Math.random()*gs,r=(8+Math.random()*16)*scF;gx.fillStyle=i%3===0?'#321f1a':'#140c0b';gx.globalAlpha=0.58;gx.beginPath();gx.arc(x,y,r,0,6.28);gx.fill();bx.fillStyle=i%2?'#c0c0c0':'#3e3e3e';bx.globalAlpha=0.40;bx.beginPath();bx.arc(x,y,r*0.7,0,6.28);bx.fill();}
@@ -2449,8 +3174,8 @@ const ASSET_BANK = {
     for(let row=0;row<8;row++){const off=(row%2)*16;for(let col=-1;col<5;col++){const sh=68+((row*17+col*31)&31);mx.fillStyle=`rgb(${sh},${sh+8},${sh+18})`;mx.fillRect(col*32+off+1,row*16+1,30,14);mx.fillStyle='rgba(255,255,255,0.09)';mx.fillRect(col*32+off+1,row*16+1,30,2);mx.fillStyle='rgba(0,0,0,0.24)';mx.fillRect(col*32+off+1,row*16+13,30,2);}}
     T.masonry=new THREE.CanvasTexture(mc); T.masonry.wrapS=T.masonry.wrapT=THREE.RepeatWrapping; T.masonry.repeat.set(2,1); T.masonry.encoding = THREE.sRGBEncoding;
 
-    const rc=this.mkCanvas(128,128), rx=rc.getContext('2d'); rx.fillStyle=mapId==='ice'?'#7aa5c2':(mapId==='fire'?'#2d1c17':(mapId==='swamp'?'#2d3820':'#4b5342')); rx.fillRect(0,0,128,128);
-    for(let i=0;i<64;i++){const x=(i%8)*16+(Math.floor(i/8)%2)*4,y=Math.floor(i/8)*16;rx.fillStyle=mapId==='ice'?'#c0e2f5':(mapId==='fire'?'#523c35':'#919688');rx.beginPath();rx.ellipse(x+7,y+7,6.2,5.2,0.2,0,6.28);rx.fill();}
+    const rc=this.mkCanvas(128,128), rx=rc.getContext('2d'); rx.fillStyle=mapId==='ice'?'#7aa5c2':(mapId==='fire'?'#2d1c17':(mapId==='swamp'?'#2d3820':(mapId==='desert'?'#b58c52':(mapId==='sky'?'#e2e8f0':'#4b5342')))); rx.fillRect(0,0,128,128);
+    for(let i=0;i<64;i++){const x=(i%8)*16+(Math.floor(i/8)%2)*4,y=Math.floor(i/8)*16;rx.fillStyle=mapId==='ice'?'#c0e2f5':(mapId==='fire'?'#523c35':(mapId==='desert'?'#e6cfa3':(mapId==='sky'?'#fef08a':'#919688')));rx.beginPath();rx.ellipse(x+7,y+7,6.2,5.2,0.2,0,6.28);rx.fill();}
     rx.fillStyle=mapId==='ice'?'rgba(255,255,255,0.25)':(mapId==='fire'?'rgba(249,115,22,0.16)':'rgba(0,0,0,0.12)');
     rx.fillRect(0,0,128,8); rx.fillRect(0,120,128,8);
     T.road=new THREE.CanvasTexture(rc); T.road.wrapS=T.road.wrapT=THREE.RepeatWrapping; T.road.repeat.set(1,7); T.road.encoding = THREE.sRGBEncoding;
@@ -2459,13 +3184,13 @@ const ASSET_BANK = {
     for(let i=0;i<8;i++){wx.fillStyle=i%2?'#5c3d28':'#4f3422';wx.fillRect(0,i*16+1,128,14);wx.fillStyle='#2b1b12';wx.fillRect(10,i*16+4,3,3);wx.fillRect(114,i*16+10,3,3);}
     T.wood=new THREE.CanvasTexture(wc); T.wood.wrapS=T.wood.wrapT=THREE.RepeatWrapping; T.wood.encoding = THREE.sRGBEncoding;
 
-    const w1=this.mkCanvas(128,128), x1=w1.getContext('2d'); x1.fillStyle={default:'#0369a1',swamp:'#1c3518',ice:'#3b82f6',fire:'#b4380c'}[mapId]; x1.fillRect(0,0,128,128);
-    x1.strokeStyle={default:'rgba(56,189,248,0.52)',swamp:'rgba(132,204,22,0.38)',ice:'rgba(224,242,254,0.62)',fire:'rgba(251,146,60,0.72)'}[mapId]; x1.lineWidth=5;
+    const w1=this.mkCanvas(128,128), x1=w1.getContext('2d'); x1.fillStyle={default:'#0369a1',swamp:'#1c3518',ice:'#3b82f6',fire:'#b4380c',desert:'#0d9488',sky:'#bae6fd'}[mapId]; x1.fillRect(0,0,128,128);
+    x1.strokeStyle={default:'rgba(56,189,248,0.52)',swamp:'rgba(132,204,22,0.38)',ice:'rgba(224,242,254,0.62)',fire:'rgba(251,146,60,0.72)',desert:'rgba(94,234,212,0.56)',sky:'rgba(255,255,255,0.78)'}[mapId]; x1.lineWidth=5;
     for(let i=0;i<10;i++){const y=i*13;x1.beginPath();x1.moveTo(0,y);x1.bezierCurveTo(42,y-7,86,y+7,128,y);x1.stroke();}
     T.waterBase=new THREE.CanvasTexture(w1); T.waterBase.wrapS=T.waterBase.wrapT=THREE.RepeatWrapping; T.waterBase.repeat.set(12,2); T.waterBase.encoding = THREE.sRGBEncoding;
 
     const w2=this.mkCanvas(128,128), x2=w2.getContext('2d'); x2.clearRect(0,0,128,128);
-    x2.strokeStyle={default:'rgba(224,242,254,0.68)',swamp:'rgba(163,230,53,0.44)',ice:'rgba(255,255,255,0.82)',fire:'rgba(254,240,138,0.84)'}[mapId]; x2.lineWidth=2.5;
+    x2.strokeStyle={default:'rgba(224,242,254,0.68)',swamp:'rgba(163,230,53,0.44)',ice:'rgba(255,255,255,0.82)',fire:'rgba(254,240,138,0.84)',desert:'rgba(240,253,250,0.65)',sky:'rgba(224,242,254,0.90)'}[mapId]; x2.lineWidth=2.5;
     for(let i=0;i<14;i++){const y=i*9;x2.beginPath();x2.moveTo(0,y);x2.lineTo(36+((i*17)%30),y+2);x2.moveTo(76,y-1);x2.lineTo(128,y);x2.stroke();}
     T.waterFoam=new THREE.CanvasTexture(w2); T.waterFoam.wrapS=T.waterFoam.wrapT=THREE.RepeatWrapping; T.waterFoam.repeat.set(14,2); T.waterFoam.encoding = THREE.sRGBEncoding;
 
@@ -2473,6 +3198,8 @@ const ASSET_BANK = {
     if(mapId==='default'){sg.addColorStop(0,'#081e3f');sg.addColorStop(0.42,'#2869a6');sg.addColorStop(0.72,'#82c4e5');sg.addColorStop(1,'#f8dba0');}
     else if(mapId==='swamp'){sg.addColorStop(0,'#040c07');sg.addColorStop(0.55,'#142c1c');sg.addColorStop(1,'#3a5b32');}
     else if(mapId==='ice'){sg.addColorStop(0,'#070d22');sg.addColorStop(0.5,'#1a395c');sg.addColorStop(1,'#a5dcf5');}
+    else if(mapId==='desert'){sg.addColorStop(0,'#0c4a6e');sg.addColorStop(0.52,'#38bdf8');sg.addColorStop(0.84,'#fde68a');sg.addColorStop(1,'#f59e0b');}
+    else if(mapId==='sky'){sg.addColorStop(0,'#0c4a6e');sg.addColorStop(0.48,'#60a5fa');sg.addColorStop(0.8,'#e0f2fe');sg.addColorStop(1,'#f8fafc');}
     else {sg.addColorStop(0,'#0d0202');sg.addColorStop(0.5,'#5e1307');sg.addColorStop(1,'#ea580c');}
     sx.fillStyle=sg; sx.fillRect(0,0,256,256);
     if(mapId==='ice'){for(let i=0;i<50;i++){sx.fillStyle='rgba(255,255,255,0.75)';sx.fillRect(Math.random()*256,Math.random()*100,1.5,1.5);}}
@@ -2538,7 +3265,7 @@ const R3 = {
   aimingUlt:false, ultReticle:null,
   camTarget:{x:270,z:270}, camGoal:{x:270,z:270}, camDist:940, camDistGoal:940, camYaw:0, camYawGoal:0, camPitch:82, camPitchGoal:82,
   edgeScroll:false, mousePos:{x:999,y:999}, rallyPing:null, flickerSprites:[], ambientAnims:[],
-  unitMeshes:{}, fortMeshes:[], ring1Meshes:[], ring2Meshes:[], towerMeshes:[], mineMeshes:[], sceneryItems:[],
+  unitMeshes:{}, specialMeshes:{}, collectMeshes:{}, skyTempMeshes:[], obeliskGlows:[], cloudLayers:[], fortMeshes:[], ring1Meshes:[], ring2Meshes:[], towerMeshes:[], mineMeshes:[], sceneryItems:[],
   effects:[], animVfx:[], projectiles3D:[], decals:[],
   fogGrid:new Uint8Array(FOG_GRID*FOG_GRID), fogDirty:true, fogCanvas:null, fogCtx:null, fogTex:null,
   mmCanvas:null, mmCtx:null, mmBaseCanvas:null, mmFogCanvas:null, mmFogCtx:null,
@@ -2627,7 +3354,7 @@ function reset3DState() {
   for (const k in R3.geoCache) R3.geoCache[k].dispose();
   for (const k in R3.matCache) R3.matCache[k].dispose();
 
-  R3.unitMeshes={}; R3.fortMeshes=[]; R3.ring1Meshes=[]; R3.ring2Meshes=[]; R3.towerMeshes=[]; R3.mineMeshes=[];
+  R3.unitMeshes={}; R3.specialMeshes={}; R3.collectMeshes={}; R3.skyTempMeshes=[]; R3.obeliskGlows=[]; R3.cloudLayers=[]; R3.fortMeshes=[]; R3.ring1Meshes=[]; R3.ring2Meshes=[]; R3.towerMeshes=[]; R3.mineMeshes=[];
   R3.sceneryItems=[]; R3.effects=[]; R3.animVfx=[]; R3.projectiles3D=[]; R3.decals=[]; R3.flickerSprites=[]; R3.ambientAnims=[];
   for (const pk in PROJ_POOL) PROJ_POOL[pk] = [];
   R3.geoCache={}; R3.matCache={}; R3.labels={}; R3.groundMat=null; R3.groundMesh=null; R3.sunLight=null; R3.hemiLight=null; R3.rimLight=null;
@@ -2654,6 +3381,8 @@ const WEATHER = {
       default: { fogD: isLobby?0.00018:0.00021, fogC:0x10221a, sunC:0xfffbeb, sunI:1.18, hemiI:0.96 },
       swamp:   { fogD: 0.00038, fogC:0x0b170e, sunC:0xd9f99d, sunI:0.78, hemiI:0.76 },
       ice:     { fogD: 0.00026, fogC:0x1c3650, sunC:0xe0f2fe, sunI:1.05, hemiI:1.02 },
+      desert:  { fogD: 0.00018, fogC:0x6a4e26, sunC:0xfff3c4, sunI:1.28, hemiI:0.96 },
+      sky:     { fogD: 0.00016, fogC:0x365a7e, sunC:0xf0f9ff, sunI:1.24, hemiI:1.08 },
       fire:    { fogD: 0.00028, fogC:0x230a06, sunC:0xffc285, sunI:1.18, hemiI:0.84 }
     }[mapId];
     this.curFogD = cfg.fogD; this.curSunInt = cfg.sunI; this.curHemiInt = cfg.hemiI;
@@ -2662,14 +3391,14 @@ const WEATHER = {
     this.baseSunCol = new THREE.Color(cfg.sunC); this.tgtSunCol = new THREE.Color(cfg.sunC);
 
     // Rain / snow streaks LineSegments
-    const maxLines = (mapId==='default' || mapId==='swamp' || mapId==='ice') ? 260 : 120;
+    const maxLines = (mapId==='default' || mapId==='swamp' || mapId==='ice' || mapId==='desert' || mapId==='sky') ? 260 : 120;
     const pos = new Float32Array(maxLines * 6);
     for (let i = 0; i < maxLines; i++) {
       const x = Math.random()*MAP_SIZE, y = Math.random()*360, z = Math.random()*MAP_SIZE;
       pos[i*6]=x; pos[i*6+1]=y; pos[i*6+2]=z; pos[i*6+3]=x-4; pos[i*6+4]=y-22; pos[i*6+5]=z-2;
     }
     const rGeo = new THREE.BufferGeometry(); rGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const rCol = mapId==='ice'?0xe0f2fe:(mapId==='swamp'?0xa3e635:(mapId==='fire'?0xfb923c:0xbae6fd));
+    const rCol = mapId==='ice'?0xe0f2fe:(mapId==='swamp'?0xa3e635:(mapId==='fire'?0xfb923c:(mapId==='desert'?0xfde68a:(mapId==='sky'?0xc4b5fd:0xbae6fd))));
     const rMat = new THREE.LineBasicMaterial({ color:rCol, transparent:true, opacity:0, depthWrite:false });
     this.rainLines = new THREE.LineSegments(rGeo, rMat); this.rainLines.visible = false; this.rainCount = maxLines;
     R3.scene.add(this.rainLines);
@@ -2758,6 +3487,7 @@ const WEATHER = {
       if (this.cloudMesh && ASSET_BANK.tex.cloud) ASSET_BANK.tex.cloud.offset.x += 0.008 * dt * (this.state==='rain'?2.1:1);
     } else if (m === 'swamp') {
       const pulse = 0.5 + 0.5 * Math.sin(this.clock * 0.26);
+      this.state = pulse > 0.62 ? 'mist' : 'rain';
       label = pulse > 0.62 ? 'Sương độc dày' : 'Mưa phùn axit';
       tgtFogD = 0.00033 + pulse * 0.00018; // Trần an toàn ~0.00051
       this.tgtFogCol.setHex(0x0b1a0e); this.tgtSunCol.setHex(0xc4f17c); tgtSunI = 0.72 + (1-pulse)*0.16; tgtHemiI = 0.72;
@@ -2771,10 +3501,10 @@ const WEATHER = {
       }
     } else if (m === 'ice') {
       const t = inGame ? SIM.iceTimer : ((this.clock * 0.7) % 14);
-      const storming = t >= 10.6 || t < 1.2;
-      this.warnLevel = storming ? 1 : 0;
+      const storming = t >= 9.5 || t < 1.0;
+      this.warnLevel = storming ? 1 : 0; this.state = storming ? 'storm' : 'snow';
       if (storming) {
-        label = 'Bão tuyết!'; warnClass = 'mm-warn-ice';
+        label = 'Bão tuyết! (Sông đóng băng)'; warnClass = 'mm-warn-ice';
         tgtFogD = 0.00046; this.tgtFogCol.setHex(0x1f3f5f); this.tgtSunCol.setHex(0xbfe8ff); tgtSunI = 0.76; tgtHemiI = 0.88;
         tgtWX = 165; tgtWZ = 55; streakOp = enabled ? (R3.quality==='fast'?0.34:0.56) : 0; streakLenY = 14; streakSpd = 210;
         if (inGame && enabled && this.clock > this.nextAmbientSfx) { this.nextAmbientSfx = this.clock + 1.2; SFX.play('wind', 1100); }
@@ -2787,10 +3517,38 @@ const WEATHER = {
         ASSET_BANK.tex.aurora.offset.x += 0.025 * dt;
         this.auroraMesh.material.opacity = 0.48 + Math.sin(sec * 0.65) * 0.16;
       }
+    } else if (m === 'desert') {
+      const storm = inGame ? SIM.desertStorm : ((this.clock % 22) < 6);
+      const warn = inGame ? SIM.desertStormWarn : ((this.clock % 22) >= 19);
+      this.warnLevel = storm ? 1 : 0; this.state = storm ? 'sandstorm' : 'sunny';
+      if (storm) {
+        label = 'Bão cát! (Xa -15%)'; warnClass = 'mm-warn-desert';
+        tgtFogD = 0.00048; this.tgtFogCol.setHex(0x7c5824); this.tgtSunCol.setHex(0xfde68a); tgtSunI = 0.92; tgtHemiI = 0.80;
+        tgtWX = (inGame ? SIM.windDirX : 1) * 185; tgtWZ = (inGame ? SIM.windDirZ : 0.25) * 185;
+        streakOp = enabled ? (R3.quality==='fast'?0.34:0.54) : 0; streakLenY = 4; streakSpd = 45;
+      } else {
+        label = warn ? 'Sắp Bão cát!' : 'Nắng gắt sa mạc';
+        if (warn) warnClass = 'mm-warn-desert';
+        tgtFogD = 0.00018; this.tgtFogCol.setHex(0x6a4e26); this.tgtSunCol.setHex(0xfff3c4); tgtSunI = 1.28; tgtHemiI = 0.96;
+        tgtWX = 22; tgtWZ = 6; streakOp = 0;
+      }
+    } else if (m === 'sky') {
+      const storm = inGame ? SIM.skyStorming : ((this.clock % 37) >= 22);
+      this.warnLevel = storm ? 1 : 0; this.state = storm ? 'thunder' : 'clear';
+      if (storm) {
+        label = 'Giông Sét Thiên Đỉnh!'; warnClass = 'mm-warn-sky';
+        tgtFogD = 0.00032; this.tgtFogCol.setHex(0x282048); this.tgtSunCol.setHex(0xd8b4fe); tgtSunI = 0.82; tgtHemiI = 0.84;
+        tgtWX = 110; tgtWZ = 42; streakOp = enabled ? (R3.quality==='fast'?0.26:0.44) : 0; streakLenY = 26; streakSpd = 380;
+        if (enabled && R3.quality !== 'fast' && this.clock > this.nextLightning) { this.nextLightning = this.clock + 8 + Math.random()*8; this.flashAlpha = 0.48; if (inGame) SFX.play('thunder', 2200); }
+      } else {
+        label = 'Nắng xanh • Đảo mây';
+        tgtFogD = 0.00015; this.tgtFogCol.setHex(0x365a7e); this.tgtSunCol.setHex(0xf0f9ff); tgtSunI = 1.24; tgtHemiI = 1.08;
+        tgtWX = 24; tgtWZ = 8; streakOp = 0;
+      }
     } else {
       const t = inGame ? SIM.fireTimer : ((this.clock * 0.7) % 11);
-      const erupting = t >= 8.4 || t < 1.0;
-      this.warnLevel = erupting ? 1 : 0;
+      const erupting = t >= 8.0 || t < 1.0;
+      this.warnLevel = erupting ? 1 : 0; this.state = erupting ? 'erupt' : 'ash';
       if (erupting) {
         label = 'Bão tro phun trào!'; warnClass = 'mm-warn-fire';
         tgtFogD = 0.00042; this.tgtFogCol.setHex(0x3a1008); this.tgtSunCol.setHex(0xff9452); tgtSunI = 1.48; tgtHemiI = 0.96;
@@ -3205,6 +3963,75 @@ function buildInstancedProps(mapId, lobbyPreview) {
       R3.scene.add(c); R3.ambientAnims.push({ kind:'orbit', obj:c, cx:CENTER_POS.x, cz:CENTER_POS.z, rad:155, h:72, ph:i*1.57 });
     }
 
+  } else if (mapId === 'desert') {
+    const dOk = (x, z) => !isOnRoad(x, z, 72) && CORNER_POS.every(c => Math.hypot(c.x-x, c.z-z) > 360) && SHIELD_TOWERS.every(t => Math.hypot(t.x-x, t.z-z) > 210) && EXTRA_MINES.every(m => Math.hypot(m.x-x, m.z-z) > 115) && Math.hypot(x-CENTER_POS.x, z-CENTER_POS.z) > 290 && DESERT_CLIFFS.every(cl => Math.hypot(cl.x-x, cl.z-z) > cl.r + 35);
+    place(new THREE.CylinderGeometry(3.5, 4.5, 28, 6), new THREE.MeshLambertMaterial({color:0x15803d}), 48, dOk, (d,x,z,i)=>{d.position.set(x,14,z);d.rotation.y=i;}, true);
+    place(new THREE.DodecahedronGeometry(14,0), new THREE.MeshLambertMaterial({color:0xb45309}), 42, dOk, (d,x,z,i)=>{d.position.set(x,6,z);d.scale.set(1.5,0.55,1.2);d.rotation.y=i;}, true);
+    place(new THREE.CylinderGeometry(5, 7, 16, 6), new THREE.MeshLambertMaterial({color:0xd97706}), 34, dOk, (d,x,z)=>{d.position.set(x,8,z);}, false);
+    const trM = getMat('palmT', ()=>new THREE.MeshLambertMaterial({color:0x78350f})), lfM = getMat('palmL', ()=>new THREE.MeshLambertMaterial({color:0x16a34a}));
+    for (let i = 0; i < 8; i++) {
+      const a = (i/8)*6.2832, px = CENTER_POS.x+Math.cos(a)*225, pz = CENTER_POS.z+Math.sin(a)*225;
+      const g = new THREE.Group(); g.position.set(px, 0, pz);
+      const tr = new THREE.Mesh(getGeo('pmT',()=>new THREE.CylinderGeometry(3.5,6,48,5)), trM); tr.position.y=24; tr.rotation.z=(i%2?0.12:-0.12); g.add(tr);
+      const top = new THREE.Mesh(getGeo('pmC',()=>new THREE.DodecahedronGeometry(18,0)), lfM); top.scale.set(1.3,0.45,1.3); top.position.y=50; g.add(top);
+      regScenery(g, px, pz);
+    }
+    const cfM = getMat('dsCliff', ()=>new THREE.MeshLambertMaterial({color:0xc28a46}));
+    DESERT_CLIFFS.forEach(cl => {
+      const g = new THREE.Group(); g.position.set(cl.x, 0, cl.z);
+      const rk = new THREE.Mesh(getGeo('dsRk',()=>new THREE.CylinderGeometry(cl.r*0.72, cl.r, 82, 7)), cfM); rk.position.y=40; rk.castShadow=high; g.add(rk);
+      regScenery(g, cl.x, cl.z);
+    });
+    const pyrM = getMat('dsPyr', ()=>new THREE.MeshLambertMaterial({color:0xd9a05b}));
+    [[1500,145],[1500,2855],[145,1500],[2855,1500]].forEach(pt => {
+      const g = new THREE.Group(); g.position.set(pt[0], 0, pt[1]);
+      for (let st = 0; st < 3; st++) { const b = new THREE.Mesh(getGeo('pyS'+st,()=>new THREE.BoxGeometry(140-st*38, 28, 140-st*38)), pyrM); b.position.y=14+st*26; g.add(b); }
+      regScenery(g, pt[0], pt[1]);
+    });
+    DESERT_OBELISKS.forEach((ob, oi) => {
+      const g = new THREE.Group(); g.position.set(ob.x, 0, ob.z);
+      const pl = new THREE.Mesh(getGeo('obP',()=>new THREE.CylinderGeometry(4,12,68,4)), getMat('dsOb',()=>new THREE.MeshLambertMaterial({color:0x78350f}))); pl.position.y=34; g.add(pl);
+      const sp = makeGlowSprite(0xfde047, 46, 0.45, true); sp.position.y=70; g.add(sp);
+      R3.obeliskGlows[oi] = sp; regScenery(g, ob.x, ob.z);
+    });
+    const ddM = new THREE.MeshBasicMaterial({color:0xe6c79c, transparent:true, opacity:0.38, wireframe:true});
+    for (let i = 0; i < 3; i++) {
+      const dd = new THREE.Mesh(getGeo('ddC',()=>new THREE.ConeGeometry(18, 62, 7, 1, true)), ddM);
+      dd.rotation.z = Math.PI; dd.position.set(700+i*750, 32, 950+i*480); R3.scene.add(dd);
+      R3.ambientAnims.push({ kind:'dust', obj:dd, baseX:700+i*750, baseZ:950+i*480, ph:i*2.1 });
+    }
+  } else if (mapId === 'sky') {
+    const sWood = getMat('skW', ()=>new THREE.MeshLambertMaterial({color:0x94a3b8}));
+    const sPink = getMat('skP', ()=>new THREE.MeshLambertMaterial({color:0xf9a8d4})), sGold = getMat('skG', ()=>new THREE.MeshLambertMaterial({color:0xfde047}));
+    for (let i = 0; i < 24; i++) {
+      const a = (i/24)*6.2832, ci = i % 4, c = CORNER_POS[ci], rad = 340 + (i%3)*55;
+      const x = c.x + Math.cos(a)*rad, z = c.z + Math.sin(a)*rad;
+      if (isOnRoad(x,z,72) || Math.hypot(x-c.x,z-c.z)<300 || x<140||x>MAP_SIZE-140||z<140||z>MAP_SIZE-140) continue;
+      const g = new THREE.Group(); g.position.set(x,0,z);
+      const tr = new THREE.Mesh(getGeo('skTr',()=>new THREE.CylinderGeometry(3.5,5,32,5)), sWood); tr.position.y=16; g.add(tr);
+      const tp = new THREE.Mesh(getGeo('skTp',()=>new THREE.DodecahedronGeometry(18,0)), i%2?sPink:sGold); tp.position.y=38; g.add(tp);
+      regScenery(g, x, z);
+    }
+    const bpM = new THREE.MeshBasicMaterial({color:0x2dd4bf, transparent:true, opacity:0.65, side:THREE.DoubleSide, depthWrite:false});
+    SKY_BOOST_PADS.forEach(bp => {
+      const ring = new THREE.Mesh(getGeo('bpR',()=>{const r=new THREE.RingGeometry(24,54,20);r.rotateX(-Math.PI/2);return r;}), bpM);
+      ring.position.set(bp.x, 1.8, bp.z); R3.scene.add(ring); R3.ambientAnims.push({ kind:'pad', obj:ring, ph:Math.random()*6 });
+    });
+    const rdM = getMat('skRod', ()=>new THREE.MeshLambertMaterial({color:0xf8fafc, emissive:0x6366f1, emissiveIntensity:0.25}));
+    SKY_ROD_PILLARS.forEach(pr => {
+      const g = new THREE.Group(); g.position.set(pr.x, 0, pr.z);
+      const pil = new THREE.Mesh(getGeo('rdP',()=>new THREE.CylinderGeometry(7,10,58,8)), rdM); pil.position.y=29; g.add(pil);
+      const orb = new THREE.Mesh(getGeo('rdO',()=>new THREE.OctahedronGeometry(9,0)), getMat('rdOrb',()=>new THREE.MeshBasicMaterial({color:0xc084fc}))); orb.position.y=64; g.add(orb);
+      regScenery(g, pr.x, pr.z);
+    });
+    const flM = getMat('skFl', ()=>new THREE.MeshLambertMaterial({color:0xe2e8f0}));
+    for (let i = 0; i < 10; i++) {
+      const fx = 280 + ((i*293)%2440), fz = 280 + ((i*641)%2440);
+      if (!isInRiver(fx, fz, 'sky')) continue;
+      const rk = new THREE.Mesh(getGeo('skFR',()=>new THREE.DodecahedronGeometry(34,0)), flM);
+      rk.scale.set(1.2, 0.55, 1.1); rk.position.set(fx, -12, fz); R3.scene.add(rk);
+      R3.ambientAnims.push({ kind:'floe', obj:rk, baseY:-12, ph:i*0.8 });
+    }
   } else {
     // Fire map: basalt columns, charred boulders, dead burnt trees, magma fissures, braziers, demon skull landmarks
     place(new THREE.CylinderGeometry(14,15,58,6), new THREE.MeshLambertMaterial({color:0x292524}), 66, dryOk, (d,x,z,i)=>{d.position.set(x,18+(i%18),z);d.scale.set(1,0.7+(i%3)*0.38,1);}, true);
@@ -3242,33 +4069,50 @@ function buildInstancedProps(mapId, lobbyPreview) {
 function buildWorldBase(mapId, lobbyPreview) {
   ASSET_BANK.build(mapId); ensureRenderer();
   R3.scene = new THREE.Scene();
-  const fogD = { default:0.00021, swamp:0.00038, ice:0.00026, fire:0.00028 }[mapId];
-  R3.scene.fog = new THREE.FogExp2({ default:0x10221a, swamp:0x0b170e, ice:0x1c3650, fire:0x230a06 }[mapId], lobbyPreview ? Math.min(fogD, 0.00028) : fogD);
-  if (R3.renderer) R3.renderer.toneMappingExposure = { default:1.08, swamp:1.02, ice:1.05, fire:1.15 }[mapId];
+  const fogD = { default:0.00021, swamp:0.00038, ice:0.00026, fire:0.00028, desert:0.00018, sky:0.00015 }[mapId];
+  R3.scene.fog = new THREE.FogExp2({ default:0x10221a, swamp:0x0b170e, ice:0x1c3650, fire:0x230a06, desert:0x6a4e26, sky:0x365a7e }[mapId], lobbyPreview ? Math.min(fogD, 0.00028) : fogD);
+  if (R3.renderer) R3.renderer.toneMappingExposure = { default:1.08, swamp:1.02, ice:1.05, fire:1.15, desert:1.12, sky:1.14 }[mapId];
   R3.camera = new THREE.PerspectiveCamera(48, window.innerWidth/window.innerHeight, 10, 7200);
   R3.scene.add(new THREE.Mesh(new THREE.SphereGeometry(4400,16,12), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.sky, side:THREE.BackSide, fog:false })));
 
-  const hemiC = { default:[0xbae6fd,0x264d26], swamp:[0x84cc16,0x141d15], ice:[0xe0f2fe,0x475569], fire:[0xfdba74,0x2b0b07] }[mapId];
+  const hemiC = { default:[0xbae6fd,0x264d26], swamp:[0x84cc16,0x141d15], ice:[0xe0f2fe,0x475569], fire:[0xfdba74,0x2b0b07], desert:[0xfef3c7,0x854d0e], sky:[0xe0f2fe,0x64748b] }[mapId];
   R3.hemiLight = new THREE.HemisphereLight(hemiC[0], hemiC[1], 0.96); R3.scene.add(R3.hemiLight);
-  R3.sunLight = new THREE.DirectionalLight(mapId==='fire'?0xffc285:0xfffbeb, 1.18);
+  R3.sunLight = new THREE.DirectionalLight(mapId==='fire'?0xffc285:(mapId==='desert'?0xfff3c4:0xfffbeb), 1.18);
   R3.sunLight.position.set(2200,1950,1100); R3.sunLight.target.position.set(1500,0,1500);
   R3.sunLight.castShadow = true; R3.sunLight.shadow.mapSize.set(R3.quality==='high'?2048:1024, R3.quality==='high'?2048:1024);
   R3.sunLight.shadow.camera.left=-1650; R3.sunLight.shadow.camera.right=1650; R3.sunLight.shadow.camera.top=1650; R3.sunLight.shadow.camera.bottom=-1650;
   R3.sunLight.shadow.camera.near=200; R3.sunLight.shadow.camera.far=4800;
   R3.scene.add(R3.sunLight); R3.scene.add(R3.sunLight.target);
-  const rimCol = { default:0x7dd3fc, swamp:0x4ade80, ice:0xc4b5fd, fire:0xf97316 }[mapId] || 0x7dd3fc;
+  const rimCol = { default:0x7dd3fc, swamp:0x4ade80, ice:0xc4b5fd, fire:0xf97316, desert:0xfde047, sky:0x818cf8 }[mapId] || 0x7dd3fc;
   R3.rimLight = new THREE.DirectionalLight(rimCol, R3.quality==='fast' ? 0.34 : 0.56); R3.rimLight.position.set(-1800, 920, -1600); R3.scene.add(R3.rimLight);
 
   const high = R3.quality==='high';
   R3.groundMat = high
     ? new THREE.MeshPhongMaterial({ map:ASSET_BANK.tex.groundMap, bumpMap:ASSET_BANK.tex.groundBump, bumpScale:5.5, shininess:mapId==='ice'?72:14 })
     : new THREE.MeshLambertMaterial({ map:ASSET_BANK.tex.groundMap });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+460, MAP_SIZE+460), R3.groundMat);
-  ground.rotation.x=-Math.PI/2; ground.position.set(HALF_MAP, 0, HALF_MAP); ground.receiveShadow=true; R3.scene.add(ground); R3.groundMesh=ground;
+  if (mapId === 'sky') {
+    const c1 = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+1800, MAP_SIZE+1800), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.cloud, color:0xe0f2fe, transparent:true, opacity:0.86, depthWrite:false }));
+    c1.rotation.x=-Math.PI/2; c1.position.set(HALF_MAP, -24, HALF_MAP); R3.scene.add(c1);
+    const c2 = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+2200, MAP_SIZE+2200), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.waterBase, color:0xbae6fd, transparent:true, opacity:0.55, depthWrite:false }));
+    c2.rotation.x=-Math.PI/2; c2.position.set(HALF_MAP, -46, HALF_MAP); R3.scene.add(c2);
+    R3.cloudLayers.push(c1, c2);
+    const islRimM = getMat('skRim', ()=>new THREE.MeshLambertMaterial({color:0x64748b}));
+    const addIsle = (ix, iz, rad) => {
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad*0.92, 16, 18), R3.groundMat); top.position.set(ix, -8, iz); top.receiveShadow=true; R3.scene.add(top);
+      const under = new THREE.Mesh(new THREE.ConeGeometry(rad*0.86, rad*0.45, 12), islRimM); under.rotation.x=Math.PI; under.position.set(ix, -16-rad*0.22, iz); R3.scene.add(under);
+    };
+    CORNER_POS.forEach(c => addIsle(c.x, c.z, 515));
+    SHIELD_TOWERS.forEach(t => addIsle(t.x, t.z, 248));
+    EXTRA_MINES.forEach(m => addIsle(m.x, m.z, 158));
+    addIsle(CENTER_POS.x, CENTER_POS.z, 288);
+  } else {
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE+460, MAP_SIZE+460), R3.groundMat);
+    ground.rotation.x=-Math.PI/2; ground.position.set(HALF_MAP, 0, HALF_MAP); ground.receiveShadow=true; R3.scene.add(ground); R3.groundMesh=ground;
+  }
 
   // Curbed stone roads
   const roadMat = new THREE.MeshLambertMaterial({ map:ASSET_BANK.tex.road });
-  const curbMat = new THREE.MeshLambertMaterial({ color:{default:0x365314,swamp:0x233319,ice:0xe0f2fe,fire:0x451a03}[mapId] });
+  const curbMat = new THREE.MeshLambertMaterial({ color:{default:0x365314,swamp:0x233319,ice:0xe0f2fe,fire:0x451a03,desert:0xa16207,sky:0xfef08a}[mapId] });
   ROAD_SEGMENTS.forEach((s, idx) => addRoadStrip(s[0], s[1], s[2], s[3], idx < 4 ? 74 : (idx < 6 ? 64 : 56), roadMat, curbMat));
 
   if (mapId==='default') {
@@ -3281,9 +4125,28 @@ function buildWorldBase(mapId, lobbyPreview) {
     lag.rotation.x=-Math.PI/2; lag.position.set(1500,0.72,1500); R3.scene.add(lag);
     addStyledBridge(680,riverCenterZ(680,'swamp'),0,155,250,'swamp'); addStyledBridge(2320,riverCenterZ(2320,'swamp'),0,155,250,'swamp');
     addStyledBridge(1500,1135,0,128,270,'swamp'); addStyledBridge(1500,1865,0,128,270,'swamp'); addStyledBridge(1135,1500,Math.PI/2,128,270,'swamp'); addStyledBridge(1865,1500,Math.PI/2,128,270,'swamp');
+    const mPMat = new THREE.MeshBasicMaterial({color:0x84cc16, transparent:true, opacity:0.22, depthWrite:false});
+    SWAMP_MIST_PATCHES.forEach(mp => {
+      const pm = new THREE.Mesh(getGeo('swMp',()=>{const c=new THREE.CircleGeometry(1,20);c.rotateX(-Math.PI/2);return c;}), mPMat);
+      pm.scale.set(mp.r, 1, mp.r); pm.position.set(mp.x, 1.5, mp.z); R3.scene.add(pm);
+    });
   } else if (mapId==='ice') {
     buildWaterRibbon('ice', 138, 0, MAP_SIZE);
     addStyledBridge(680,riverCenterZ(680,'ice'),0,166,330,'ice'); addStyledBridge(2320,riverCenterZ(2320,'ice'),0,166,330,'ice');
+  } else if (mapId==='desert') {
+    const oasis = new THREE.Mesh(new THREE.CircleGeometry(260, 32), new THREE.MeshLambertMaterial({map:ASSET_BANK.tex.waterBase,transparent:true,opacity:0.90}));
+    oasis.rotation.x=-Math.PI/2; oasis.position.set(1500, 0.72, 1500); R3.scene.add(oasis);
+  } else if (mapId==='sky') {
+    addStyledBridge(1500, 1060, 0, 134, 440, 'ice');
+    addStyledBridge(1500, 1940, 0, 134, 440, 'ice');
+    addStyledBridge(680, 1500, 0, 136, 1140, 'default');
+    addStyledBridge(2320, 1500, 0, 136, 1140, 'default');
+    SKY_TEMP_BRIDGES.forEach(tb => {
+      const tm = new THREE.MeshBasicMaterial({color:0xfef08a, transparent:true, opacity:0.68, side:THREE.DoubleSide, depthWrite:false});
+      const br = new THREE.Mesh(new THREE.PlaneGeometry(tb.w, tb.h), tm);
+      br.rotation.x = -Math.PI/2; br.position.set(tb.x, 1.2, tb.z); R3.scene.add(br);
+      R3.skyTempMeshes.push({ mesh: br, mat: tm });
+    });
   } else {
     buildWaterRibbon('fire', 90, 0, MAP_SIZE);
     const moat=new THREE.Mesh(new THREE.RingGeometry(245,455,36), new THREE.MeshLambertMaterial({map:ASSET_BANK.tex.waterBase,emissive:0xea580c,emissiveIntensity:0.65,side:THREE.DoubleSide}));
@@ -3308,11 +4171,12 @@ function buildWorldBase(mapId, lobbyPreview) {
     if (!lobbyPreview) R3.sceneryItems.push({mesh:rock,x:rx,z:rz});
   }
 
-  // Trees (excluding roads & mines!)
-  const trunkMat=new THREE.MeshLambertMaterial({color:mapId==='swamp'?0x2a2118:0x5c4033}), leafMat=new THREE.MeshLambertMaterial({color:{default:0x15803d,swamp:0x365314,ice:0xe0f2fe,fire:0x451a03}[mapId]});
+  // Trees (bỏ qua desert/sky vì đã có cây riêng trong buildInstancedProps)
+  const trunkMat=new THREE.MeshLambertMaterial({color:mapId==='swamp'?0x2a2118:0x5c4033}), leafMat=new THREE.MeshLambertMaterial({color:{default:0x15803d,swamp:0x365314,ice:0xe0f2fe,fire:0x451a03,desert:0x16a34a,sky:0xf9a8d4}[mapId]});
   const pineLeafMat=mapId==='ice'?new THREE.MeshLambertMaterial({color:0x1e4e5f}):leafMat;
   const trGeo=getGeo('treeTr',()=>new THREE.CylinderGeometry(5,8,38,5)), c1Geo=getGeo('treeC1',()=>new THREE.ConeGeometry(28,48,6)), c2Geo=getGeo('treeC2',()=>new THREE.ConeGeometry(20,38,6)), oakGeo=getGeo('treeOak',()=>new THREE.DodecahedronGeometry(26,0)), spireGeo=getGeo('treeSp',()=>new THREE.ConeGeometry(22,82,5));
-  for(let i=0;i<68;i++){
+  const treeLimit = (mapId==='desert'||mapId==='sky') ? 0 : 68;
+  for(let i=0;i<treeLimit;i++){
     const x=160+Math.random()*(MAP_SIZE-320),z=160+Math.random()*(MAP_SIZE-320);
     if(isOnBridge(x,z,mapId)||isOnRoad(x,z,78)||CORNER_POS.some(c=>Math.hypot(c.x-x,c.z-z)<390)||SHIELD_TOWERS.some(t=>Math.hypot(t.x-x,t.z-z)<225)||EXTRA_MINES.some(m=>Math.hypot(m.x-x,m.z-z)<120))continue;
     if(mapId!=='swamp'&&isInRiver(x,z,mapId))continue;
@@ -3333,18 +4197,19 @@ function buildWorldBase(mapId, lobbyPreview) {
 
   const count=110, pos=new Float32Array(count*3); for(let i=0;i<count;i++){pos[i*3]=Math.random()*MAP_SIZE;pos[i*3+1]=12+Math.random()*260;pos[i*3+2]=Math.random()*MAP_SIZE;}
   const pGeo=new THREE.BufferGeometry(); pGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  R3.envParticles=new THREE.Points(pGeo,new THREE.PointsMaterial({map:ASSET_BANK.tex.glow,color:{default:0xfef08a,swamp:0x2dd4bf,ice:0xffffff,fire:0xfb923c}[mapId],size:mapId==='ice'?16:14,transparent:true,opacity:0.82,depthWrite:false}));
+  R3.envParticles=new THREE.Points(pGeo,new THREE.PointsMaterial({map:ASSET_BANK.tex.glow,color:{default:0xfef08a,swamp:0x2dd4bf,ice:0xffffff,fire:0xfb923c,desert:0xfde68a,sky:0xf9a8d4}[mapId],size:mapId==='ice'?16:14,transparent:true,opacity:0.82,depthWrite:false}));
   R3.scene.add(R3.envParticles);
 
   WEATHER.init(mapId, lobbyPreview);
 }
 
 // 6 Faction-Distinct Fortresses (kiến trúc riêng rõ nét + hiệu ứng hư hại dưới 50% HP)
-function buildFortMesh(x, z, teamIdx, fac) {
+function buildFortMesh(x, z, teamIdx, fac, mapId) {
+  const mId = mapId || (typeof SIM !== 'undefined' && APP.inGame ? SIM.map : APP.lobbyMap);
   const fg=new THREE.Group(); fg.position.set(x,0,z);
-  const fStoneMat=getMat('fmStone_'+fac,()=>new THREE.MeshLambertMaterial({
+  const fStoneMat=getMat('fmStone_'+fac+'_'+mId,()=>new THREE.MeshLambertMaterial({
     map:ASSET_BANK.tex.masonry,
-    color: fac==='light'?0xf8fafc:(fac==='dark'?0x1e1b2e:(fac==='tech'?0x64748b:(fac==='zomb'?0x4b5563:(fac==='elem'?0x57534e:0xcbd5e1))))
+    color: mId==='desert'?0xd6a65a:(mId==='sky'?0xf8fafc:(mId==='ice'?0xdcf1fb:(mId==='fire'?0x3f2e2b:(mId==='swamp'?0x3e523a:(fac==='light'?0xf8fafc:(fac==='dark'?0x1e1b2e:(fac==='tech'?0x64748b:(fac==='zomb'?0x4b5563:(fac==='elem'?0x57534e:0xcbd5e1)))))))))
   }));
   const fWoodMat=getMat('fmWood',()=>new THREE.MeshLambertMaterial({map:ASSET_BANK.tex.wood}));
   const col=TEAM_COLORS[teamIdx], fMeta=FACTION_META[fac||'stick'];
@@ -3384,6 +4249,17 @@ function buildFortMesh(x, z, teamIdx, fac) {
   const pole=new THREE.Mesh(getGeo('fPole',()=>new THREE.CylinderGeometry(2.5,2.5,138,5)),fStoneMat); pole.position.set(0,78,0); fg.add(pole);
   const flag=new THREE.Mesh(getGeo('fFlag',()=>new THREE.PlaneGeometry(46,34)),banMat); flag.position.set(24,130,0); fg.add(flag);
   const healRing=new THREE.Mesh(getGeo('fHR',()=>{const r=new THREE.RingGeometry(130,165,30);r.rotateX(-Math.PI/2);return r;}), new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:0,depthWrite:false})); healRing.position.y=2.0; fg.add(healRing);
+  if (mId === 'ice') {
+    const icM = getMat('fIceC',()=>new THREE.MeshLambertMaterial({color:0xe0f2fe,emissive:0x38bdf8,emissiveIntensity:0.3,transparent:true,opacity:0.78}));
+    [[-64,0],[64,0],[0,-64],[0,64]].forEach(pt=>{const sp=new THREE.Mesh(getGeo('fIceSp',()=>new THREE.ConeGeometry(12,38,5)),icM);sp.position.set(pt[0],76,pt[1]);fg.add(sp);});
+  } else if (mId === 'swamp') {
+    [[-62,62],[62,62]].forEach(pt=>{const sp=makeGlowSprite(0xa3e635,42,0.72,true);sp.position.set(pt[0],42,pt[1]);fg.add(sp);});
+  } else if (mId === 'fire') {
+    [[-58,-58],[58,-58],[-58,58],[58,58]].forEach(pt=>{const fl=new THREE.Mesh(getGeo('fFireT',()=>new THREE.ConeGeometry(10,26,5)),getMat('cfF',()=>new THREE.MeshBasicMaterial({color:0xf97316})));fl.position.set(pt[0],122,pt[1]);fg.add(fl);});
+  } else if (mId === 'sky') {
+    const halo = new THREE.Mesh(getGeo('fSkyR',()=>new THREE.TorusGeometry(118,8,6,20)), getMat('fSkyRM',()=>new THREE.MeshBasicMaterial({color:0xf8fafc,transparent:true,opacity:0.55})));
+    halo.rotation.x=Math.PI/2; halo.position.y=6; fg.add(halo);
+  }
   fg.userData={flag, healRing, trimMat}; R3.scene.add(fg); return fg;
 }
 
@@ -3400,6 +4276,52 @@ function buildTowerMesh(x, z, isS) {
   const beam=new THREE.Mesh(getGeo('twBeam',()=>new THREE.CylinderGeometry(16,26,240,8,1,true)),beamMat); beam.position.y=140; tg.add(beam);
   const outpostWall=buildRingWallMesh(95,0x22c55e); tg.add(outpostWall);
   tg.userData={cry,rune,crystalMat:cryM,ringMat:rMat,beamMat,outpostWall}; R3.scene.add(tg); return tg;
+}
+
+function buildSpecialBuildingMesh(b) {
+  const cfg = getSpecialCfgByKey(b.key) || SPECIAL_BUILDINGS.stick;
+  const g = new THREE.Group(); g.position.set(b.x, 0, b.z);
+  const stoneM = getMat('sbStone', () => new THREE.MeshLambertMaterial({ map:ASSET_BANK.tex.masonry, color:0x64748b }));
+  const woodM = getMat('sbWood', () => new THREE.MeshLambertMaterial({ map:ASSET_BANK.tex.wood }));
+  const tCol = TEAM_COLORS[b.team] || cfg.color;
+  const accM = getMat('sbAcc_'+b.team+'_'+b.key, () => new THREE.MeshLambertMaterial({ color:cfg.color, emissive:cfg.color, emissiveIntensity:0.55 }));
+  const teamM = getMat('sbTm_'+tCol, () => new THREE.MeshLambertMaterial({ color:tCol }));
+  let spinObj = null;
+
+  const base = new THREE.Mesh(getGeo('sbBase', () => new THREE.CylinderGeometry(36, 42, 10, 8)), stoneM);
+  base.position.y = 5; base.castShadow = true; base.receiveShadow = true; g.add(base);
+
+  if (b.key === 'crypt') {
+    const body = new THREE.Mesh(getGeo('crBody', () => new THREE.BoxGeometry(44, 34, 48)), stoneM); body.position.y = 24; body.castShadow = true; g.add(body);
+    const roof = new THREE.Mesh(getGeo('crRoof', () => new THREE.ConeGeometry(34, 22, 4)), accM); roof.position.y = 51; roof.rotation.y = Math.PI/4; g.add(roof);
+    const sp = makeGlowSprite(0x84cc16, 46, 0.72, true); sp.position.set(0, 34, 24); g.add(sp);
+  } else if (b.key === 'generator') {
+    const core = new THREE.Mesh(getGeo('gnCore', () => new THREE.CylinderGeometry(16, 18, 42, 10)), teamM); core.position.y = 30; g.add(core);
+    const ring = new THREE.Mesh(getGeo('gnRing', () => new THREE.TorusGeometry(28, 3.2, 6, 16)), accM); ring.position.y = 36; ring.rotation.x = Math.PI/2; g.add(ring); spinObj = ring;
+    const orb = new THREE.Mesh(getGeo('gnOrb', () => new THREE.SphereGeometry(11, 10, 8)), accM); orb.position.y = 60; g.add(orb);
+  } else if (b.key === 'cross') {
+    const vert = new THREE.Mesh(getGeo('csVert', () => new THREE.BoxGeometry(10, 72, 10)), accM); vert.position.y = 44; g.add(vert);
+    const horz = new THREE.Mesh(getGeo('csHorz', () => new THREE.BoxGeometry(44, 10, 10)), accM); horz.position.y = 58; g.add(horz);
+    const halo = new THREE.Mesh(getGeo('csHalo', () => new THREE.TorusGeometry(24, 2.2, 5, 16)), accM); halo.position.y = 58; g.add(halo); spinObj = halo;
+  } else if (b.key === 'blackhole') {
+    const orb = new THREE.Mesh(getGeo('bhOrb', () => new THREE.SphereGeometry(20, 12, 10)), getMat('bhCore', () => new THREE.MeshBasicMaterial({ color:0x05020a }))); orb.position.y = 42; g.add(orb);
+    const disk = new THREE.Mesh(getGeo('bhDisk', () => new THREE.RingGeometry(24, 38, 22)), getMat('bhDiskM', () => new THREE.MeshBasicMaterial({ color:0xa855f7, side:THREE.DoubleSide, transparent:true, opacity:0.86 }))); disk.position.y = 42; disk.rotation.x = Math.PI/2.6; g.add(disk); spinObj = disk;
+    const sp = makeGlowSprite(0xa855f7, 68, 0.58, true); sp.position.y = 42; g.add(sp);
+  } else if (b.key === 'watchtower') {
+    const legG = getGeo('wtLeg', () => new THREE.BoxGeometry(5, 62, 5));
+    [[-16,-16],[16,-16],[-16,16],[16,16]].forEach(p => { const l = new THREE.Mesh(legG, woodM); l.position.set(p[0], 36, p[1]); l.castShadow = true; g.add(l); });
+    const deck = new THREE.Mesh(getGeo('wtDeck', () => new THREE.BoxGeometry(42, 6, 42)), woodM); deck.position.y = 66; g.add(deck);
+    const rail = new THREE.Mesh(getGeo('wtRail', () => new THREE.BoxGeometry(44, 9, 44)), getMat('wtWire', () => new THREE.MeshLambertMaterial({ color:0x78350f, wireframe:true }))); rail.position.y = 73; g.add(rail);
+    const archBody = new THREE.Mesh(getGeo('wtAB', () => new THREE.CylinderGeometry(4.5, 5.5, 16, 6)), teamM); archBody.position.y = 77; g.add(archBody);
+    const archHd = new THREE.Mesh(getGeo('wtAH', () => new THREE.SphereGeometry(5, 6, 5)), accM); archHd.position.y = 89; g.add(archHd);
+  } else {
+    const trunk = new THREE.Mesh(getGeo('ptTr', () => new THREE.CylinderGeometry(7, 13, 44, 7)), woodM); trunk.position.y = 26; trunk.castShadow = true; g.add(trunk);
+    const c1 = new THREE.Mesh(getGeo('ptC1', () => new THREE.DodecahedronGeometry(26, 0)), accM); c1.position.y = 54; g.add(c1);
+    const c2 = new THREE.Mesh(getGeo('ptC2', () => new THREE.DodecahedronGeometry(18, 0)), teamM); c2.position.y = 70; g.add(c2); spinObj = c2;
+  }
+  const glow = makeGlowSprite(cfg.color, 52, 0.35, true); glow.position.y = 32; g.add(glow);
+  g.userData = { spin: spinObj, trimMat: accM, key: b.key };
+  R3.scene.add(g); return g;
 }
 
 function stepAmbientAnims(dt, sec) {
@@ -3423,6 +4345,13 @@ function stepAmbientAnims(dt, sec) {
       a.ph = (a.ph + dt * 0.22) % 1;
       a.obj.position.set(a.baseX + a.ph * 120, 90 + a.ph * 240, a.baseZ - a.ph * 60);
       a.obj.scale.setScalar(0.75 + a.ph * 1.8);
+    } else if (a.kind === 'dust') {
+      a.ph += dt * 0.48;
+      a.obj.position.set(a.baseX + Math.sin(a.ph) * 210, 32, a.baseZ + Math.cos(a.ph * 0.7) * 160);
+      a.obj.rotation.y += dt * 6;
+    } else if (a.kind === 'pad') {
+      a.ph += dt * 2.4; a.obj.rotation.z += dt * 2.2;
+      a.obj.scale.setScalar(0.92 + Math.sin(a.ph) * 0.14);
     }
   }
 }
@@ -3433,7 +4362,7 @@ function initLobbyScene(mapId) {
   if (APP.lobbyRaf) { cancelAnimationFrame(APP.lobbyRaf); APP.lobbyRaf = 0; }
   reset3DState(); buildWorldBase(mapId, true);
   const demoFacs = ['stick','light','elem','dark'];
-  CORNER_POS.forEach((c, i) => { R3.fortMeshes[i] = buildFortMesh(c.x, c.z, i, demoFacs[i]); });
+  CORNER_POS.forEach((c, i) => { R3.fortMeshes[i] = buildFortMesh(c.x, c.z, i, demoFacs[i], mapId); });
   R3.towerMeshes[0] = buildTowerMesh(CENTER_POS.x, CENTER_POS.z, true);
   SHIELD_TOWERS.forEach((st, idx) => { R3.towerMeshes[idx+1] = buildTowerMesh(st.x, st.z, false); });
   markShadowDirty();
@@ -3448,6 +4377,7 @@ function initLobbyScene(mapId) {
     R3.camera.lookAt(HALF_MAP, 40, HALF_MAP);
     if (ASSET_BANK.tex.waterBase) ASSET_BANK.tex.waterBase.offset.x -= 0.09 * dt;
     if (ASSET_BANK.tex.waterFoam) ASSET_BANK.tex.waterFoam.offset.x -= 0.16 * dt;
+    if (R3.cloudLayers.length > 0 && ASSET_BANK.tex.cloud) ASSET_BANK.tex.cloud.offset.x += 0.015 * dt;
     R3.towerMeshes.forEach((tg, i) => { if (!tg) return; tg.userData.cry.rotation.y = sec*1.4+i; tg.userData.rune.rotation.z = sec*0.35; });
     R3.fortMeshes.forEach((fg, i) => { if (fg && fg.userData.flag) fg.userData.flag.rotation.y = Math.sin(sec*3+i)*0.28; });
     stepAmbientAnims(dt, sec);
@@ -3490,12 +4420,17 @@ function init3DScene() {
   R3.fxCanvas = document.getElementById('fxCanvas'); R3.fxCanvas.width = window.innerWidth; R3.fxCanvas.height = window.innerHeight; R3.fxCtx = R3.fxCanvas.getContext('2d');
   R3.mmCanvas = document.getElementById('minimapCanvas'); R3.mmCtx = R3.mmCanvas.getContext('2d');
   const mmW = R3.mmCanvas.width; R3.mmBaseCanvas = document.createElement('canvas'); R3.mmBaseCanvas.width = R3.mmBaseCanvas.height = mmW;
-  const mb = R3.mmBaseCanvas.getContext('2d'); mb.fillStyle = {default:'#1d4420',swamp:'#162617',ice:'#6aa0c2',fire:'#2a130f'}[SIM.map]; mb.fillRect(0,0,mmW,mmW);
-  const waterCol = {default:'#0284c7',swamp:'#28441f',ice:'#93c5fd',fire:'#ea580c'}[SIM.map], brCol = {default:'#94a3b8',swamp:'#785136',ice:'#e0f2fe',fire:'#334155'}[SIM.map];
+  const mb = R3.mmBaseCanvas.getContext('2d'); mb.fillStyle = {default:'#1d4420',swamp:'#162617',ice:'#6aa0c2',fire:'#2a130f',desert:'#c29152',sky:'#0c4a6e'}[SIM.map]; mb.fillRect(0,0,mmW,mmW);
+  const waterCol = {default:'#0284c7',swamp:'#28441f',ice:'#93c5fd',fire:'#ea580c',desert:'#0d9488',sky:'#e0f2fe'}[SIM.map], brCol = {default:'#94a3b8',swamp:'#785136',ice:'#e0f2fe',fire:'#334155',desert:'#d6a65a',sky:'#fef08a'}[SIM.map];
   const step = 2, n = Math.ceil(mmW / step);
   for (let py=0;py<n;py++) for (let px=0;px<n;px++) {
     const wx=((px+0.5)/n)*MAP_SIZE, wz=((py+0.5)/n)*MAP_SIZE;
-    if (isOnBridge(wx,wz)&&Math.hypot(wx-CENTER_POS.x,wz-CENTER_POS.z)>=245) { mb.fillStyle=brCol; mb.fillRect(px*step,py*step,step,step); }
+    if (SIM.map === 'sky') {
+      if (!isInRiver(wx, wz, 'sky', true)) { mb.fillStyle='#cbd5e1'; mb.fillRect(px*step,py*step,step,step); }
+    } else if (SIM.map === 'desert') {
+      if (Math.hypot(wx-CENTER_POS.x,wz-CENTER_POS.z)<260) { mb.fillStyle=waterCol; mb.fillRect(px*step,py*step,step,step); }
+      else if (DESERT_CLIFFS.some(cl=>Math.hypot(wx-cl.x,wz-cl.z)<cl.r)) { mb.fillStyle='#78350f'; mb.fillRect(px*step,py*step,step,step); }
+    } else if (isOnBridge(wx,wz)&&Math.hypot(wx-CENTER_POS.x,wz-CENTER_POS.z)>=245) { mb.fillStyle=brCol; mb.fillRect(px*step,py*step,step,step); }
     else if (isInRiver(wx,wz)) { mb.fillStyle=waterCol; mb.fillRect(px*step,py*step,step,step); }
   }
   R3.mmFogCanvas = document.createElement('canvas'); R3.mmFogCanvas.width = R3.mmFogCanvas.height = mmW; R3.mmFogCtx = R3.mmFogCanvas.getContext('2d');
@@ -3513,7 +4448,7 @@ function init3DScene() {
   });
 
   SIM.players.forEach((p, i) => {
-    const fg = buildFortMesh(p.x, p.z, i, p.faction); fg.visible = false; R3.fortMeshes[i] = fg;
+    const fg = buildFortMesh(p.x, p.z, i, p.faction, SIM.map); fg.visible = false; R3.fortMeshes[i] = fg;
     const r1 = buildRingWallMesh(RING_RADII.ring1, TEAM_COLORS[i]); r1.position.set(p.x,0,p.z); R3.scene.add(r1); R3.ring1Meshes[i] = r1;
     const r2 = buildRingWallMesh(RING_RADII.ring2, TEAM_COLORS[i]); r2.position.set(p.x,0,p.z); R3.scene.add(r2); R3.ring2Meshes[i] = r2;
   });
@@ -3575,8 +4510,10 @@ function spawnProjectile(kind, x1, y1, z1, x2, y2, z2, color) {
 function createUnitMesh(u) {
   const def = UNIT_DEFS[u.type], g = new THREE.Group();
   const isDruid = u.type==='elem_druid', isWolf = u.type==='min_wolf', isBear = u.type==='min_bear';
-  const facCol = (isDruid||isWolf||isBear) ? (isBear?0x365314:(isWolf?0x14b8a6:0x15803d)) : (def.fac==='light'?0xfef08a:(def.fac==='dark'?0x7e22ce:(u.team===-1||u.team===99?0x84cc16:TEAM_COLORS[u.team])));
-  const accentCol = (isDruid||isWolf||isBear) ? 0x4ade80 : (def.fac==='light'?0xffffff:(def.fac==='dark'?0xc084fc:(def.fac==='tech'?0x38bdf8:0xfde047)));
+  const npcCol = u.type.startsWith('npc_def_')?0x4d7c0f:(u.type.startsWith('npc_sw_')?0x3f6212:(u.type.startsWith('npc_ic_')?0x38bdf8:(u.type.startsWith('npc_fr_')?0x991b1b:(u.type.startsWith('npc_ds_')?0xb45309:(u.type.startsWith('npc_sk_')?0xe0f2fe:0x84cc16)))));
+  const npcAcc = u.type.startsWith('npc_def_')?0x84cc16:(u.type.startsWith('npc_sw_')?0xa3e635:(u.type.startsWith('npc_ic_')?0xe0f2fe:(u.type.startsWith('npc_fr_')?0xf97316:(u.type.startsWith('npc_ds_')?0xfde047:(u.type.startsWith('npc_sk_')?0x818cf8:0xa3e635)))));
+  const facCol = def.isNpc ? npcCol : ((isDruid||isWolf||isBear) ? (isBear?0x365314:(isWolf?0x14b8a6:0x15803d)) : (def.fac==='light'?0xfef08a:(def.fac==='dark'?0x7e22ce:TEAM_COLORS[u.team])));
+  const accentCol = def.isNpc ? npcAcc : ((isDruid||isWolf||isBear) ? 0x4ade80 : (def.fac==='light'?0xffffff:(def.fac==='dark'?0xc084fc:(def.fac==='tech'?0x38bdf8:0xfde047))));
   const bKey = 'b_'+u.team+'_'+u.type.slice(0,5)+'_'+facCol;
   const bodyMat = getMat(bKey, () => new THREE.MeshLambertMaterial({ color:facCol }));
   const stealthBodyMat = u.type==='dark_assassin' ? getMat('st_'+bKey, () => new THREE.MeshLambertMaterial({ color:facCol, transparent:true, opacity:0.42 })) : bodyMat;
@@ -3587,8 +4524,8 @@ function createUnitMesh(u) {
   const sh = new THREE.Mesh(getGeo('sh',()=>new THREE.CircleGeometry(14,10)), getMat('shD',()=>new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.glow,color:0x000000,transparent:true,opacity:0.55,depthWrite:false})));
   sh.rotation.x=-Math.PI/2; sh.position.y=0.6; g.add(sh);
 
-  if (def.fac==='light'||def.fac==='dark'||def.isBoss||isDruid||u._converted) {
-    const aCol = u._converted?0xc084fc:(isDruid?0x4ade80:(def.fac==='light'?0xfef08a:(def.fac==='dark'?0xa855f7:TEAM_COLORS[u.team]||0xf97316)));
+  if (def.fac==='light'||def.fac==='dark'||def.isBoss||isDruid||u._converted||u._fromBuilding) {
+    const aCol = u._fromBuilding?(def.fac==='zomb'?0x84cc16:0xc084fc):(u._converted?0xc084fc:(isDruid?0x4ade80:(def.fac==='light'?0xfef08a:(def.fac==='dark'?0xa855f7:TEAM_COLORS[u.team]||0xf97316))));
     const aura = new THREE.Mesh(getGeo('aurR',()=>new THREE.PlaneGeometry(42,42)), getMat('auR_'+aCol,()=>new THREE.MeshBasicMaterial({map:ASSET_BANK.tex.rune,color:aCol,transparent:true,opacity:0.55,depthWrite:false})));
     aura.rotation.x=-Math.PI/2; aura.position.y=1.0; g.add(aura);
   }
@@ -3724,7 +4661,7 @@ function spawnEffect(kind, x, z, color, radius) {
     mesh.scale.set(r, 1, r);
   }
   g.add(mesh); R3.scene.add(g);
-  const dur = kind === 'lavaWarn' ? 1.8 : (kind === 'tentacleWarn' ? 1.0 : (kind === 'blizzard' ? 0.9 : 0.65));
+  const dur = kind === 'lavaWarn' ? MAP_RULES.fire.warnSec : (kind === 'tentacleWarn' ? MAP_RULES.swamp.tentWarn : (kind === 'quicksandWarn' ? MAP_RULES.desert.qsWarn : (kind === 'lightningWarn' ? MAP_RULES.sky.boltWarn : (kind === 'blizzard' ? 0.9 : 0.65))));
   R3.effects.push({ group:g, mat, life:dur, maxLife:dur, kind, baseScale: mesh.scale.x });
 }
 
@@ -3744,9 +4681,11 @@ function updateFogOfWar() {
         }
       }
     };
-    for (let i = 0; i < SIM.players.length; i++) { const p = SIM.players[i]; if (p.active && p.alive && isAllyTeam(APP.mySlot, p.slot)) reveal(p.x, p.z, 540); }
-    for (let i = 0; i < SIM.towers.length; i++) { const tw = SIM.towers[i]; if (isAllyTeam(APP.mySlot, tw.owner)) reveal(tw.x, tw.z, tw.outpostHp > 0 ? 520 : (tw.kind === 'shield' ? 480 : 440)); }
-    for (let i = 0; i < SIM.units.length; i++) { const u = SIM.units[i]; if (isAllyTeam(APP.mySlot, u.team)) { const d = UNIT_DEFS[u.type]; reveal(u.x, u.z, d.air || d.rng >= 200 ? 470 : 370); } }
+    const swVis = (SIM.map === 'swamp' && WEATHER.state === 'mist') ? MAP_RULES.swamp.fogVisionMult : 1.0;
+    for (let i = 0; i < SIM.players.length; i++) { const p = SIM.players[i]; if (p.active && p.alive && isAllyTeam(APP.mySlot, p.slot)) reveal(p.x, p.z, Math.round(540 * swVis)); }
+    for (let i = 0; i < SIM.towers.length; i++) { const tw = SIM.towers[i]; if (isAllyTeam(APP.mySlot, tw.owner)) reveal(tw.x, tw.z, Math.round((tw.outpostHp > 0 ? 520 : (tw.kind === 'shield' ? 480 : 440)) * swVis)); }
+    for (let i = 0; i < SIM.specialBuildings.length; i++) { const b = SIM.specialBuildings[i]; if (b.hp > 0 && isAllyTeam(APP.mySlot, b.team)) reveal(b.x, b.z, b.key === 'watchtower' ? SPECIAL_BUILDINGS.stick.reveal : Math.round(380 * swVis)); }
+    for (let i = 0; i < SIM.units.length; i++) { const u = SIM.units[i]; if (isAllyTeam(APP.mySlot, u.team)) { const d = UNIT_DEFS[u.type]; reveal(u.x, u.z, Math.round((d.air || d.rng >= 200 ? 470 : 370) * swVis)); } }
   }
   if (changed || R3.fogDirty) {
     R3.fogDirty = false;
@@ -3771,6 +4710,14 @@ function isWorldExplored(wx, wz) {
   const gx = Math.max(0, Math.min(FOG_GRID - 1, (wx / CELL_SIZE) | 0));
   const gz = Math.max(0, Math.min(FOG_GRID - 1, (wz / CELL_SIZE) | 0));
   return R3.fogGrid[gz * FOG_GRID + gx] >= 1;
+}
+function isRevealedToTeam(teamSlot, wx, wz) {
+  if (isAllyTeam(APP.mySlot, teamSlot)) return isWorldExplored(wx, wz);
+  for (let i = 0; i < SIM.players.length; i++) { const p = SIM.players[i]; if (p.active && p.alive && isAllyTeam(teamSlot, p.slot) && Math.hypot(p.x - wx, p.z - wz) < 540) return true; }
+  for (let i = 0; i < SIM.towers.length; i++) { const tw = SIM.towers[i]; if (isAllyTeam(teamSlot, tw.owner) && Math.hypot(tw.x - wx, tw.z - wz) < (tw.outpostHp > 0 ? 520 : 480)) return true; }
+  for (let i = 0; i < SIM.specialBuildings.length; i++) { const b = SIM.specialBuildings[i]; if (b.hp > 0 && isAllyTeam(teamSlot, b.team) && Math.hypot(b.x - wx, b.z - wz) < (b.key === 'watchtower' ? SPECIAL_BUILDINGS.stick.reveal : 380)) return true; }
+  for (let i = 0; i < SIM.units.length; i++) { const u = SIM.units[i]; if (u.hp > 0 && isAllyTeam(teamSlot, u.team)) { const d = UNIT_DEFS[u.type]; if (Math.hypot(u.x - wx, u.z - wz) < (d.air || d.rng >= 200 ? 470 : 370)) return true; } }
+  return false;
 }
 
 // ==================== 14. CAMERA, R/F PITCH, 1-8 BUY & TOUCH MINIMAP ====================
@@ -3984,8 +4931,10 @@ function buildShopAndForgeUI() {
     card.id = 'uc_' + k; card.onclick = () => cmdBuy(k);
     card.onmouseenter = ev => showUnitTooltip(ev, k);
     card.onmouseleave = () => { document.getElementById('unitTooltip').style.display = 'none'; };
+    const tagsHtml = getCardTagsHtml(def);
     card.innerHTML = `<div class="uc-top"><span class="uc-key">${idx + 1}</span><span class="uc-role ${def.roleCls || ''}">${def.role}</span></div>
       <div class="uc-icon">${svgIco(def.svg, 24, fm.color)}</div><div class="uc-name">${def.name}</div>
+      ${tagsHtml ? `<div class="uc-tags">${tagsHtml}</div>` : ''}
       <div class="uc-cost">${svgIco('gold', 11)} ${def.cost}</div><div class="uc-cd" id="cd_${k}"></div>`;
     container.appendChild(card);
   });
@@ -4002,15 +4951,23 @@ function buildShopAndForgeUI() {
     el.innerHTML = `<span style="display:flex;align-items:center;gap:3px;">${svgIco(b.ico, 11, '#fde047')}${b.lbl}</span><span id="bSub_${b.key}" style="font-size:9.5px;color:#fff;"></span>`;
     bGrid.appendChild(el);
   });
+  const spCfg = SPECIAL_BUILDINGS[f];
+  if (spCfg) {
+    const spIco = { tech:'ult', elem:'leaf', zomb:'skull', stick:'bow', light:'cross', dark:'demon' }[f] || 'shield';
+    const el = document.createElement('button');
+    el.className = 'build-btn special'; el.id = 'bBtn_special'; el.onclick = () => cmdBuildSpecial(); el.title = spCfg.desc;
+    el.innerHTML = `<span style="display:flex;align-items:center;gap:4px;">${svgIco(spIco, 12, spCfg.hex)}${spCfg.name}</span><span id="bSub_special" style="font-size:9.5px;color:#fde047;"></span>`;
+    bGrid.appendChild(el);
+  }
 
   const fBox = document.getElementById('forgeBox'); fBox.innerHTML = '';
   [
-    { key:'atk', label:'Vũ Khí', ico:'sword' },
-    { key:'arm', label:'Giáp', ico:'shield' },
-    { key:'mine', label:'Đào', ico:'miner' }
+    { key:'atk', label:'Vũ Khí', ico:'sword', tip:'+15% Sát thương/cấp' },
+    { key:'arm', label:'Giáp', ico:'shield', tip:'+15% Máu tối đa & +2 Giáp/cấp' },
+    { key:'mine', label:'Đào', ico:'miner', tip:'+20% Vàng đào được/cấp' }
   ].forEach(fd => {
     const btn = document.createElement('button');
-    btn.className = 'forge-btn'; btn.id = 'fBtn_' + fd.key; btn.onclick = () => cmdUpgrade(fd.key);
+    btn.className = 'forge-btn'; btn.id = 'fBtn_' + fd.key; btn.title = fd.tip; btn.onclick = () => cmdUpgrade(fd.key);
     btn.innerHTML = `<span style="display:flex;align-items:center;gap:4px;" id="fLbl_${fd.key}">${svgIco(fd.ico, 12, '#7dd3fc')}${fd.label} Lv1</span><span id="fSub_${fd.key}">180g</span>`;
     fBox.appendChild(btn);
   });
@@ -4038,7 +4995,9 @@ function buildShopAndForgeUI() {
 
 function showUnitTooltip(ev, k) {
   const d = UNIT_DEFS[k], fm = FACTION_META[d.fac], tt = document.getElementById('unitTooltip');
+  const tags = getCardTagsHtml(d);
   tt.innerHTML = `<b style="color:#fde047;font-size:13px;display:flex;align-items:center;gap:5px;">${svgIco(d.svg, 16, fm.color)} ${d.name} (${d.role})</b>
+    ${tags ? `<div style="margin-top:3px;font-size:10.5px;font-weight:800;">${tags}</div>` : ''}
     <div style="margin:5px 0;color:#cbd5e1;">HP: ${d.hp} &nbsp; Công: ${d.dmg} &nbsp; Thủ: ${d.def || 0} &nbsp; Tầm: ${d.rng}</div>
     <div style="color:#7dd3fc;">${d.desc}</div>`;
   tt.style.display = 'block';
@@ -4060,7 +5019,13 @@ function updateHudRuntime() {
   const incStr = Number.isInteger(inc) ? String(inc) : inc.toFixed(1);
   setTextCached('hudIncome', 'inc', me.goldFrozen > 0 ? '(Đóng băng)' : `(+${incStr}/s)`);
   setTextCached('hudPop', 'pop', `${curPop}/${popCap}`);
-  setTextCached('hudArmor', 'arm', me.armorBonus > 0 ? '+50 Giáp' : '+0');
+  const forgeArm = (me.upgrades.arm || 0) * 2, towerArm = me.armorBonus || 0, totalArm = forgeArm + towerArm;
+  setTextCached('hudArmor', 'arm', totalArm > 0 ? `+${totalArm} Giáp` : '+0');
+  const armEl = document.getElementById('hudArmor');
+  if (armEl && armEl.parentElement) {
+    const armTip = `Lò Rèn +${forgeArm} • Trụ Khiên +${towerArm}` + (towerArm > 0 ? ' (-22% sát thương nhận)' : '');
+    if (R3.hudCache.armTip !== armTip) { R3.hudCache.armTip = armTip; armEl.parentElement.title = armTip; }
+  }
 
   const now = performance.now();
   for (let i = 0; i < R3.shopKeys.length; i++) {
@@ -4068,7 +5033,8 @@ function updateHudRuntime() {
     if (!card || !bar) continue;
     const def = UNIT_DEFS[k];
     const bombLocked = (k === 'tech_suicide' && (me.bombWaveCd > 0 || me.bombWaveUsed >= TECH_BOMB_MAX || countUnitType(APP.mySlot, 'tech_suicide') >= TECH_BOMB_MAX));
-    const dis = (me.gold < def.cost || curPop >= popCap || bombLocked);
+    const zombLocked = (k === 'zomb_boom' && (me.zombWaveCd > 0 || me.zombWaveUsed >= ZOMB_BOOM_MAX || countShopZombBoom(APP.mySlot) >= ZOMB_BOOM_MAX));
+    const dis = (me.gold < def.cost || curPop >= popCap || bombLocked || zombLocked);
     if (R3.hudCache['d_' + k] !== dis) { R3.hudCache['d_' + k] = dis; card.classList.toggle('disabled', dis); }
     const cdEnd = unitCooldowns[k] || 0;
     let w = now < cdEnd ? Math.min(100, ((cdEnd - now) / ((def.cd || 1.5) * 1000)) * 100) : 0;
@@ -4079,6 +5045,13 @@ function updateHudRuntime() {
         if (R3.hudCache.tbLbl !== lbl) { R3.hudCache.tbLbl = lbl; costEl.innerHTML = `${svgIco('gold', 11)} ${lbl}`; }
       }
       if (me.bombWaveCd > 0) w = Math.max(w, Math.min(100, (me.bombWaveCd / TECH_BOMB_WAVE_CD) * 100));
+    } else if (k === 'zomb_boom') {
+      const costEl = card.querySelector('.uc-cost');
+      if (costEl) {
+        const lbl = me.zombWaveCd > 0 ? `${Math.ceil(me.zombWaveCd)}s` : `${def.cost} (${me.zombWaveUsed || 0}/${ZOMB_BOOM_MAX})`;
+        if (R3.hudCache.zbLbl !== lbl) { R3.hudCache.zbLbl = lbl; costEl.innerHTML = `${svgIco('gold', 11)} ${lbl}`; }
+      }
+      if (me.zombWaveCd > 0) w = Math.max(w, Math.min(100, (me.zombWaveCd / ZOMB_BOOM_WAVE_CD) * 100));
     }
     bar.style.width = w > 0 ? w.toFixed(1) + '%' : '0%';
   }
@@ -4088,6 +5061,12 @@ function updateHudRuntime() {
   setTextCached('bSub_ring2', 'br2', r2 ? `${Math.round(me.ring2Hp)} HP` : `${FORT_COSTS.ring2}g`);
   setTextCached('bSub_outpost', 'bop', `${FORT_COSTS.outpost}g`);
   setTextCached('bSub_repair', 'brp', `${FORT_COSTS.repair}g`);
+  const spCfg = SPECIAL_BUILDINGS[me.faction];
+  if (spCfg) {
+    const spCnt = countSpecialBuildings(APP.mySlot), spMaxed = spCnt >= spCfg.max;
+    setTextCached('bSub_special', 'bsp', spMaxed ? `Đã xây (${spCnt}/${spCfg.max})` : `${spCfg.cost}g (${spCnt}/${spCfg.max})`);
+    if (R3.hudCache.spBuilt !== spMaxed) { R3.hudCache.spBuilt = spMaxed; const el = document.getElementById('bBtn_special'); if (el) el.classList.toggle('built', spMaxed); }
+  }
   if (R3.hudCache.r1 !== r1) { R3.hudCache.r1 = r1; const el = document.getElementById('bBtn_ring1'); if (el) el.classList.toggle('built', r1); }
   if (R3.hudCache.r2 !== r2) { R3.hudCache.r2 = r2; const el = document.getElementById('bBtn_ring2'); if (el) el.classList.toggle('built', r2); }
 
@@ -4142,6 +5121,7 @@ function gameLoop(now) {
       const u = SIM.units[i];
       if (u._hitFlash > 0) u._hitFlash = Math.max(0, u._hitFlash - dt);
       if (u._emergeT > 0) u._emergeT = Math.max(0, u._emergeT - dt);
+      if (u._roleTagT > 0) u._roleTagT = Math.max(0, u._roleTagT - dt);
       if (u._atkAnim > 0) u._atkAnim = Math.max(0, u._atkAnim - dt);
       if (u.targetX !== undefined) {
         u.x += (u.targetX - u.x) * alpha + (u.vx || 0) * dt * 0.28;
@@ -4187,6 +5167,17 @@ function gameLoop(now) {
 
   if (ASSET_BANK.tex.waterBase) ASSET_BANK.tex.waterBase.offset.x -= 0.09 * dt;
   if (ASSET_BANK.tex.waterFoam) ASSET_BANK.tex.waterFoam.offset.x -= 0.16 * dt;
+  if (R3.cloudLayers.length > 0 && ASSET_BANK.tex.cloud) ASSET_BANK.tex.cloud.offset.x += 0.015 * dt;
+  if (R3.skyTempMeshes.length > 0) {
+    const on = SIM.skyBridgeOn, warn = SIM.skyBridgeWarn;
+    R3.skyTempMeshes.forEach(tb => {
+      tb.mat.opacity = on ? (warn ? (0.45 + Math.sin(sec*12)*0.22) : 0.72) : (warn ? (0.20 + Math.sin(sec*12)*0.12) : 0.12);
+      tb.mat.color.setHex(warn ? 0xfacc15 : (on ? 0xe0f2fe : 0x64748b));
+    });
+  }
+  if (R3.obeliskGlows.length > 0) {
+    R3.obeliskGlows.forEach((sp, oi) => { const active = oi === SIM.activeObeliskIdx; const sz = active ? (84 + Math.sin(sec*6)*14) : 42; sp.scale.set(sz, sz, 1); });
+  }
   if (R3.rallyPing && R3.rallyPing.t > 0) R3.rallyPing.t = Math.max(0, R3.rallyPing.t - dt);
 
   envTick += dt; const doEnv = envTick >= 0.033; if (doEnv) envTick = 0;
@@ -4245,6 +5236,8 @@ function renderPooledFX2D(dt) {
 }
 
 const _seenUnits = new Set();
+const _seenSpecial = new Set();
+const _seenCollect = new Set();
 function sync3DObjects(dt, now, doEnv, doLbl) {
   const sec = now * 0.001;
   if (doEnv && R3.envParticles) {
@@ -4301,8 +5294,75 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
     tg.userData.outpostWall.visible = tw.outpostHp > 0;
   }
 
+  // Sync 6 Special Buildings meshes & labels
+  _seenSpecial.clear();
+  const labelLayerSb = R3.labelLayer || document.getElementById('labelLayer'), wH0 = window.innerWidth * 0.5, hH0 = window.innerHeight * 0.5;
+  for (let i = 0; i < SIM.specialBuildings.length; i++) {
+    const b = SIM.specialBuildings[i], sk = String(b.id); _seenSpecial.add(sk);
+    let mesh = R3.specialMeshes[sk];
+    if (!mesh) { mesh = buildSpecialBuildingMesh(b); R3.specialMeshes[sk] = mesh; }
+    const vis = b.hp > 0 && (isAllyTeam(APP.mySlot, b.team) || isWorldExplored(b.x, b.z));
+    mesh.visible = vis;
+    if (vis) {
+      if (mesh.userData.spin) mesh.userData.spin.rotation.z += dt * 1.4;
+      if (b.hp < b.maxHp * 0.5 && doEnv && Math.random() < 0.28) spawnBurst(b.x + (Math.random()-0.5)*36, b.z + (Math.random()-0.5)*36, 1, ['#475569','#f97316'], 12, 32, 5.5, 'smoke');
+    }
+    if (doLbl) {
+      const lk = 'sb_' + sk; let lbl = R3.labels[lk];
+      if (!vis) { if (lbl) lbl.style.display = 'none'; }
+      else {
+        SCRATCH.v1.set(b.x, b.key === 'watchtower' ? 112 : 92, b.z).project(R3.camera);
+        if (SCRATCH.v1.z > 1 || SCRATCH.v1.x < -1.1 || SCRATCH.v1.x > 1.1 || SCRATCH.v1.y < -1.1 || SCRATCH.v1.y > 1.1) { if (lbl) lbl.style.display = 'none'; }
+        else {
+          const cfg = getSpecialCfgByKey(b.key) || SPECIAL_BUILDINGS.stick;
+          if (!lbl) {
+            lbl = document.createElement('div'); lbl.className = 'unit-label';
+            const roleSub = b.key === 'watchtower' ? `<div class="u-role" style="border-color:${cfg.hex};color:${cfg.hex};">Phòng thủ • Xa</div>` : '';
+            lbl.innerHTML = `${roleSub}<div class="boss-tag" style="color:${cfg.hex};">${cfg.name}</div><div class="hp-wrap boss"><div class="hp-fill"></div></div><div class="sb-bar"><div class="sb-bar-fill" style="background:${cfg.hex}"></div></div>`;
+            lbl._hpFill = lbl.querySelector('.hp-fill'); lbl._tFill = lbl.querySelector('.sb-bar-fill');
+            labelLayerSb.appendChild(lbl); R3.labels[lk] = lbl;
+          }
+          lbl.style.display = 'flex';
+          lbl.style.transform = `translate3d(${(SCRATCH.v1.x * wH0 + wH0 - 29).toFixed(1)}px, ${(-SCRATCH.v1.y * hH0 + hH0).toFixed(1)}px, 0)`;
+          lbl._hpFill.style.width = Math.max(0, (b.hp / b.maxHp) * 100) + '%';
+          lbl._hpFill.style.background = isAllyTeam(APP.mySlot, b.team) ? '#22c55e' : '#ef4444';
+          lbl._tFill.style.width = Math.max(0, Math.min(100, (1 - b.timer / cfg.interval) * 100)) + '%';
+        }
+      }
+    }
+  }
+  for (const sk in R3.specialMeshes) {
+    if (_seenSpecial.has(sk)) continue;
+    R3.scene.remove(R3.specialMeshes[sk]); delete R3.specialMeshes[sk];
+    if (R3.labels['sb_' + sk]) { R3.labels['sb_' + sk].remove(); delete R3.labels['sb_' + sk]; }
+  }
+
+  // Sync map collectibles (Xe Vàng / Hũ Kho Báu / Hắc Diện Thạch)
+  _seenCollect.clear();
+  for (let i = 0; i < SIM.collectibles.length; i++) {
+    const col = SIM.collectibles[i], ck = String(col.id); _seenCollect.add(ck);
+    let cm = R3.collectMeshes[ck];
+    if (!cm) {
+      cm = new THREE.Group();
+      const cHex = col.kind==='chest'?0xfacc15:(col.kind==='obelisk'?0x22d3ee:0xf97316);
+      const geo = col.kind==='chest'?getGeo('colCh',()=>new THREE.BoxGeometry(24,18,16)):getGeo('colOb',()=>new THREE.OctahedronGeometry(14,0));
+      const mesh = new THREE.Mesh(geo, getMat('colM_'+cHex,()=>new THREE.MeshLambertMaterial({color:cHex,emissive:cHex,emissiveIntensity:0.65})));
+      mesh.position.y = 18; cm.add(mesh);
+      const gl = makeGlowSprite(cHex, 48, 0.72, true); gl.position.y = 22; cm.add(gl);
+      R3.scene.add(cm); R3.collectMeshes[ck] = cm;
+    }
+    cm.position.set(col.x, Math.sin(sec*4+col.id)*5, col.z);
+    cm.rotation.y += dt * 2.1;
+    cm.visible = isWorldExplored(col.x, col.z);
+  }
+  for (const ck in R3.collectMeshes) {
+    if (_seenCollect.has(ck)) continue;
+    R3.scene.remove(R3.collectMeshes[ck]); delete R3.collectMeshes[ck];
+  }
+
   _seenUnits.clear();
   const labelLayer = R3.labelLayer || document.getElementById('labelLayer'), wHalf = window.innerWidth * 0.5, hHalf = window.innerHeight * 0.5;
+  const maxLbl = R3.quality === 'fast' ? 34 : (R3.quality === 'bal' ? 54 : 80); let lblCount = 0;
   for (let i = 0; i < SIM.units.length; i++) {
     const u = SIM.units[i]; _seenUnits.add(String(u.id));
     let mesh = R3.unitMeshes[u.id];
@@ -4352,20 +5412,28 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
       let lbl = R3.labels[u.id];
       const def = UNIT_DEFS[u.type];
       const hasStatus = u.freezeTimer>0||u.burnTimer>0||u.poisonTimer>0||u.rootTimer>0||u.blindTimer>0||u.curseTimer>0||u.stunTimer>0;
-      const showLbl = visible && (u.hp < u.maxHp || u.shieldHp > 0 || def.isBoss || hasStatus);
-      if (!showLbl) { if (lbl) lbl.style.display = 'none'; }
+      const showRoleFull = u._roleTagT > 0;
+      const showRoleMini = !showRoleFull && (u._converted || u._fromBuilding);
+      const wantLbl = visible && (showRoleFull || showRoleMini || u.hp < u.maxHp || u.shieldHp > 0 || def.isBoss || hasStatus);
+      const priority = def.isBoss || showRoleFull;
+      if (!wantLbl || (!priority && lblCount >= maxLbl)) { if (lbl) lbl.style.display = 'none'; }
       else {
         SCRATCH.v1.set(u.x, def.air ? 74 : (def.isBoss ? 68 : 44), u.z).project(R3.camera);
         if (SCRATCH.v1.z > 1 || SCRATCH.v1.x < -1.1 || SCRATCH.v1.x > 1.1 || SCRATCH.v1.y < -1.1 || SCRATCH.v1.y > 1.1) { if (lbl) lbl.style.display = 'none'; }
         else {
           if (!lbl) {
             lbl = document.createElement('div'); lbl.className = 'unit-label';
-            lbl.innerHTML = `<div class="st-icons"></div>${def.isBoss?'<div class="boss-tag">★ TƯỚNG</div>':''}<div class="hp-wrap${def.isBoss?' boss':''}"><div class="hp-fill"></div><div class="sh-fill" style="width:0%"></div></div>`;
+            lbl.innerHTML = `<div class="st-icons"></div><div class="u-role" style="display:none"></div>${def.isBoss?'<div class="boss-tag">★ TƯỚNG</div>':''}<div class="hp-wrap${def.isBoss?' boss':''}"><div class="hp-fill"></div><div class="sh-fill" style="width:0%"></div></div>`;
+            lbl._stBox = lbl.querySelector('.st-icons');
+            lbl._roleEl = lbl.querySelector('.u-role');
+            lbl._hpFill = lbl.querySelector('.hp-fill');
+            lbl._shFill = lbl.querySelector('.sh-fill');
             labelLayer.appendChild(lbl); R3.labels[u.id] = lbl;
           }
+          lblCount++;
           lbl.style.display = 'flex';
           lbl.style.transform = `translate3d(${(SCRATCH.v1.x * wHalf + wHalf - (def.isBoss?29:20)).toFixed(1)}px, ${(-SCRATCH.v1.y * hHalf + hHalf).toFixed(1)}px, 0)`;
-          const stBox = lbl.children[0];
+          const stBox = lbl._stBox;
           let sHtml = '';
           if (u.freezeTimer>0) sHtml += '<span class="st-dot ice">B</span>';
           if (u.stunTimer>0) sHtml += '<span class="st-dot stun">C</span>';
@@ -4375,10 +5443,18 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
           if (u.blindTimer>0) sHtml += '<span class="st-dot blind">M</span>';
           if (u.curseTimer>0) sHtml += '<span class="st-dot curse">N</span>';
           if (stBox._prev !== sHtml) { stBox._prev = sHtml; stBox.innerHTML = sHtml; }
-          const wrap = def.isBoss ? lbl.children[2] : lbl.children[1];
-          wrap.children[0].style.width = Math.max(0, (u.hp / u.maxHp) * 100) + '%';
-          wrap.children[0].style.background = ally ? '#22c55e' : (def.isBoss ? '#f97316' : '#ef4444');
-          wrap.children[1].style.width = u.shieldHp > 0 ? Math.min(100, (u.shieldHp / u.maxHp) * 100) + '%' : '0%';
+          const rEl = lbl._roleEl;
+          if (showRoleFull || showRoleMini) {
+            const ri = getUnitRoleInfo(u), rTxt = showRoleFull ? ri.text : ri.short;
+            if (rEl._prev !== rTxt || rEl._pCol !== ri.color) {
+              rEl._prev = rTxt; rEl._pCol = ri.color;
+              rEl.textContent = rTxt; rEl.style.borderColor = ri.color; rEl.style.color = ri.color;
+            }
+            if (rEl.style.display !== 'block') rEl.style.display = 'block';
+          } else if (rEl.style.display !== 'none') rEl.style.display = 'none';
+          lbl._hpFill.style.width = Math.max(0, (u.hp / u.maxHp) * 100) + '%';
+          lbl._hpFill.style.background = ally ? '#22c55e' : (def.isBoss ? '#f97316' : '#ef4444');
+          lbl._shFill.style.width = u.shieldHp > 0 ? Math.min(100, (u.shieldHp / u.maxHp) * 100) + '%' : '0%';
         }
       }
     }
@@ -4456,7 +5532,7 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
   for (let i = R3.effects.length - 1; i >= 0; i--) {
     const ef = R3.effects[i]; ef.life -= dt;
     ef.mat.opacity = Math.max(0, (ef.life / ef.maxLife) * 0.82);
-    if (ef.kind !== 'lavaWarn' && ef.kind !== 'tentacleWarn' && ef.kind !== 'slash') ef.group.scale.multiplyScalar(1 + dt * 0.9);
+    if (ef.kind !== 'lavaWarn' && ef.kind !== 'tentacleWarn' && ef.kind !== 'quicksandWarn' && ef.kind !== 'lightningWarn' && ef.kind !== 'slash') ef.group.scale.multiplyScalar(1 + dt * 0.9);
     if (ef.life <= 0) { R3.scene.remove(ef.group); ef.mat.dispose(); R3.effects.splice(i, 1); }
   }
   for (let i = R3.decals.length - 1; i >= 0; i--) {
@@ -4479,9 +5555,23 @@ function drawMinimap() {
     ctx.fillStyle = tw.owner >= 0 ? TEAM_HEX[tw.owner] : '#94a3b8';
     ctx.beginPath(); ctx.arc(tw.x * S, tw.z * S, tw.kind === 'sanctuary' ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
   }
+  for (let i = 0; i < SIM.collectibles.length; i++) {
+    const col = SIM.collectibles[i];
+    ctx.fillStyle = col.kind==='chest'?'#fde047':(col.kind==='obelisk'?'#22d3ee':'#f97316');
+    ctx.fillRect(col.x * S - 3, col.z * S - 3, 6, 6);
+  }
+  if (SIM.map === 'sky' && SIM.skyBridgeOn) {
+    ctx.fillStyle = SIM.skyBridgeWarn ? '#facc15' : '#e0f2fe';
+    SKY_TEMP_BRIDGES.forEach(tb => ctx.fillRect((tb.x-tb.w*0.5)*S, (tb.z-tb.h*0.5)*S, tb.w*S, tb.h*S));
+  }
   for (let i = 0; i < SIM.players.length; i++) {
     const p = SIM.players[i]; if (!p.active || !p.alive || !isWorldExplored(p.x, p.z)) continue;
     ctx.fillStyle = TEAM_HEX[i]; ctx.fillRect(p.x * S - 5, p.z * S - 5, 10, 10);
+  }
+  for (let i = 0; i < SIM.specialBuildings.length; i++) {
+    const b = SIM.specialBuildings[i]; if (b.hp <= 0 || (!isAllyTeam(APP.mySlot, b.team) && !isWorldExplored(b.x, b.z))) continue;
+    ctx.fillStyle = (getSpecialCfgByKey(b.key) || {}).hex || TEAM_HEX[b.team];
+    ctx.beginPath(); ctx.moveTo(b.x * S, b.z * S - 3.5); ctx.lineTo(b.x * S + 3.5, b.z * S); ctx.lineTo(b.x * S, b.z * S + 3.5); ctx.lineTo(b.x * S - 3.5, b.z * S); ctx.closePath(); ctx.fill();
   }
   for (let i = 0; i < SIM.units.length; i++) {
     const u = SIM.units[i], hidden = u.stealthed && !(u.revealedMark > 0);
@@ -4522,10 +5612,13 @@ function drawMinimap() {
 }
 
 function showEndModal() {
-  SIM.running = false; document.getElementById('endOverlay').style.display = 'flex';
-  const em = document.getElementById('endEmoji'), ti = document.getElementById('endTitle'), ms = document.getElementById('endMsg'), me = SIM.players[APP.mySlot];
+  SIM.running = false;
+  if (!SIM._historySaved) { SIM._historySaved = true; recordMatchHistory(); }
+  document.getElementById('endOverlay').style.display = 'flex';
+  const em = document.getElementById('endEmoji'), ti = document.getElementById('endTitle'), ms = document.getElementById('endMsg'), et = document.getElementById('endTime'), me = SIM.players[APP.mySlot];
+  if (et) et.textContent = `Thời gian chơi: ${fmtMatchDur(SIM.time)} • Đã lưu vào Lịch sử 5 ván gần nhất`;
   if (SIM.winner === 'TEAM_A' || SIM.winner === 'TEAM_B') {
-    const winGrp = SIM.winner === 'TEAM_A' ? 'A' : 'B', iWon = (me.teamGroup === winGrp);
+    const winGrp = SIM.winner === 'TEAM_A' ? 'A' : 'B', iWon = !!(me && me.teamGroup === winGrp);
     em.textContent = iWon ? '🏆' : '🏳️'; ti.textContent = iWon ? 'CHIẾN THẮNG ĐỒNG ĐỘI!' : 'ĐỘI BẠN ĐÃ THẤT BẠI';
     ms.textContent = `${winGrp === 'A' ? 'Đội Xanh (Team A)' : 'Đội Đỏ (Team B)'} đã phá hủy toàn bộ thành trì đối phương!`;
   } else if (SIM.winner === APP.mySlot) {
