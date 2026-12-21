@@ -2870,10 +2870,6 @@ function isUltPosBlockedByFort(wx, wz, casterSlot) {
   const cp = SIM.players[casterSlot];
   const rad = (cp && ULT_RADII[cp.faction]) ? ULT_RADII[cp.faction] : 175;
   const minDist = rad + 120;
-  if (SIM.isCoop && SIM.sharedBase) {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(SIM.sharedBase.x*S-7, SIM.sharedBase.z*S-7, 14, 14);
-    (SIM.coopBuildings||[]).forEach(b => { const cfg=COOP_BUILDINGS[b.key]; ctx.fillStyle=cfg?cfg.hex:'#fde047'; ctx.fillRect(b.x*S-3,b.z*S-3,6,6); });
-  }
   for (let i = 0; i < SIM.players.length; i++) {
     const ep = SIM.players[i];
     if (ep.active && ep.alive && isEnemyTeam(casterSlot, ep.slot)) {
@@ -3704,10 +3700,6 @@ function stepSimulation(dt) {
   tickHeroEclipses(dt);
 
   // Player economy & buffs
-  if (SIM.isCoop && SIM.sharedBase) {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(SIM.sharedBase.x*S-7, SIM.sharedBase.z*S-7, 14, 14);
-    (SIM.coopBuildings||[]).forEach(b => { const cfg=COOP_BUILDINGS[b.key]; ctx.fillStyle=cfg?cfg.hex:'#fde047'; ctx.fillRect(b.x*S-3,b.z*S-3,6,6); });
-  }
   for (let i = 0; i < SIM.players.length; i++) {
     const p = SIM.players[i]; if (!p.active || !p.alive) continue;
     if (p.skillCd > 0) p.skillCd = Math.max(0, p.skillCd - dt);
@@ -3929,11 +3921,7 @@ function stepSimulation(dt) {
       SIM.zenithTimer = rSk.zenithInterval;
       const sTw = SIM.towers[0];
       if (sTw && sTw.owner >= 0) {
-        if (SIM.isCoop && SIM.sharedBase) {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(SIM.sharedBase.x*S-7, SIM.sharedBase.z*S-7, 14, 14);
-    (SIM.coopBuildings||[]).forEach(b => { const cfg=COOP_BUILDINGS[b.key]; ctx.fillStyle=cfg?cfg.hex:'#fde047'; ctx.fillRect(b.x*S-3,b.z*S-3,6,6); });
-  }
-  for (let i = 0; i < SIM.players.length; i++) {
+        for (let i = 0; i < SIM.players.length; i++) {
           const pl = SIM.players[i];
           if (pl.active && pl.alive && isAllyTeam(sTw.owner, pl.slot) && pl.skillCd > 0) pl.skillCd = Math.max(0, pl.skillCd - rSk.zenithCdCut);
         }
@@ -4108,10 +4096,6 @@ function stepSimulation(dt) {
         }
       }
     }
-  }
-  if (SIM.isCoop && SIM.sharedBase) {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(SIM.sharedBase.x*S-7, SIM.sharedBase.z*S-7, 14, 14);
-    (SIM.coopBuildings||[]).forEach(b => { const cfg=COOP_BUILDINGS[b.key]; ctx.fillStyle=cfg?cfg.hex:'#fde047'; ctx.fillRect(b.x*S-3,b.z*S-3,6,6); });
   }
   for (let i = 0; i < SIM.players.length; i++) {
     const p=SIM.players[i]; if(!p.active||!p.alive)continue;
@@ -6752,11 +6736,7 @@ function updateFogOfWar() {
       }
     };
     const swVis = (SIM.map === 'swamp' && WEATHER.state === 'mist') ? MAP_RULES.swamp.fogVisionMult : 1.0;
-    if (SIM.isCoop && SIM.sharedBase) {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(SIM.sharedBase.x*S-7, SIM.sharedBase.z*S-7, 14, 14);
-    (SIM.coopBuildings||[]).forEach(b => { const cfg=COOP_BUILDINGS[b.key]; ctx.fillStyle=cfg?cfg.hex:'#fde047'; ctx.fillRect(b.x*S-3,b.z*S-3,6,6); });
-  }
-  for (let i = 0; i < SIM.players.length; i++) { const p = SIM.players[i]; if (p.active && p.alive && isAllyTeam(APP.mySlot, p.slot)) reveal(p.x, p.z, Math.round(540 * swVis)); }
+    for (let i = 0; i < SIM.players.length; i++) { const p = SIM.players[i]; if (p.active && p.alive && isAllyTeam(APP.mySlot, p.slot)) reveal(p.x, p.z, Math.round(540 * swVis)); }
     for (let i = 0; i < SIM.towers.length; i++) { const tw = SIM.towers[i]; if (isAllyTeam(APP.mySlot, tw.owner)) reveal(tw.x, tw.z, Math.round((tw.outpostHp > 0 ? 520 : (tw.kind === 'shield' ? 480 : 440)) * swVis)); }
     for (let i = 0; i < SIM.specialBuildings.length; i++) { const b = SIM.specialBuildings[i]; if (b.hp > 0 && isAllyTeam(APP.mySlot, b.team)) reveal(b.x, b.z, b.key === 'watchtower' ? SPECIAL_BUILDINGS.stick.reveal : Math.round(380 * swVis)); }
     for (let i = 0; i < SIM.units.length; i++) { const u = SIM.units[i]; if (isAllyTeam(APP.mySlot, u.team)) { const d = UNIT_DEFS[u.type]; reveal(u.x, u.z, Math.round((d.air || d.rng >= 200 ? 470 : 370) * swVis * conversionScale(u))); } }
@@ -6787,10 +6767,6 @@ function isWorldExplored(wx, wz) {
 }
 function isRevealedToTeam(teamSlot, wx, wz) {
   // Tầm nhìn Tháp Canh cần giống nhau khi chuyển chủ phòng.
-  if (SIM.isCoop && SIM.sharedBase) {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(SIM.sharedBase.x*S-7, SIM.sharedBase.z*S-7, 14, 14);
-    (SIM.coopBuildings||[]).forEach(b => { const cfg=COOP_BUILDINGS[b.key]; ctx.fillStyle=cfg?cfg.hex:'#fde047'; ctx.fillRect(b.x*S-3,b.z*S-3,6,6); });
-  }
   for (let i = 0; i < SIM.players.length; i++) { const p = SIM.players[i]; if (p.active && p.alive && isAllyTeam(teamSlot, p.slot) && Math.hypot(p.x - wx, p.z - wz) < 540) return true; }
   for (let i = 0; i < SIM.towers.length; i++) { const tw = SIM.towers[i]; if (isAllyTeam(teamSlot, tw.owner) && Math.hypot(tw.x - wx, tw.z - wz) < (tw.outpostHp > 0 ? 520 : 480)) return true; }
   for (let i = 0; i < SIM.specialBuildings.length; i++) { const b = SIM.specialBuildings[i]; if (b.hp > 0 && isAllyTeam(teamSlot, b.team) && Math.hypot(b.x - wx, b.z - wz) < (b.key === 'watchtower' ? SPECIAL_BUILDINGS.stick.reveal : 380)) return true; }
@@ -7245,6 +7221,7 @@ function launchGame() {
   ensureScratch();
   APP.inGame = true;
   document.getElementById('lobbyScreen').style.display = 'none';
+  const tlb = document.getElementById('btnToggleLobbyUi'); if (tlb) tlb.style.display = 'none';
   document.getElementById('gameWrap').style.display = 'block';
   initSimulation(); if (SIM.isCoop && COOP.pendingLoad) { COOP.applyLoaded(COOP.pendingLoad); COOP.pendingLoad = null; } init3DScene(); setupCameraInput(); buildShopAndForgeUI(); COOP.buildBarUI(); NET.setPresenceState('playing'); updateHostHudBadge();
   lastLogicMs = performance.now(); fogTick = 0; hudTick = 0; lblTick = 0; mmTick = 0; envTick = 0;
@@ -7654,11 +7631,7 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
   }
 
   if (doLbl) {
-    if (SIM.isCoop && SIM.sharedBase) {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(SIM.sharedBase.x*S-7, SIM.sharedBase.z*S-7, 14, 14);
-    (SIM.coopBuildings||[]).forEach(b => { const cfg=COOP_BUILDINGS[b.key]; ctx.fillStyle=cfg?cfg.hex:'#fde047'; ctx.fillRect(b.x*S-3,b.z*S-3,6,6); });
-  }
-  for (let i = 0; i < SIM.players.length; i++) {
+    for (let i = 0; i < SIM.players.length; i++) {
       const p = SIM.players[i], k = 'fort_' + i; let lbl = R3.labels[k];
       const show = p.active && p.alive && (isAllyTeam(APP.mySlot, i) || isWorldExplored(p.x, p.z));
       if (!show) { if (lbl) lbl.style.display = 'none'; continue; }
