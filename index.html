@@ -264,6 +264,22 @@
     .hud-btn { min-height: 36px; padding: 5px 8px; }
     .cam-btn { min-height: 36px; }
   }
+.acc-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.45);color:#f1f5f9;font-size:12px;font-weight:700;cursor:pointer;position:relative;}
+.acc-pill:hover{border-color:#7dd3fc;}
+.quest-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ef4444;border:1.5px solid #0f172a;display:none;}
+.acc-modal-bg{position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:120;display:none;align-items:center;justify-content:center;padding:12px;}
+.acc-modal{width:100%;max-width:640px;max-height:88vh;overflow-y:auto;background:#0f172a;border:1.5px solid rgba(56,189,248,0.4);border-radius:14px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,0.65);color:#f8fafc;}
+.acc-tabs{display:flex;gap:6px;margin:10px 0 12px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:8px;flex-wrap:wrap;}
+.acc-tab{padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:rgba(30,41,59,0.85);color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;}
+.acc-tab.active{background:#0284c7;border-color:#38bdf8;color:#fff;}
+.acc-inp{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#020617;color:#f8fafc;font-size:13px;box-sizing:border-box;}
+.quest-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.2);margin-bottom:8px;}
+.q-bar{height:6px;border-radius:99px;background:#020617;overflow:hidden;margin-top:5px;}
+.q-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;}
+.shop-card{padding:11px;border-radius:10px;background:rgba(30,41,59,0.8);border:1px solid rgba(148,163,184,0.25);display:flex;flex-direction:column;gap:6px;}
+.shop-card.owned{border-color:rgba(34,197,94,0.5);}
+.map-skin-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
 </style>
 </head>
 <body>
@@ -281,6 +297,9 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span class="online-pill" id="lobbyOnlinePill"><span class="online-dot"></span><span id="lobbyOnlineText">Online: —</span></span>
+        <button class="acc-pill" id="btnOpenAcc" onclick="ACC.openModal('account')"><span id="lobbyAccText">Tài Khoản</span><span style="color:#38bdf8;" id="lobbyDiamondText"></span></button>
+        <button class="acc-pill" id="btnOpenQuests" onclick="ACC.openModal('quests')">Nhiệm Vụ<span class="quest-dot" id="questDot"></span></button>
+        <button class="acc-pill" id="btnOpenShop" onclick="ACC.openModal('shop')">Cửa Hàng</button>
         <div id="roomHeaderRight" style="display:none; align-items:center; gap:10px;">
           <span style="font-size:12px; color:#94a3b8;">MÃ PHÒNG:</span>
           <span class="room-code-box" id="lblRoomCode">----</span>
@@ -351,6 +370,7 @@
             <div class="panel-title">Chọn Bản Đồ 3D (Địa Hình, Vật Thể &amp; Thời Tiết Riêng)</div>
             <div class="grid-4 maps" id="mapGrid"></div>
             <div id="mapDescBox" style="font-size:12px; color:#cbd5e1; margin-top:9px; padding:8px; background:rgba(0,0,0,0.38); border-radius:8px; line-height:1.42;"></div>
+            <div class="map-skin-row" id="mapSkinRow"></div>
           </div>
           <div class="panel">
             <div class="panel-title">Thiết Lập Trận Đấu (Chủ phòng)</div>
@@ -485,9 +505,258 @@
   </div>
 </div>
 
+<div class="acc-modal-bg" id="accModal" onclick="if(event.target===this)ACC.closeModal()">
+  <div class="acc-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="font-size:16px;font-weight:800;color:#fde047;">TÀI KHOẢN • NHIỆM VỤ • CỬA HÀNG</div>
+      <button class="btn-sec" style="padding:4px 10px;" onclick="ACC.closeModal()">Đóng</button>
+    </div>
+    <div class="acc-tabs">
+      <button class="acc-tab" id="tabAcc" onclick="ACC.openModal('account')">Tài Khoản</button>
+      <button class="acc-tab" id="tabQuests" onclick="ACC.openModal('quests')">Nhiệm Vụ (3/ngày)</button>
+      <button class="acc-tab" id="tabShop" onclick="ACC.openModal('shop')">Cửa Hàng Skin</button>
+    </div>
+    <div id="accModalBody"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
+// ==================== 0. SUPABASE CLOUD ACCOUNT, QUESTS & SKINS ====================
+const SUPABASE_URL = 'https://kdpwvdfyrtchcjsaxhpk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_t_bankdc1ajNadQCbkMTEQ_ZtAZ23Xx';
+const SHOP_CATALOG = {
+  haunted_castle: { id:'haunted_castle', kind:'fort_skin', name:'Lâu Đài Ma Quái', price:300, desc:'Đá đen tím Gothic, 4 tháp nhọn, đèn ma trơi & tường cổ.' },
+  ancient_tree_fort: { id:'ancient_tree_fort', kind:'fort_skin', name:'Cây Cổ Thụ', price:300, desc:'Thành mọc từ đại thụ, rễ bám đất, tán lá vàng ngọc & đom đóm.' },
+  sunset_valley: { id:'sunset_valley', kind:'map_skin', baseMap:'default', name:'Thung Lũng Hoàng Hôn', price:450, desc:'Hoàng Hôn Đỏ (+15% tốc đánh, +12% hút máu), Mưa Lá Phong (+8 HP/s), Đèn Lồng Cổ (+200g & khiên), 3 Vùng Nắng, Trùm Hộ Vệ Hoàng Hôn.' },
+  blood_moon_swamp: { id:'blood_moon_swamp', kind:'map_skin', baseMap:'swamp', name:'Đầm Lầy Huyết Nguyệt', price:500, desc:'Huyết Nguyệt (+18% dame, +15% hút máu, -25% hồi máu), Bầy Dơi (+25g/hạ), Tế Đàn Huyết Thạch (+3 Hồn Ma), Vũng Máu, Chúa Tể Huyết Nguyệt.' }
+};
+const MAP_SKIN_BY_BASE = { default:['default','sunset_valley'], swamp:['default','blood_moon_swamp'] };
+const FORT_SKIN_SHORT = { haunted_castle:'Lâu Đài Ma', ancient_tree_fort:'Cây Cổ Thụ' };
+const ACC = {
+  sb: null, configured: false, user: null, profile: null,
+  ownedItems: new Set(), quests: [], loading: false, _busy: false, modalTab: 'account',
+  matchStats: { kills:0, bossKills:0, ultsUsed:0, specialBuilt:0 },
+  init() {
+    const okUrl = typeof SUPABASE_URL === 'string' && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_SUPABASE');
+    const okKey = typeof SUPABASE_ANON_KEY === 'string' && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
+    if (okUrl && okKey && window.supabase && typeof window.supabase.createClient === 'function') {
+      try {
+        this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        this.configured = true;
+        this.sb.auth.getSession().then(({ data }) => {
+          if (data && data.session && data.session.user) { this.user = data.session.user; this.loadAll(); }
+          else this.updateHeader();
+        }).catch(() => this.updateHeader());
+        this.sb.auth.onAuthStateChange((_evt, sess) => {
+          this.user = sess && sess.user ? sess.user : null;
+          if (!this.user) { this.profile = null; this.ownedItems.clear(); this.quests = []; }
+          this.updateHeader();
+        });
+      } catch(e) { this.configured = false; }
+    }
+    this.updateHeader();
+  },
+  toEmail(u) { return String(u || '').trim().toLowerCase() + '@sw3d.local'; },
+  validUser(u) { return /^[a-zA-Z0-9_]{3,20}$/.test(String(u || '').trim()); },
+  owns(itemId) { return itemId === 'default' || this.ownedItems.has(itemId); },
+  getEquippedFortSkin() { const sk = this.profile && this.profile.equipped_fort_skin; return (sk && this.owns(sk)) ? sk : 'default'; },
+  resetMatchStats() { this.matchStats = { kills:0, bossKills:0, ultsUsed:0, specialBuilt:0 }; },
+  updateHeader() {
+    const at = document.getElementById('lobbyAccText'), dt = document.getElementById('lobbyDiamondText'), qd = document.getElementById('questDot');
+    if (this.user && this.profile) {
+      if (at) at.textContent = this.profile.username || 'Tài Khoản';
+      if (dt) dt.textContent = `• 💎 ${this.profile.diamonds || 0}`;
+    } else {
+      if (at) at.textContent = this.configured ? 'Đăng nhập' : 'Khách';
+      if (dt) dt.textContent = '';
+    }
+    const hasClaim = this.quests.some(q => !q.claimed && q.progress >= q.target);
+    if (qd) qd.style.display = hasClaim ? 'block' : 'none';
+  },
+  async loadAll() {
+    if (!this.sb || !this.user) return;
+    this.loading = true;
+    try {
+      const { data: prof } = await this.sb.from('profiles').select('id,username,diamonds,equipped_fort_skin').eq('id', this.user.id).maybeSingle();
+      if (prof) this.profile = prof;
+      const { data: items } = await this.sb.from('user_items').select('item_id').eq('user_id', this.user.id);
+      this.ownedItems = new Set((items || []).map(x => x.item_id));
+      await this.sb.rpc('ensure_daily_quests');
+      const { data: qs } = await this.sb.from('user_quests').select('quest_key,title,target,progress,reward,claimed,quest_date').eq('user_id', this.user.id).order('quest_key');
+      const vnToday = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Ho_Chi_Minh' }).format(new Date());
+      this.quests = (qs || []).filter(q => q.quest_date === vnToday);
+    } catch(e) {}
+    this.loading = false; this.updateHeader();
+    if (document.getElementById('accModal').style.display === 'flex') this.renderModal();
+    if (APP.room && !APP.inGame) renderRoomStep();
+  },
+  async signUp() {
+    if (!this.configured || this._busy) return;
+    const u = (document.getElementById('accUserInp')?.value || '').trim();
+    const p = document.getElementById('accPassInp')?.value || '';
+    if (!this.validUser(u)) { showToast('Tên tài khoản gồm 3–20 ký tự (a-z, 0-9, _).'); return; }
+    if (p.length < 6) { showToast('Mật khẩu cần tối thiểu 6 ký tự.'); return; }
+    this._busy = true;
+    try {
+      const { data, error } = await this.sb.auth.signUp({ email: this.toEmail(u), password: p, options: { data: { username: u } } });
+      if (error) { showToast('Đăng ký lỗi: ' + error.message); return; }
+      this.user = data.user;
+      if (this.user) {
+        await this.sb.from('profiles').upsert({ id: this.user.id, username: u, diamonds: 0, equipped_fort_skin: 'default' }, { onConflict: 'id' });
+        await this.loadAll();
+        showToast(`Đã tạo tài khoản ${u}!`);
+      }
+    } catch(e) { showToast('Không thể kết nối Supabase.'); } finally { this._busy = false; }
+  },
+  async signIn() {
+    if (!this.configured || this._busy) return;
+    const u = (document.getElementById('accUserInp')?.value || '').trim();
+    const p = document.getElementById('accPassInp')?.value || '';
+    if (!this.validUser(u) || p.length < 6) { showToast('Nhập đúng tên tài khoản và mật khẩu.'); return; }
+    this._busy = true;
+    try {
+      const { data, error } = await this.sb.auth.signInWithPassword({ email: this.toEmail(u), password: p });
+      if (error) { showToast('Sai tài khoản hoặc mật khẩu!'); return; }
+      this.user = data.user; await this.loadAll();
+      showToast(`Chào mừng trở lại, ${u}!`);
+    } catch(e) { showToast('Không thể kết nối Supabase.'); } finally { this._busy = false; }
+  },
+  async signOut() {
+    if (!this.sb) return;
+    await this.sb.auth.signOut();
+    this.user = null; this.profile = null; this.ownedItems.clear(); this.quests = [];
+    this.updateHeader(); this.renderModal();
+    if (APP.room && !APP.inGame) { uiHostAction({ type:'setFortSkin', fortSkin:'default' }); renderRoomStep(); }
+    showToast('Đã đăng xuất (đang chơi chế độ Khách).');
+  },
+  async claimQuest(qKey) {
+    if (!this.sb || !this.user || this._busy) return;
+    this._busy = true;
+    try {
+      const { data, error } = await this.sb.rpc('claim_quest', { p_quest_key: qKey });
+      if (error) { showToast('Chưa nhận được: ' + error.message); return; }
+      await this.loadAll();
+      showToast(`+${data || 0} Kim Cương! 💎`);
+    } finally { this._busy = false; }
+  },
+  async buyItem(itemId) {
+    if (!this.sb || !this.user) { showToast('Vui lòng đăng nhập để mua Skin!'); this.openModal('account'); return; }
+    if (this._busy) return;
+    this._busy = true;
+    try {
+      const { error } = await this.sb.rpc('buy_item', { p_item_id: itemId });
+      if (error) { showToast('Mua thất bại: ' + error.message); return; }
+      await this.loadAll();
+      const it = SHOP_CATALOG[itemId];
+      showToast(`Đã mở khóa ${it ? it.name : itemId}!`);
+    } finally { this._busy = false; }
+  },
+  async equipFortSkin(skinId) {
+    if (!this.sb || !this.user) { showToast('Vui lòng đăng nhập để trang bị Skin!'); return; }
+    if (this._busy) return;
+    this._busy = true;
+    try {
+      const { error } = await this.sb.rpc('equip_fort_skin', { p_skin_id: skinId });
+      if (error) { showToast('Không trang bị được: ' + error.message); return; }
+      if (this.profile) this.profile.equipped_fort_skin = skinId;
+      if (APP.room && !APP.inGame) uiHostAction({ type:'setFortSkin', fortSkin:skinId });
+      this.renderModal();
+      showToast(skinId === 'default' ? 'Đã đổi về Thành Mặc Định.' : `Đã trang bị ${SHOP_CATALOG[skinId]?.name || skinId}!`);
+    } finally { this._busy = false; }
+  },
+  async reportMatch(won) {
+    if (!this.sb || !this.user) return;
+    const ms = this.matchStats; this.resetMatchStats();
+    try {
+      await this.sb.rpc('report_match_progress', {
+        p_won: !!won, p_kills: Math.min(200, ms.kills || 0), p_boss_kills: Math.min(10, ms.bossKills || 0),
+        p_ults: Math.min(25, ms.ultsUsed || 0), p_buildings: Math.min(10, ms.specialBuilt || 0)
+      });
+      await this.loadAll();
+    } catch(e) {}
+  },
+  openModal(tab) {
+    this.modalTab = tab || 'account';
+    document.getElementById('accModal').style.display = 'flex';
+    this.renderModal();
+  },
+  closeModal() { document.getElementById('accModal').style.display = 'none'; },
+  renderModal() {
+    document.getElementById('tabAcc').classList.toggle('active', this.modalTab === 'account');
+    document.getElementById('tabQuests').classList.toggle('active', this.modalTab === 'quests');
+    document.getElementById('tabShop').classList.toggle('active', this.modalTab === 'shop');
+    const body = document.getElementById('accModalBody'); if (!body) return;
+    if (this.modalTab === 'account') {
+      if (!this.configured) {
+        body.innerHTML = `<div style="padding:12px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);font-size:13px;color:#fde68a;line-height:1.5;">
+          <b>Chế độ Khách (chưa cấu hình Supabase):</b> Chủ game chưa điền <code>SUPABASE_URL</code> và <code>SUPABASE_ANON_KEY</code> ở đầu file HTML. Game vẫn chơi Solo & Online bình thường!</div>`;
+        return;
+      }
+      if (this.user && this.profile) {
+        const eq = this.getEquippedFortSkin(), eqName = eq === 'default' ? 'Mặc định' : (SHOP_CATALOG[eq]?.name || eq);
+        body.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:12px;border-radius:10px;background:rgba(30,41,59,0.8);border:1px solid rgba(56,189,248,0.35);">
+            <div style="font-size:15px;font-weight:800;">👤 ${escHtml(this.profile.username)}</div>
+            <div style="margin-top:6px;font-size:13px;color:#cbd5e1;">Kim Cương: <b style="color:#38bdf8;">💎 ${this.profile.diamonds || 0}</b> • Skin Thành: <b style="color:#fde047;">${escHtml(eqName)}</b></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sec" onclick="ACC.loadAll()">Làm mới dữ liệu</button>
+            <button class="btn-sec" style="border-color:#ef4444;color:#fca5a5;" onclick="ACC.signOut()">Đăng xuất</button>
+          </div></div>`;
+        return;
+      }
+      body.innerHTML = `<div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="font-size:12px;color:#94a3b8;">Chỉ cần <b>Tên tài khoản</b> (3–20 ký tự a-z, 0-9, _) &amp; <b>Mật khẩu</b> (≥6 ký tự) — không cần email thật hay OTP.</div>
+        <input class="acc-inp" id="accUserInp" placeholder="Tên tài khoản (vd: pro_player99)" maxlength="20">
+        <input class="acc-inp" id="accPassInp" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-pri" style="flex:1;" onclick="ACC.signIn()">Đăng nhập</button>
+          <button class="btn-sec" style="flex:1;border-color:#22c55e;color:#86efac;" onclick="ACC.signUp()">Đăng ký tài khoản mới</button>
+        </div></div>`;
+    } else if (this.modalTab === 'quests') {
+      if (!this.user || !this.profile) {
+        body.innerHTML = `<div style="font-size:13px;color:#cbd5e1;padding:12px;background:rgba(30,41,59,0.7);border-radius:10px;">Hãy <b>Đăng nhập</b> để nhận 3 Nhiệm Vụ Mỗi Ngày và tích lũy 💎 Kim Cương!</div>`;
+        return;
+      }
+      if (!this.quests.length) { body.innerHTML = `<div style="font-size:13px;color:#94a3b8;">Đang tải nhiệm vụ hôm nay...</div>`; return; }
+      body.innerHTML = `<div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Tự làm mới 3 nhiệm vụ lúc 00:00 mỗi ngày (giờ Việt Nam).</div>` +
+        this.quests.map(q => {
+          const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
+          const btn = q.claimed ? `<span class="badge teamA">Đã nhận</span>`
+            : (q.progress >= q.target ? `<button class="btn-pri" style="padding:5px 10px;font-size:12px;" onclick="ACC.claimQuest('${escHtml(q.quest_key)}')">Nhận</button>`
+            : `<span style="font-size:11px;color:#94a3b8;">${q.progress}/${q.target}</span>`);
+          return `<div class="quest-row"><div style="flex:1;">
+            <div style="font-size:13px;font-weight:700;">${escHtml(q.title)} <span style="color:#38bdf8;">• +${q.reward} 💎</span></div>
+            <div class="q-bar"><div class="q-fill" style="width:${pct}%"></div></div>
+          </div>${btn}</div>`;
+        }).join('');
+    } else {
+      const eq = this.getEquippedFortSkin(), dBal = this.profile ? (this.profile.diamonds || 0) : 0;
+      let html = `<div style="font-size:12px;color:#94a3b8;margin-bottom:9px;">Số dư hiện tại: <b style="color:#38bdf8;">💎 ${dBal}</b> • Skin Map chỉ cần <b>Chủ Phòng</b> mở khóa thì cả phòng cùng chơi được!</div><div class="shop-grid">`;
+      html += `<div class="shop-card owned"><div style="font-weight:800;font-size:13px;">🏰 Thành Mặc Định</div><div style="font-size:11px;color:#94a3b8;">Kiến trúc gốc theo 6 tộc hệ.</div>
+        <button class="btn-sec" style="margin-top:auto;" ${eq==='default'?'disabled':''} onclick="ACC.equipFortSkin('default')">${eq==='default'?'Đang dùng':'Trang bị'}</button></div>`;
+      Object.values(SHOP_CATALOG).forEach(it => {
+        const owned = this.owns(it.id);
+        let btnHtml = '';
+        if (it.kind === 'fort_skin') {
+          btnHtml = owned
+            ? `<button class="btn-sec" style="margin-top:auto;" ${eq===it.id?'disabled':''} onclick="ACC.equipFortSkin('${it.id}')">${eq===it.id?'Đang dùng':'Trang bị'}</button>`
+            : `<button class="btn-pri" style="margin-top:auto;" onclick="ACC.buyItem('${it.id}')">Mua ${it.price} 💎</button>`;
+        } else {
+          btnHtml = owned
+            ? `<span class="badge teamA" style="margin-top:auto;text-align:center;">Đã mở khóa (Chủ phòng)</span>`
+            : `<button class="btn-pri" style="margin-top:auto;" onclick="ACC.buyItem('${it.id}')">Mở khóa ${it.price} 💎</button>`;
+        }
+        html += `<div class="shop-card${owned?' owned':''}"><div style="font-weight:800;font-size:13px;">${it.kind==='fort_skin'?'🏰':'🗺️'} ${escHtml(it.name)}</div>
+          <div style="font-size:11px;color:#cbd5e1;line-height:1.35;">${escHtml(it.desc)}</div>${btnHtml}</div>`;
+      });
+      body.innerHTML = html + '</div>';
+    }
+  }
+};
 // ==================== 1. CONSTANTS, MAP GEOMETRIES, BALANCED 6 FACTIONS ====================
 const MAP_SIZE = 3000, HALF_MAP = 1500, FOG_GRID = 60, CELL_SIZE = MAP_SIZE / FOG_GRID;
 const TEAM_COLORS = [0x38bdf8, 0xf97316, 0x22c55e, 0xe879f9];
@@ -1169,6 +1438,7 @@ function initLobby() {
   document.getElementById('icoRet').innerHTML = svgIco('retreat', 14, '#fbbf24');
   renderFactionButtons('entryFactionGrid', APP.myFaction, setEntryFaction);
   renderMatchHistory();
+  ACC.init();
   if (typeof mqtt !== 'undefined') NET.connectAmbient();
 }
 function uiStartQuickSolo(mode) {
@@ -1176,10 +1446,10 @@ function uiStartQuickSolo(mode) {
   const name = document.getElementById('inpName').value.trim() || 'Chỉ Huy', facs = Object.keys(FACTION_META);
   const slots = [0,1,2,3].map(i => {
     const fac = i === 0 ? APP.myFaction : facs[(facs.indexOf(APP.myFaction) + i) % facs.length];
-    return { occupied:true, isBot:i!==0, name:i===0?name:pickBotName(fac,i,0), faction:fac, teamGroup:(i===0||i===2)?'A':'B', botSeed:0, disconnected:false };
+    return { occupied:true, isBot:i!==0, name:i===0?name:pickBotName(fac,i,0), faction:fac, fortSkin:i===0?ACC.getEquippedFortSkin():'default', teamGroup:(i===0||i===2)?'A':'B', botSeed:0, disconnected:false };
   });
   APP.isSolo = true; APP.mySlot = 0; APP.askedFallback = false;
-  APP.room = { code:'SOLO', mode, map:'default', botDiff:'normal', status:'lobby', hostSlot:0, slots }; enterRoomStep();
+  APP.room = { code:'SOLO', mode, map:'default', mapSkin:'default', botDiff:'normal', status:'lobby', hostSlot:0, slots }; enterRoomStep();
 }
 function uiCreateOnline(mode) {
   SFX.init(); const name = document.getElementById('inpName').value.trim() || 'Chỉ Huy';
@@ -1220,7 +1490,8 @@ function renderRoomStep() {
     const fm = FACTION_META[s.faction || 'stick'];
     const botBadge = s.isBot ? `<span class="badge">Máy</span>` : '';
     const teamTag = r.mode === '2v2' && s.occupied ? `<span class="badge ${s.teamGroup==='A'?'teamA':'teamB'}">${s.teamGroup==='A'?'Đội Xanh':'Đội Đỏ'}</span>` : '';
-    let leftHtml = s.occupied ? `<div><b>${s.name}</b> ${botBadge} ${teamTag} <span style="font-size:11px;color:${fm.color}">${fm.name}</span><div style="font-size:10px;color:#94a3b8">${cornerNames[i]}</div></div>` : `<div style="color:#64748b;"><i>Trống — ${cornerNames[i]}</i></div>`;
+    const fortTag = (s.fortSkin && FORT_SKIN_SHORT[s.fortSkin]) ? `<span class="badge" style="color:#fde047;border-color:#fde047;">${escHtml(FORT_SKIN_SHORT[s.fortSkin])}</span>` : '';
+    let leftHtml = s.occupied ? `<div><b>${escHtml(s.name)}</b> ${botBadge} ${teamTag} ${fortTag} <span style="font-size:11px;color:${fm.color}">${fm.name}</span><div style="font-size:10px;color:#94a3b8">${cornerNames[i]}</div></div>` : `<div style="color:#64748b;"><i>Trống — ${cornerNames[i]}</i></div>`;
     let rightHtml = `<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">`;
     if (s.occupied && i === r.hostSlot) rightHtml += `<span class="badge host">HOST</span>`;
     if (!s.occupied) {
@@ -1248,6 +1519,22 @@ function renderRoomStep() {
     mg.appendChild(b);
   });
   document.getElementById('mapDescBox').innerHTML = `<b>${MAP_META[r.map].name}:</b> ${MAP_META[r.map].desc}`;
+  const skRow = document.getElementById('mapSkinRow');
+  if (skRow) {
+    const skins = MAP_SKIN_BY_BASE[r.map] || ['default'];
+    const curSk = skins.includes(r.mapSkin) ? r.mapSkin : 'default';
+    if (skins.length <= 1) skRow.innerHTML = '';
+    else {
+      skRow.innerHTML = `<span style="font-size:11px;color:#94a3b8;">Skin Map (Chủ phòng mở cả phòng chơi được):</span>` + skins.map(sk => {
+        const isDef = sk === 'default', cat = SHOP_CATALOG[sk], owned = isDef || ACC.owns(sk), act = curSk === sk;
+        const lbl = isDef ? 'Mặc định' : `${cat.name}${owned ? '' : ' 🔒'}`;
+        if (!isHost) return `<button class="btn-sec${act?' active':''}" style="padding:4px 8px;font-size:11px;" disabled>${lbl}</button>`;
+        if (!owned) return `<button class="btn-sec" style="padding:4px 8px;font-size:11px;border-color:#f59e0b;color:#fde68a;" onclick="showToast('Cần mở khóa ${escHtml(cat.name)} trong Cửa Hàng!');ACC.openModal('shop');">${lbl} (${cat.price} 💎)</button>`;
+        return `<button class="btn-sec${act?' active':''}" style="padding:4px 8px;font-size:11px;${act?'border-color:#fde047;color:#fde047;':''}" onclick="uiHostAction({type:'setMapSkin', mapSkin:'${sk}'})">${lbl}</button>`;
+      }).join('');
+    }
+  }
+  if (!APP.inGame && (APP.lobbyMap !== r.map || APP.lobbyMapSkin !== (r.mapSkin || 'default'))) initLobbyScene(r.map, r.mapSkin || 'default');
   document.getElementById('btnModeFfa').classList.toggle('active', r.mode==='ffa');
   document.getElementById('btnMode2v2').classList.toggle('active', r.mode==='2v2');
   document.getElementById('btnDiffEasy').classList.toggle('active', r.botDiff==='easy');
@@ -1269,6 +1556,10 @@ function syncLobbyMap() {
 function applyLobbyActionOnRoom(r, slot, action) {
   const isHost = (slot === r.hostSlot);
   if (action.type === 'setFaction' && r.slots[slot]) r.slots[slot].faction = action.faction;
+  else if (action.type === 'setFortSkin' && r.slots[slot]) {
+    const sk = (action.fortSkin && SHOP_CATALOG[action.fortSkin] && SHOP_CATALOG[action.fortSkin].kind === 'fort_skin') ? action.fortSkin : 'default';
+    r.slots[slot].fortSkin = sk;
+  }
   else if (action.type === 'moveSlot' && r.slots[action.targetSlot] && !r.slots[action.targetSlot].occupied) {
     r.slots[action.targetSlot] = r.slots[slot];
     r.slots[slot] = { occupied:false, isBot:false, teamGroup:(slot===0||slot===2)?'A':'B', disconnected:false };
@@ -1289,7 +1580,16 @@ function applyLobbyActionOnRoom(r, slot, action) {
     r.slots[action.slot].name = action.name.slice(0, 16);
   } else if (action.type === 'setBotDiff' && isHost) {
     r.botDiff = ['easy','normal','hard','insane','nightmare','hell','superhell'].includes(action.diff) ? action.diff : 'normal';
-  } else if (action.type === 'setMap' && isHost && MAP_META[action.map]) r.map = action.map;
+  } else if (action.type === 'setMap' && isHost && MAP_META[action.map]) {
+    r.map = action.map;
+    if (r.mapSkin && r.mapSkin !== 'default' && (!SHOP_CATALOG[r.mapSkin] || SHOP_CATALOG[r.mapSkin].baseMap !== r.map)) r.mapSkin = 'default';
+  } else if (action.type === 'setMapSkin' && isHost) {
+    const sk = action.mapSkin || 'default';
+    if (sk === 'default' || (SHOP_CATALOG[sk] && SHOP_CATALOG[sk].kind === 'map_skin' && SHOP_CATALOG[sk].baseMap === r.map)) {
+      if (slot === APP.mySlot && sk !== 'default' && !ACC.owns(sk)) return { err:'Bạn chưa mở khóa Skin Map này!' };
+      r.mapSkin = sk;
+    }
+  }
   else if (action.type === 'setMode' && isHost) r.mode = action.mode === '2v2' ? '2v2' : 'ffa';
   else if (action.type === 'start' && isHost) {
     if (r.mode === '2v2' && (!r.slots.some(s=>s.occupied&&s.teamGroup==='A') || !r.slots.some(s=>s.occupied&&s.teamGroup==='B'))) return { err:'Chế độ 2v2 cần người ở cả Đội Xanh và Đội Đỏ!' };
@@ -1470,8 +1770,8 @@ const NET = {
     showToast('Đang tạo phòng Online...');
     const code = this.genCode(); APP.code = code; APP.isSolo = false; APP.mySlot = 0; APP.askedFallback = false;
     APP.room = {
-      code, mode, map:'default', botDiff:'normal', status:'lobby', hostSlot:0, epoch:0, hostCid:'',
-      slots:[0,1,2,3].map(i => i===0 ? { occupied:true, isBot:false, name, faction:fac, teamGroup:'A', disconnected:false } : { occupied:false, isBot:false, teamGroup:(i===0||i===2)?'A':'B', disconnected:false })
+      code, mode, map:'default', mapSkin:'default', botDiff:'normal', status:'lobby', hostSlot:0, epoch:0, hostCid:'',
+      slots:[0,1,2,3].map(i => i===0 ? { occupied:true, isBot:false, name, faction:fac, fortSkin:ACC.getEquippedFortSkin(), teamGroup:'A', disconnected:false } : { occupied:false, isBot:false, teamGroup:(i===0||i===2)?'A':'B', disconnected:false })
     };
     this.openBroker(code, true, cli => {
       this.hostCid = this.cid; APP.room.hostCid = this.cid;
@@ -1490,7 +1790,7 @@ const NET = {
         if (err) { showToast('Không đăng ký được kênh phòng!'); return; }
         this.lastRecvMs = performance.now();
         showToast(`Đang xin vào phòng ${code}...`);
-        this.sendToHost({ t:'join', name, faction:fac });
+        this.sendToHost({ t:'join', name, faction:fac, fortSkin:ACC.getEquippedFortSkin() });
         if (this.dialTimer) clearTimeout(this.dialTimer);
         this.dialTimer = setTimeout(() => {
           if (!this.joinedOk && this.client === cli) showToast(`Không tìm thấy phòng ${code} — kiểm tra mã phòng hoặc Host đã thoát.`);
@@ -1520,7 +1820,8 @@ const NET = {
       if (APP.inGame) { this.sendToCid(msg.cid, { t:'joined', ok:false, error:'Trận đã bắt đầu!' }); return; }
       const slot = APP.room.slots.findIndex(s => !s.occupied);
       if (slot < 0) { this.sendToCid(msg.cid, { t:'joined', ok:false, error:'Phòng đã đủ 4 người!' }); return; }
-      APP.room.slots[slot] = { occupied:true, isBot:false, name:(msg.name||'Chiến Binh').slice(0,16), faction:msg.faction||'stick', teamGroup:(slot===0||slot===2)?'A':'B', disconnected:false };
+      const jSk = (msg.fortSkin && SHOP_CATALOG[msg.fortSkin] && SHOP_CATALOG[msg.fortSkin].kind === 'fort_skin') ? msg.fortSkin : 'default';
+      APP.room.slots[slot] = { occupied:true, isBot:false, name:(msg.name||'Chiến Binh').slice(0,16), faction:msg.faction||'stick', fortSkin:jSk, teamGroup:(slot===0||slot===2)?'A':'B', disconnected:false };
       this.slotByCid.set(msg.cid, slot); this.cidBySlot.set(slot, msg.cid);
       this.sendToCid(msg.cid, { t:'joined', ok:true, mySlot:slot, room:APP.room, hostCid:this.cid });
       this.broadcast({ t:'room', room:APP.room, hostCid:this.cid });
@@ -1811,6 +2112,10 @@ function pushSyncedEvtWarn(kind, x, z, color, rad) {
 function initSimulation() {
   const r = APP.room;
   SIM.running = true; SIM.mode = r.mode; SIM.map = r.map; SIM.botDiff = r.botDiff;
+  SIM.mapSkin = (r.mapSkin && SHOP_CATALOG[r.mapSkin] && SHOP_CATALOG[r.mapSkin].baseMap === r.map) ? r.mapSkin : 'default';
+  SIM.sunsetClock = 0; SIM.sunsetPhase = 0; SIM.lanternTimer = 35; SIM.sunSpots = [];
+  SIM.bloodMoonClock = 0; SIM.bloodMoonOn = false; SIM.bloodStoneTimer = 38; SIM.batSwarms = []; SIM.bloodPools = [];
+  ACC.resetMatchStats();
   SIM.matchId = (APP.isSolo ? 'SOLO' : (APP.code || 'ONL')) + '_' + Date.now().toString(36);
   SIM.time = 0; SIM.nextId = 1; SIM.nextBuildingId = 1; SIM.snapSeq = 0; APP.lastSnapSeq = 0; APP._unitMap.clear();
   SIM.units = []; SIM.specialBuildings = []; SIM.collectibles = []; SIM.hazards = []; SIM.delayedStrikes = []; SIM.activeEclipses = [];
@@ -1824,7 +2129,7 @@ function initSimulation() {
 
   SIM.players = r.slots.map((s, i) => ({
     slot:i, active:s.occupied, isBot:s.isBot, name: s.name || pickBotName(s.faction || 'stick', i, 0),
-    faction: s.faction || 'stick', teamGroup: s.teamGroup || ((i===0||i===2)?'A':'B'),
+    faction: s.faction || 'stick', fortSkin: s.fortSkin || 'default', teamGroup: s.teamGroup || ((i===0||i===2)?'A':'B'),
     x: CORNER_POS[i].x, z: CORNER_POS[i].z,
     gold: (s.isBot && r.botDiff==='superhell' ? 560 : (s.isBot && r.botDiff==='hell' ? 450 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 345 : 300)))),
     hp:s.occupied?2600:0, maxHp:2600, ring1Hp:0, ring1Max:950, ring2Hp:0, ring2Max:1450,
@@ -2036,7 +2341,7 @@ function applyPlayerCommand(slot, type, data) {
     spawnBurst(b.x, b.z, 12, [cfg.hex, '#fff'], 25, 90, 4.5, 'glow');
     if (cfg.reveal && isAllyTeam(APP.mySlot, slot)) { R3.fogDirty = true; updateFogOfWar(); }
     markShadowDirty();
-    if (slot === APP.mySlot) showToast(`Đã xây ${cfg.name}!`);
+    if (slot === APP.mySlot) { ACC.matchStats.specialBuilt++; showToast(`Đã xây ${cfg.name}!`); }
   } else if (type === 'build') {
     const cost = FORT_COSTS[data]; if (!cost || p.gold < cost) return;
     if (data==='ring1' && p.ring1Hp<=0) { p.gold-=cost; p.ring1Hp=p.ring1Max; spawnDomeVFX(p.x,p.z,0xfbbf24,RING_RADII.ring1,0.5); markShadowDirty(); }
@@ -2170,6 +2475,7 @@ function applyHeal(u, amt) {
   if (!u || u.hp <= 0 || amt <= 0) return 0;
   let mult = 1.0;
   if (SIM.map === 'fire' && WEATHER.warnLevel > 0) mult *= MAP_RULES.fire.eruptHealMult;
+  if (SIM.mapSkin === 'blood_moon_swamp' && SIM.bloodMoonOn) mult *= 0.75;
   if (u.curseTimer > 0) mult = Math.min(mult, 0.65);
   if (u.poisonTimer > 0) {
     const isLight = UNIT_DEFS[u.type] && UNIT_DEFS[u.type].fac === 'light';
@@ -2194,6 +2500,26 @@ function handleUnitDeath(target, killerTeam) {
     return true;
   }
   target._deathHandled = true;
+  if (killerTeam === APP.mySlot && isEnemyTeam(APP.mySlot, target.team)) {
+    ACC.matchStats.kills++;
+    if (def.isBoss || target.team === 99) ACC.matchStats.bossKills++;
+  }
+  const kPl = (killerTeam >= 0 && killerTeam <= 3) ? SIM.players[killerTeam] : null;
+  if (kPl && kPl.alive) {
+    if (SIM.mapSkin === 'blood_moon_swamp' && SIM.bloodMoonOn && SIM.batSwarms.some(b => Math.hypot(target.x - b.x, target.z - b.z) < b.r)) {
+      kPl.gold += 25; if (kPl.slot === APP.mySlot) spawnDamagePopup(target.x, target.z, 25, 'gold');
+    }
+    if (target.team === 99 && def.isBoss) {
+      if (SIM.mapSkin === 'sunset_valley') {
+        kPl.gold += 120; SIM.collectibles.push({ id: SIM.nextCollectId++, kind:'chest', x: target.x, z: target.z, life: 45 });
+        showToast(`${kPl.name} hạ Hộ Vệ Hoàng Hôn (+120g & Rương Hoàng Kim)!`);
+      } else if (SIM.mapSkin === 'blood_moon_swamp') {
+        kPl.gold += 180;
+        for (let hi = 0; hi < SIM.units.length; hi++) { const hu = SIM.units[hi]; if (hu.hp > 0 && isAllyTeam(killerTeam, hu.team)) applyHeal(hu, hu.maxHp * 0.20); }
+        showToast(`${kPl.name} hạ Chúa Tể Huyết Nguyệt (+180g & hồi 20% HP toàn đội)!`);
+      }
+    }
+  }
   // Tiểu Quỷ Tro Tàn (map fire): chết phát nổ nhỏ 28 dame vùng 65px
   if (def.deathBlastDmg && !target._blastDone) {
     target._blastDone = true;
@@ -2229,6 +2555,8 @@ function dealDamage(target, amount, attackerTeam, isRanged, isTrueDmg, isUlt, el
   const def = UNIT_DEFS[target.type], atkP = (attackerTeam>=0&&attackerTeam<=3) ? SIM.players[attackerTeam] : null;
   const tgtFac = def ? def.fac : 'npc', atkFac = atkP ? atkP.faction : 'npc';
   let mult = SIM.map === 'fire' ? MAP_RULES.fire.dmgMult : 1.0;
+  if (SIM.mapSkin === 'sunset_valley' && SIM.sunSpots.some(ss => Math.hypot(target.x - ss.x, target.z - ss.z) < ss.r)) mult *= 1.15;
+  if (SIM.mapSkin === 'blood_moon_swamp' && SIM.bloodMoonOn) mult *= 1.18;
   if (isUlt && def && def.isBoss) mult *= 0.80;
   if (atkFac==='light' && (tgtFac==='dark'||tgtFac==='zomb')) mult *= 1.15;
   if (atkFac==='dark' && (target.blindTimer>0||target.curseTimer>0||target.poisonTimer>0)) mult *= 1.15;
@@ -2536,7 +2864,7 @@ function stepSimulation(dt) {
     }
   }
 
-  // Update collectibles pickup (Rương Vàng / Hũ Kho Báu / Hắc Diện Thạch)
+  // Update collectibles pickup (Rương Vàng / Hũ Kho Báu / Hắc Diện Thạch / Đèn Lồng Cổ / Huyết Thạch)
   for (let i = SIM.collectibles.length - 1; i >= 0; i--) {
     const col = SIM.collectibles[i]; col.life -= dt;
     if (col.life <= 0) { SIM.collectibles.splice(i, 1); if (col.kind==='obelisk') SIM.activeObeliskIdx = -1; continue; }
@@ -2546,9 +2874,66 @@ function stepSimulation(dt) {
     if (finder && finder.alive) {
       if (col.kind === 'chest') { finder.gold += MAP_RULES.default.chestGold; if (finder.slot===APP.mySlot) { SFX.play('coin',120); spawnDamagePopup(col.x,col.z,MAP_RULES.default.chestGold,'gold'); } showToast(`${finder.name} đoạt Xe Vàng (+${MAP_RULES.default.chestGold}g)!`); }
       else if (col.kind === 'obelisk') { finder.gold += MAP_RULES.desert.obeliskGold; finder.obeliskBuff = MAP_RULES.desert.obeliskBuffSec; SIM.activeObeliskIdx = -1; if (finder.slot===APP.mySlot) { SFX.play('coin',120); spawnDamagePopup(col.x,col.z,MAP_RULES.desert.obeliskGold,'gold'); } showToast(`${finder.name} nhận Hũ Kho Báu (+${MAP_RULES.desert.obeliskGold}g & +12% tốc 8s)!`); }
-      else { finder.gold += MAP_RULES.fire.obsidianGold; if (finder.slot===APP.mySlot) { SFX.play('coin',100); spawnDamagePopup(col.x,col.z,MAP_RULES.fire.obsidianGold,'gold'); } }
+      else if (col.kind === 'lantern') {
+        finder.gold += 200;
+        for (let pi = 0; pi < SIM.players.length; pi++) { const pl = SIM.players[pi]; if (pl.active && pl.alive && isAllyTeam(finder.slot, pl.slot) && pl.skillCd > 0) pl.skillCd = Math.max(0, pl.skillCd - 5); }
+        for (let ui = 0; ui < SIM.units.length; ui++) { const u = SIM.units[ui]; if (u.hp > 0 && isAllyTeam(finder.slot, u.team)) u.shieldHp = Math.min(u.maxHp * 0.45 + 60, (u.shieldHp || 0) + 60); }
+        spawnDomeVFX(col.x, col.z, 0xfbbf24, 210, 0.65); showToast(`${finder.name} thắp Đèn Lồng Cổ (+200g, -5s Ult & +60 Khiên toàn quân)!`);
+      } else if (col.kind === 'bloodstone') {
+        finder.gold += 180;
+        for (let k = 0; k < 3; k++) { const w = spawnUnit(finder.slot, 'min_wraith', col.x + (k-1)*38, col.z + ((k%2)*32-16), 0); if (w) { w.isMinion = true; w._roleTagT = 2.4; } }
+        spawnDomeVFX(col.x, col.z, 0xe11d48, 190, 0.6); showToast(`${finder.name} tế lễ Huyết Thạch (+180g & 3 Hồn Ma Huyết Nguyệt)!`);
+      } else { finder.gold += MAP_RULES.fire.obsidianGold; if (finder.slot===APP.mySlot) { SFX.play('coin',100); spawnDamagePopup(col.x,col.z,MAP_RULES.fire.obsidianGold,'gold'); } }
       spawnBurst(col.x, col.z, 10, ['#fde047','#f59e0b','#fff'], 28, 95, 4.5, 'glow');
       SIM.collectibles.splice(i, 1);
+    }
+  }
+  if (SIM.mapSkin === 'sunset_valley') {
+    SIM.sunsetClock += dt; const cy = SIM.sunsetClock % 45;
+    const prevP = SIM.sunsetPhase;
+    SIM.sunsetPhase = cy < 10 ? 1 : (cy < 20 ? 2 : 0);
+    if (SIM.sunsetPhase === 1 && prevP !== 1) {
+      showToast('Hoàng Hôn Đỏ: +15% tốc đánh & +12% hút máu toàn quân!');
+      SIM.sunSpots = [0,1,2].map(k => { const a = Math.random()*6.2832, r = 360 + k*190; return { x: Math.max(420, Math.min(MAP_SIZE-420, CENTER_POS.x + Math.cos(a)*r)), z: Math.max(420, Math.min(MAP_SIZE-420, CENTER_POS.z + Math.sin(a)*r)), r: 115 }; });
+    } else if (SIM.sunsetPhase === 2 && prevP !== 2) showToast('Mưa Lá Phong: Sông êm & hồi nhẹ ngoài giao tranh!');
+    SIM.lanternTimer -= dt;
+    if (SIM.lanternTimer <= 0) {
+      SIM.lanternTimer = 60;
+      SIM.collectibles.push({ id: SIM.nextCollectId++, kind:'lantern', x: CENTER_POS.x + (Math.random()-0.5)*170, z: CENTER_POS.z + (Math.random()-0.5)*170, life: 40 });
+      showToast('Đèn Lồng Cổ xuất hiện giữa đảo! Mau tranh (+200g & Khiên)!');
+    }
+    SIM._skinTick = (SIM._skinTick || 0) + dt;
+    if (SIM._skinTick >= 0.25) {
+      const sDt = SIM._skinTick; SIM._skinTick = 0;
+      for (let i = 0; i < SIM.units.length; i++) {
+        const u = SIM.units[i]; if (u.hp <= 0 || u.team < 0 || u.team > 3) continue;
+        if (SIM.sunsetPhase === 2 && (u._hurtT || 0) <= 0 && u.hp < u.maxHp) applyHeal(u, 8 * sDt);
+        if (SIM.sunSpots.some(ss => Math.hypot(u.x - ss.x, u.z - ss.z) < ss.r) && u.stealthed) { u.stealthed = false; u.revealedMark = Math.max(u.revealedMark || 0, 0.6); }
+      }
+    }
+  } else if (SIM.mapSkin === 'blood_moon_swamp') {
+    SIM.bloodMoonClock += dt; const cy = SIM.bloodMoonClock % 50;
+    const wasBM = SIM.bloodMoonOn; SIM.bloodMoonOn = cy < 12;
+    if (SIM.bloodMoonOn && !wasBM) {
+      showToast('HUYẾT NGUYỆT THỨC TỈNH: +18% dame, +15% hút máu, -25% hồi máu!');
+      SIM.batSwarms = [{ x: 300, z: 1410, r: 95, dir: 1 }, { x: 2700, z: 1590, r: 95, dir: -1 }];
+    } else if (!SIM.bloodMoonOn) SIM.batSwarms = [];
+    for (let i = 0; i < SIM.batSwarms.length; i++) { const b = SIM.batSwarms[i]; b.x += b.dir * 210 * dt; if (b.x > MAP_SIZE - 220) b.dir = -1; if (b.x < 220) b.dir = 1; }
+    SIM.bloodStoneTimer -= dt;
+    if (SIM.bloodStoneTimer <= 0) {
+      SIM.bloodStoneTimer = 65;
+      SIM.collectibles.push({ id: SIM.nextCollectId++, kind:'bloodstone', x: CENTER_POS.x + (Math.random()-0.5)*160, z: CENTER_POS.z + (Math.random()-0.5)*160, life: 42 });
+      showToast('Huyết Thạch xuất hiện ở Nghĩa Địa! (+180g & 3 Hồn Ma)');
+    }
+    for (let i = SIM.bloodPools.length - 1; i >= 0; i--) { SIM.bloodPools[i].t -= dt; if (SIM.bloodPools[i].t <= 0) SIM.bloodPools.splice(i, 1); }
+    SIM._skinTick = (SIM._skinTick || 0) + dt;
+    if (SIM._skinTick >= 0.25) {
+      const sDt = SIM._skinTick; SIM._skinTick = 0;
+      for (let i = 0; i < SIM.units.length; i++) {
+        const u = SIM.units[i]; if (u.hp <= 0 || u.team < 0 || u.team > 3) continue;
+        if (SIM.batSwarms.some(b => Math.hypot(u.x - b.x, u.z - b.z) < b.r)) { u.hp = Math.max(1, u.hp - 10 * sDt); }
+        if (SIM.bloodPools.some(bp => Math.hypot(u.x - bp.x, u.z - bp.z) < bp.r)) { u.hp = Math.max(1, u.hp - 5 * sDt); u._bloodPoolBuff = 0.35; }
+      }
     }
   }
 
@@ -2566,6 +2951,7 @@ function stepSimulation(dt) {
           dealDamage(u, Math.min(rSw.tentDmg, cap), -1, false, true, false);
           u.rootTimer = Math.max(u.rootTimer || 0, rSw.tentRoot);
         });
+        if (SIM.mapSkin === 'blood_moon_swamp') SIM.bloodPools.push({ x: h.x, z: h.z, r: 78, t: 4.0 });
       } else if (h.kind === 'quicksand') {
         const rDs = MAP_RULES.desert;
         spawnEffect('aura', h.x, h.z, 0xd97706, 95);
@@ -2840,6 +3226,7 @@ function stepSimulation(dt) {
     if (spd > 0 && ownerP && ownerP.obeliskBuff > 0) spd *= MAP_RULES.desert.obeliskSpeedMult;
     if (spd > 0 && u._windBoostT > 0) spd *= MAP_RULES.sky.boostMult;
     if (spd > 0 && u._qsSlowT > 0) spd *= MAP_RULES.desert.qsSlowMult;
+    if (u._bloodPoolBuff > 0) u._bloodPoolBuff = Math.max(0, u._bloodPoolBuff - dt);
     if (spd > 0 && u.retreatTimer > 0) spd *= 1.25;
     if (spd > 0 && SIM.map === 'desert') {
       if (SIM.desertStorm) {
@@ -2860,6 +3247,7 @@ function stepSimulation(dt) {
       if (SIM.map === 'sky') { if (!def.air && !def.waterWalker) spd *= MAP_RULES.sky.voidGroundMult; }
       else if (SIM.map === 'ice' && SIM.iceTimer >= MAP_RULES.ice.stormStart) spd *= MAP_RULES.ice.iceRiverMult;
       else if (def.air || def.waterWalker) { spd *= 1.15; if (Math.random()<0.06) spawnFactionBurst('water', u.x, u.z); }
+      else if (SIM.mapSkin === 'sunset_valley' && SIM.sunsetPhase === 2) { /* Mưa Lá Phong: sông êm, bỏ làm chậm */ }
       else spd *= (SIM.map==='default' && WEATHER.state==='rain') ? MAP_RULES.default.rainRiverMult : 0.72;
     }
 
@@ -2942,7 +3330,7 @@ function stepSimulation(dt) {
       }
     }
 
-    const atkRate = (((ownerP&&ownerP.skillBuff>0)||u.unitBuffTimer>0)?(ownerP&&ownerP.faction==='stick'?1.30:1.35):1.0)*(u.crossBuffTimer>0?1.60:1.0)*(u.berserkBuff>0?(1+(def.berserkLowHp||0.32)):1.0);
+    const atkRate = (((ownerP&&ownerP.skillBuff>0)||u.unitBuffTimer>0)?(ownerP&&ownerP.faction==='stick'?1.30:1.35):1.0)*(u.crossBuffTimer>0?1.60:1.0)*(u.berserkBuff>0?(1+(def.berserkLowHp||0.32)):1.0)*(SIM.mapSkin==='sunset_valley'&&SIM.sunsetPhase===1?1.15:1.0)*(u._bloodPoolBuff>0?1.10:1.0);
     const dmgMult = (u.powerMult||1.0)*(ownerP?(1+ownerP.upgrades.atk*0.15)*((ownerP.faction==='stick'&&u.unitBuffTimer>0)?1.20:1.0):1.0)*(u.blindTimer>0?0.75:1.0);
     const nextAtkCd = def.suicide ? def.atkCd : (def.atkCd * GLOBAL_ATK_CD_MULT);
     u.atkTimer -= dt * atkRate;
@@ -3086,7 +3474,8 @@ function applyOnHitEffects(u, e, def, dealt, ownerFac) {
       if (isEnemyTeam(u.team, ce.team)) ce.curseTimer = Math.max(ce.curseTimer || 0, 4.0);
     }
   }
-  const ls = def.lifesteal || (ownerFac==='dark'?0.10:0); if (ls>0 && dealt>0) applyHeal(u, Math.round(dealt*ls));
+  const lsSkin = (SIM.mapSkin==='sunset_valley'&&SIM.sunsetPhase===1?0.12:0) + (SIM.mapSkin==='blood_moon_swamp'&&SIM.bloodMoonOn?0.15:0);
+  const ls = (def.lifesteal || (ownerFac==='dark'?0.10:0)) + lsSkin; if (ls>0 && dealt>0) applyHeal(u, Math.round(dealt*ls));
   if (def.knockback && !UNIT_DEFS[e.type].air) { const kbM = (SIM.map==='ice' && SIM.iceTimer >= MAP_RULES.ice.stormStart) ? MAP_RULES.ice.iceKbMult : 1.0; const dx=e.x-u.x,dz=e.z-u.z,d=Math.hypot(dx,dz)||1; e.x=Math.max(70,Math.min(MAP_SIZE-70,e.x+(dx/d)*def.knockback*kbM)); e.z=Math.max(70,Math.min(MAP_SIZE-70,e.z+(dz/d)*def.knockback*kbM)); }
 }
 const BOT_ROLE_CACHE = {};
@@ -3254,7 +3643,7 @@ function buildCompactSnapshot() {
       wp: WEATHER.state, wx: Math.round(SIM.windDirX*100)/100, wz: Math.round(SIM.windDirZ*100)/100,
       sb: SIM.skyBridgeOn?1:0, sw: SIM.skyBridgeWarn?1:0, sk: SIM.skyStorming?1:0,
       ds: SIM.desertStorm?1:0, dw: SIM.desertStormWarn?1:0, ao: SIM.activeObeliskIdx,
-      c: SIM.collectibles.map(o => [o.id, o.kind==='chest'?0:(o.kind==='obelisk'?1:2), Math.round(o.x), Math.round(o.z)])
+      c: SIM.collectibles.map(o => [o.id, o.kind==='chest'?0:(o.kind==='obelisk'?1:(o.kind==='lantern'?3:(o.kind==='bloodstone'?4:2))), Math.round(o.x), Math.round(o.z)])
     },
     u: SIM.units.map(u => {
       const fl = (u.freezeTimer>0?1:0)|(u.burnTimer>0?2:0)|(u.poisonTimer>0?4:0)|(u.stunTimer>0?8:0)|(u.stealthed?16:0)|(u.revealedMark>0?32:0)|(u.rootTimer>0?64:0)|(u._emergeT>0?128:0)|(u._atkAnim>0?256:0)|(u.blindTimer>0?512:0)|(u.curseTimer>0?1024:0)|(u._converted?2048:0)|(u.revived?4096:0)|(u._fromBuilding?8192:0);
@@ -3265,6 +3654,14 @@ function buildCompactSnapshot() {
       return [u.id, u.team, ki, Math.round(u.x), Math.round(u.z), Math.round(u.hp), fl];
     })
   };
+  if (SIM.mapSkin && SIM.mapSkin !== 'default') {
+    out.ms.ms = SIM.mapSkin;
+    out.ms.sp = SIM.sunsetPhase || 0;
+    out.ms.bm = SIM.bloodMoonOn ? 1 : 0;
+    if (SIM.sunSpots.length) out.ms.ss = SIM.sunSpots.map(x => [Math.round(x.x), Math.round(x.z), x.r]);
+    if (SIM.batSwarms.length) out.ms.bs = SIM.batSwarms.map(x => [Math.round(x.x), Math.round(x.z), x.r]);
+    if (SIM.bloodPools.length) out.ms.bp = SIM.bloodPools.map(x => [Math.round(x.x), Math.round(x.z), x.r]);
+  }
   if (SIM.recentFx.length > 0) out.fx = SIM.recentFx;
   if (SIM.recentEvts.length > 0) out.ev = SIM.recentEvts;
   return out;
@@ -3295,7 +3692,13 @@ function hydrateSimFromSnapshot(s) {
   if (s.ms) {
     SIM.windDirX = s.ms.wx; SIM.windDirZ = s.ms.wz; SIM.skyBridgeOn = !!s.ms.sb; SIM.skyBridgeWarn = !!s.ms.sw;
     SIM.skyStorming = !!s.ms.sk; SIM.desertStorm = !!s.ms.ds; SIM.desertStormWarn = !!s.ms.dw; SIM.activeObeliskIdx = s.ms.ao;
-    SIM.collectibles = (s.ms.c || []).map(a => ({ id:a[0], kind:a[1]===0?'chest':(a[1]===1?'obelisk':'obsidian'), x:a[2], z:a[3], life:30 }));
+    if (s.ms.ms !== undefined) {
+      SIM.mapSkin = s.ms.ms; SIM.sunsetPhase = s.ms.sp || 0; SIM.bloodMoonOn = !!s.ms.bm;
+      SIM.sunSpots = (s.ms.ss || []).map(a => ({ x:a[0], z:a[1], r:a[2] }));
+      SIM.batSwarms = (s.ms.bs || []).map(a => ({ x:a[0], z:a[1], r:a[2] }));
+      SIM.bloodPools = (s.ms.bp || []).map(a => ({ x:a[0], z:a[1], r:a[2] }));
+    }
+    SIM.collectibles = (s.ms.c || []).map(a => ({ id:a[0], kind:a[1]===0?'chest':(a[1]===1?'obelisk':(a[1]===3?'lantern':(a[1]===4?'bloodstone':'obsidian'))), x:a[2], z:a[3], life:30 }));
   }
   let maxId=SIM.nextId;
   SIM.units=s.u.map(arr=>{
@@ -3326,7 +3729,13 @@ function applyClientSnapshot(s) {
   if (s.ms) {
     SIM.windDirX = s.ms.wx; SIM.windDirZ = s.ms.wz; SIM.skyBridgeOn = !!s.ms.sb; SIM.skyBridgeWarn = !!s.ms.sw;
     SIM.skyStorming = !!s.ms.sk; SIM.desertStorm = !!s.ms.ds; SIM.desertStormWarn = !!s.ms.dw; SIM.activeObeliskIdx = s.ms.ao;
-    SIM.collectibles = (s.ms.c || []).map(a => ({ id:a[0], kind:a[1]===0?'chest':(a[1]===1?'obelisk':'obsidian'), x:a[2], z:a[3], life:30 }));
+    if (s.ms.ms !== undefined) {
+      SIM.mapSkin = s.ms.ms; SIM.sunsetPhase = s.ms.sp || 0; SIM.bloodMoonOn = !!s.ms.bm;
+      SIM.sunSpots = (s.ms.ss || []).map(a => ({ x:a[0], z:a[1], r:a[2] }));
+      SIM.batSwarms = (s.ms.bs || []).map(a => ({ x:a[0], z:a[1], r:a[2] }));
+      SIM.bloodPools = (s.ms.bp || []).map(a => ({ x:a[0], z:a[1], r:a[2] }));
+    }
+    SIM.collectibles = (s.ms.c || []).map(a => ({ id:a[0], kind:a[1]===0?'chest':(a[1]===1?'obelisk':(a[1]===3?'lantern':(a[1]===4?'bloodstone':'obsidian'))), x:a[2], z:a[3], life:30 }));
   }
   for (let i=0;i<s.p.length;i++){
     const arr=s.p[i],p=SIM.players[i];if(!p)continue;
@@ -3980,10 +4389,14 @@ function spawnUltimateVFX(fac, tx, tz, slot) {
 }
 
 // ==================== 11B. WORLD BUILDING, DETAILED BRIDGES & 4B RICH MAP PROPS ====================
-function buildRingWallMesh(radius, colorHex) {
+function buildRingWallMesh(radius, colorHex, fortSkin) {
   const g = new THREE.Group();
-  const wallMat = getMat('rwStone', () => new THREE.MeshLambertMaterial({ map:ASSET_BANK.tex.masonry, color:0x94a3b8 }));
-  const glowMat = getMat('rwGlow_'+colorHex, () => new THREE.MeshLambertMaterial({ color:colorHex, emissive:colorHex, emissiveIntensity:0.5 }));
+  const isHC = fortSkin === 'haunted_castle', isAT = fortSkin === 'ancient_tree_fort';
+  const wallMat = isHC ? getMat('rwHC', () => new THREE.MeshLambertMaterial({ color:0x231932 }))
+    : (isAT ? getMat('rwAT', () => new THREE.MeshLambertMaterial({ color:0x4a311e }))
+    : getMat('rwStone', () => new THREE.MeshLambertMaterial({ map:ASSET_BANK.tex.masonry, color:0x94a3b8 })));
+  const trimCol = isHC ? 0x9333ea : (isAT ? 0x22c55e : colorHex);
+  const glowMat = getMat('rwGlow_'+trimCol, () => new THREE.MeshLambertMaterial({ color:trimCol, emissive:trimCol, emissiveIntensity:0.5 }));
   const segs = 12, wLen = 2*radius*Math.sin(Math.PI/segs)*0.84;
   const segGeo = getGeo('rwSeg_'+radius, () => new THREE.BoxGeometry(wLen, 28, 16));
   const merlonGeo = getGeo('rwMer', () => new THREE.BoxGeometry(10, 8, 18));
@@ -4434,18 +4847,28 @@ function buildInstancedProps(mapId, lobbyPreview) {
   }
 }
 
-function buildWorldBase(mapId, lobbyPreview) {
+function buildWorldBase(mapId, lobbyPreview, mapSkin) {
+  const mSkin = mapSkin || (lobbyPreview ? (APP.lobbyMapSkin || 'default') : (SIM.mapSkin || 'default'));
+  const isSunset = mSkin === 'sunset_valley' && mapId === 'default';
+  const isBlood = mSkin === 'blood_moon_swamp' && mapId === 'swamp';
   ASSET_BANK.build(mapId); ensureRenderer();
   R3.scene = new THREE.Scene();
   const fogD = { default:0.00021, swamp:0.00038, ice:0.00026, fire:0.00028, desert:0.00018, sky:0.00015 }[mapId];
-  R3.scene.fog = new THREE.FogExp2({ default:0x10221a, swamp:0x0b170e, ice:0x1c3650, fire:0x230a06, desert:0x6a4e26, sky:0x365a7e }[mapId], lobbyPreview ? Math.min(fogD, 0.00028) : fogD);
-  if (R3.renderer) R3.renderer.toneMappingExposure = { default:1.08, swamp:1.02, ice:1.05, fire:1.15, desert:1.12, sky:1.14 }[mapId];
+  const fogCol = isSunset ? 0x6b2f1a : (isBlood ? 0x2b0b18 : { default:0x10221a, swamp:0x0b170e, ice:0x1c3650, fire:0x230a06, desert:0x6a4e26, sky:0x365a7e }[mapId]);
+  R3.scene.fog = new THREE.FogExp2(fogCol, lobbyPreview ? Math.min(fogD, 0.00028) : fogD);
+  if (R3.renderer) R3.renderer.toneMappingExposure = isSunset ? 1.18 : (isBlood ? 1.08 : { default:1.08, swamp:1.02, ice:1.05, fire:1.15, desert:1.12, sky:1.14 }[mapId]);
   R3.camera = new THREE.PerspectiveCamera(48, window.innerWidth/window.innerHeight, 10, 7200);
-  R3.scene.add(new THREE.Mesh(new THREE.SphereGeometry(4400,16,12), new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.sky, side:THREE.BackSide, fog:false })));
-
-  const hemiC = { default:[0xbae6fd,0x264d26], swamp:[0x84cc16,0x141d15], ice:[0xe0f2fe,0x475569], fire:[0xfdba74,0x2b0b07], desert:[0xfef3c7,0x854d0e], sky:[0xe0f2fe,0x64748b] }[mapId];
+  const skyMat = isSunset ? new THREE.MeshBasicMaterial({ color:0xd97706, side:THREE.BackSide, fog:false })
+    : (isBlood ? new THREE.MeshBasicMaterial({ color:0x3b071e, side:THREE.BackSide, fog:false })
+    : new THREE.MeshBasicMaterial({ map:ASSET_BANK.tex.sky, side:THREE.BackSide, fog:false }));
+  R3.scene.add(new THREE.Mesh(new THREE.SphereGeometry(4400,16,12), skyMat));
+  if (isBlood) {
+    const bm = new THREE.Mesh(getGeo('bmDisc',()=>new THREE.SphereGeometry(280,16,12)), getMat('bmDiscM',()=>new THREE.MeshBasicMaterial({color:0xe11d48, fog:false})));
+    bm.position.set(1500, 1450, -1800); R3.scene.add(bm);
+  }
+  const hemiC = isSunset ? [0xfdba74, 0x451a03] : (isBlood ? [0xfb7185, 0x1c0610] : { default:[0xbae6fd,0x264d26], swamp:[0x84cc16,0x141d15], ice:[0xe0f2fe,0x475569], fire:[0xfdba74,0x2b0b07], desert:[0xfef3c7,0x854d0e], sky:[0xe0f2fe,0x64748b] }[mapId]);
   R3.hemiLight = new THREE.HemisphereLight(hemiC[0], hemiC[1], 0.96); R3.scene.add(R3.hemiLight);
-  R3.sunLight = new THREE.DirectionalLight(mapId==='fire'?0xffc285:(mapId==='desert'?0xfff3c4:0xfffbeb), 1.18);
+  R3.sunLight = new THREE.DirectionalLight(isSunset?0xfbbf24:(isBlood?0xf43f5e:(mapId==='fire'?0xffc285:(mapId==='desert'?0xfff3c4:0xfffbeb))), 1.18);
   R3.sunLight.position.set(2200,1950,1100); R3.sunLight.target.position.set(1500,0,1500);
   R3.sunLight.castShadow = true; R3.sunLight.shadow.mapSize.set(R3.quality==='high'?2048:1024, R3.quality==='high'?2048:1024);
   R3.sunLight.shadow.camera.left=-1650; R3.sunLight.shadow.camera.right=1650; R3.sunLight.shadow.camera.top=1650; R3.sunLight.shadow.camera.bottom=-1650;
@@ -4575,13 +4998,18 @@ function buildWorldBase(mapId, lobbyPreview) {
 }
 
 // 6 Faction-Distinct Fortresses (kiến trúc riêng rõ nét + hiệu ứng hư hại dưới 50% HP)
-function buildFortMesh(x, z, teamIdx, fac, mapId) {
+function buildFortMesh(x, z, teamIdx, fac, mapId, fortSkin) {
   const mId = mapId || (typeof SIM !== 'undefined' && APP.inGame ? SIM.map : APP.lobbyMap);
+  const fSk = fortSkin || 'default';
   const fg=new THREE.Group(); fg.position.set(x,0,z);
-  const fStoneMat=getMat('fmStone_'+fac+'_'+mId,()=>new THREE.MeshLambertMaterial({
-    map:ASSET_BANK.tex.masonry,
-    color: mId==='desert'?0xd6a65a:(mId==='sky'?0xf8fafc:(mId==='ice'?0xdcf1fb:(mId==='fire'?0x3f2e2b:(mId==='swamp'?0x3e523a:(fac==='light'?0xf8fafc:(fac==='dark'?0x1e1b2e:(fac==='tech'?0x64748b:(fac==='zomb'?0x4b5563:(fac==='elem'?0x57534e:0xcbd5e1)))))))))
-  }));
+  const fStoneMat = fSk === 'haunted_castle'
+    ? getMat('fmHC',()=>new THREE.MeshLambertMaterial({color:0x1b1526, emissive:0x2e1065, emissiveIntensity:0.22}))
+    : (fSk === 'ancient_tree_fort'
+      ? getMat('fmAT',()=>new THREE.MeshLambertMaterial({color:0x5b3a24}))
+      : getMat('fmStone_'+fac+'_'+mId,()=>new THREE.MeshLambertMaterial({
+          map:ASSET_BANK.tex.masonry,
+          color: mId==='desert'?0xd6a65a:(mId==='sky'?0xf8fafc:(mId==='ice'?0xdcf1fb:(mId==='fire'?0x3f2e2b:(mId==='swamp'?0x3e523a:(fac==='light'?0xf8fafc:(fac==='dark'?0x1e1b2e:(fac==='tech'?0x64748b:(fac==='zomb'?0x4b5563:(fac==='elem'?0x57534e:0xcbd5e1)))))))))
+        })));
   const fWoodMat=getMat('fmWood',()=>new THREE.MeshLambertMaterial({map:ASSET_BANK.tex.wood}));
   const col=TEAM_COLORS[teamIdx], fMeta=FACTION_META[fac||'stick'];
   const trimMat=new THREE.MeshLambertMaterial({color:col,emissive:fMeta.hex,emissiveIntensity:0.38});
@@ -4630,6 +5058,25 @@ function buildFortMesh(x, z, teamIdx, fac, mapId) {
   } else if (mId === 'sky') {
     const halo = new THREE.Mesh(getGeo('fSkyR',()=>new THREE.TorusGeometry(118,8,6,20)), getMat('fSkyRM',()=>new THREE.MeshBasicMaterial({color:0xf8fafc,transparent:true,opacity:0.55})));
     halo.rotation.x=Math.PI/2; halo.position.y=6; fg.add(halo);
+  }
+  if (fSk === 'haunted_castle') {
+    const gSp = getGeo('hcSp', ()=>new THREE.ConeGeometry(22, 68, 5)), gM = getMat('hcSpM', ()=>new THREE.MeshLambertMaterial({color:0x6d28d9, emissive:0x4c1d95, emissiveIntensity:0.45}));
+    const midS = new THREE.Mesh(getGeo('hcMid',()=>new THREE.ConeGeometry(34, 96, 6)), gM); midS.position.y = 112; fg.add(midS);
+    [[-58,-58],[58,-58],[-58,58],[58,58]].forEach(pt => {
+      const sp = new THREE.Mesh(gSp, gM); sp.position.set(pt[0], 118, pt[1]); fg.add(sp);
+      if (R3.quality !== 'fast') { const wp = makeGlowSprite(0x2dd4bf, 36, 0.85, true); wp.position.set(pt[0], 150, pt[1]); fg.add(wp); }
+    });
+  } else if (fSk === 'ancient_tree_fort') {
+    const isH = R3.quality === 'high';
+    const lfM = getMat(isH?'atLfH':'atLfL', ()=>new THREE.MeshLambertMaterial({color:0x16a34a, transparent:isH, opacity:isH?0.82:1, depthWrite:!isH}));
+    const gdM = getMat(isH?'atGdH':'atGdL', ()=>new THREE.MeshLambertMaterial({color:0x84cc16, transparent:isH, opacity:isH?0.80:1, depthWrite:!isH}));
+    const cnG = getGeo(isH?'atCnH':'atCnL', ()=>new THREE.DodecahedronGeometry(1, isH?1:0));
+    [[0,124,0,66,lfM],[-46,112,20,38,gdM],[46,112,-18,40,lfM]].forEach(cf => {
+      const sp = new THREE.Mesh(cnG, cf[4]); sp.position.set(cf[0], cf[1], cf[2]); sp.scale.set(cf[3], cf[3]*0.55, cf[3]); fg.add(sp);
+    });
+    const rtG = getGeo('atRt', ()=>new THREE.BoxGeometry(10, 10, 48));
+    for (let r = 0; r < 6; r++) { const a = (r/6)*6.2832; const rt = new THREE.Mesh(rtG, fStoneMat); rt.position.set(Math.cos(a)*68, 5, Math.sin(a)*68); rt.rotation.y = -a + Math.PI/2; fg.add(rt); }
+    if (R3.quality !== 'fast') [[-50,70],[50,-60],[0,85]].forEach(pt => { const ff = makeGlowSprite(0xfde047, 26, 0.8, true); ff.position.set(pt[0], 96, pt[1]); fg.add(ff); });
   }
   fg.userData={flag, healRing, trimMat}; R3.scene.add(fg); return fg;
 }
@@ -4731,10 +5178,10 @@ function stepAmbientAnims(dt, sec) {
 }
 
 // LIVE 3D LOBBY BACKGROUND (ĐỒNG BỘ CẢ VẬT THỂ & THỜI TIẾT!)
-function initLobbyScene(mapId) {
-  mapId = mapId || 'default'; APP.lobbyMap = mapId;
+function initLobbyScene(mapId, mapSkin) {
+  mapId = mapId || 'default'; APP.lobbyMap = mapId; APP.lobbyMapSkin = mapSkin || 'default';
   if (APP.lobbyRaf) { cancelAnimationFrame(APP.lobbyRaf); APP.lobbyRaf = 0; }
-  reset3DState(); buildWorldBase(mapId, true);
+  reset3DState(); buildWorldBase(mapId, true, APP.lobbyMapSkin);
   const demoFacs = ['stick','light','elem','dark'];
   CORNER_POS.forEach((c, i) => { R3.fortMeshes[i] = buildFortMesh(c.x, c.z, i, demoFacs[i], mapId); });
   R3.towerMeshes[0] = buildTowerMesh(CENTER_POS.x, CENTER_POS.z, true);
@@ -4822,9 +5269,9 @@ function init3DScene() {
   });
 
   SIM.players.forEach((p, i) => {
-    const fg = buildFortMesh(p.x, p.z, i, p.faction, SIM.map); fg.visible = false; R3.fortMeshes[i] = fg;
-    const r1 = buildRingWallMesh(RING_RADII.ring1, TEAM_COLORS[i]); r1.position.set(p.x,0,p.z); R3.scene.add(r1); R3.ring1Meshes[i] = r1;
-    const r2 = buildRingWallMesh(RING_RADII.ring2, TEAM_COLORS[i]); r2.position.set(p.x,0,p.z); R3.scene.add(r2); R3.ring2Meshes[i] = r2;
+    const fg = buildFortMesh(p.x, p.z, i, p.faction, SIM.map, p.fortSkin); fg.visible = false; R3.fortMeshes[i] = fg;
+    const r1 = buildRingWallMesh(RING_RADII.ring1, TEAM_COLORS[i], p.fortSkin); r1.position.set(p.x,0,p.z); R3.scene.add(r1); R3.ring1Meshes[i] = r1;
+    const r2 = buildRingWallMesh(RING_RADII.ring2, TEAM_COLORS[i], p.fortSkin); r2.position.set(p.x,0,p.z); R3.scene.add(r2); R3.ring2Meshes[i] = r2;
   });
   SIM.towers.forEach(tw => { const tg = buildTowerMesh(tw.x, tw.z, tw.kind==='sanctuary'); tg.visible = false; R3.towerMeshes.push(tg); });
 
@@ -5726,8 +6173,8 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
     let cm = R3.collectMeshes[ck];
     if (!cm) {
       cm = new THREE.Group();
-      const cHex = col.kind==='chest'?0xfacc15:(col.kind==='obelisk'?0x22d3ee:0xf97316);
-      const geo = col.kind==='chest'?getGeo('colCh',()=>new THREE.BoxGeometry(24,18,16)):getGeo('colOb',()=>new THREE.OctahedronGeometry(14,0));
+      const cHex = col.kind==='chest'?0xfacc15:(col.kind==='obelisk'?0x22d3ee:(col.kind==='lantern'?0xfbbf24:(col.kind==='bloodstone'?0xe11d48:0xf97316)));
+      const geo = (col.kind==='chest'||col.kind==='lantern')?getGeo('colCh',()=>new THREE.BoxGeometry(24,18,16)):getGeo('colOb',()=>new THREE.OctahedronGeometry(14,0));
       const mesh = new THREE.Mesh(geo, getMat('colM_'+cHex,()=>new THREE.MeshLambertMaterial({color:cHex,emissive:cHex,emissiveIntensity:0.65})));
       mesh.position.y = 18; cm.add(mesh);
       const gl = makeGlowSprite(cHex, 48, 0.72, true); gl.position.y = 22; cm.add(gl);
@@ -5939,9 +6386,17 @@ function drawMinimap() {
     ctx.fillStyle = tw.owner >= 0 ? TEAM_HEX[tw.owner] : '#94a3b8';
     ctx.beginPath(); ctx.arc(tw.x * S, tw.z * S, tw.kind === 'sanctuary' ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
   }
+  if (SIM.mapSkin === 'sunset_valley' && SIM.sunSpots.length) {
+    ctx.strokeStyle = 'rgba(251,191,36,0.85)'; ctx.lineWidth = 1.4;
+    for (let i = 0; i < SIM.sunSpots.length; i++) { const ss = SIM.sunSpots[i]; ctx.beginPath(); ctx.arc(ss.x*S, ss.z*S, ss.r*S, 0, Math.PI*2); ctx.stroke(); }
+  }
+  if (SIM.mapSkin === 'blood_moon_swamp') {
+    for (let i = 0; i < SIM.bloodPools.length; i++) { const bp = SIM.bloodPools[i]; ctx.fillStyle = 'rgba(159,18,57,0.55)'; ctx.beginPath(); ctx.arc(bp.x*S, bp.z*S, bp.r*S, 0, Math.PI*2); ctx.fill(); }
+    for (let i = 0; i < SIM.batSwarms.length; i++) { const b = SIM.batSwarms[i]; ctx.strokeStyle = 'rgba(244,63,94,0.9)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(b.x*S, b.z*S, b.r*S, 0, Math.PI*2); ctx.stroke(); }
+  }
   for (let i = 0; i < SIM.collectibles.length; i++) {
     const col = SIM.collectibles[i];
-    ctx.fillStyle = col.kind==='chest'?'#fde047':(col.kind==='obelisk'?'#22d3ee':'#f97316');
+    ctx.fillStyle = col.kind==='chest'?'#fde047':(col.kind==='obelisk'?'#22d3ee':(col.kind==='lantern'?'#fbbf24':(col.kind==='bloodstone'?'#e11d48':'#f97316')));
     ctx.fillRect(col.x * S - 3, col.z * S - 3, 6, 6);
   }
   if (SIM.map === 'sky' && SIM.skyBridgeOn) {
@@ -5997,7 +6452,12 @@ function drawMinimap() {
 
 function showEndModal() {
   SIM.running = false;
-  if (!SIM._historySaved) { SIM._historySaved = true; recordMatchHistory(); }
+  if (!SIM._historySaved) {
+    SIM._historySaved = true; recordMatchHistory();
+    const meR = SIM.players[APP.mySlot];
+    const iWonM = !!(meR && (SIM.winner === APP.mySlot || ((SIM.winner === 'TEAM_A' || SIM.winner === 'TEAM_B') && meR.teamGroup === (SIM.winner === 'TEAM_A' ? 'A' : 'B'))));
+    ACC.reportMatch(iWonM);
+  }
   document.getElementById('endOverlay').style.display = 'flex';
   const em = document.getElementById('endEmoji'), ti = document.getElementById('endTitle'), ms = document.getElementById('endMsg'), et = document.getElementById('endTime'), me = SIM.players[APP.mySlot];
   if (et) et.textContent = `Thời gian chơi: ${fmtMatchDur(SIM.time)} • Đã lưu vào Lịch sử 5 ván gần nhất`;
