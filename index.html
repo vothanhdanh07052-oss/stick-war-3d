@@ -474,20 +474,24 @@
           </div>
           <div class="panel">
             <div class="panel-title">Thiết Lập Trận Đấu (Chủ phòng)</div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+            <div id="coopRoomBanner" style="display:none;margin-bottom:10px;padding:9px 10px;border-radius:9px;border:1.5px solid #22c55e;background:rgba(20,83,45,0.45);color:#dcfce7;font-size:11.8px;line-height:1.45;">
+              <b style="color:#86efac;">CHIẾN DỊCH CO-OP — 4 Người Chung 1 Đại Căn Cứ 10.000 HP</b><br>
+              Tất cả 4 vị trí cùng chung 1 phe bảo vệ trung tâm • Quái Wave tràn từ 4 góc • Xây đè Thành cộng dồn máu (Lv5) • Tuyển tối đa 32 Cung Thủ Thành!
+            </div>
+            <div id="roomModeRow" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
               <span style="font-size:12px; color:var(--muted);">Thể thức:</span>
               <button class="btn-sec" id="btnModeFfa" onclick="uiHostAction({type:'setMode', mode:'ffa'})">Tự Do (1v1v1v1)</button>
               <button class="btn-sec" id="btnMode2v2" onclick="uiHostAction({type:'setMode', mode:'2v2'})">Chia Đội 2 vs 2</button>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
-              <span style="font-size:12px; color:var(--muted);">Độ khó Bot:</span>
+              <span id="lblDiffTitle" style="font-size:12px; color:var(--muted);">Độ khó Bot:</span>
               <button class="btn-sec" id="btnDiffEasy" onclick="uiHostAction({type:'setBotDiff', diff:'easy'})">Dễ</button>
               <button class="btn-sec" id="btnDiffNorm" onclick="uiHostAction({type:'setBotDiff', diff:'normal'})">Thường</button>
               <button class="btn-sec" id="btnDiffHard" onclick="uiHostAction({type:'setBotDiff', diff:'hard'})">Khó</button>
-              <button class="btn-sec" id="btnDiffInsane" onclick="uiHostAction({type:'setBotDiff', diff:'insane'})">Siêu Khó</button>
+              <button class="btn-sec" id="btnDiffInsane" title="Bot hồi Ult 42s, quái & Bot mạnh hơn" onclick="uiHostAction({type:'setBotDiff', diff:'insane'})">Siêu Khó</button>
               <button class="btn-sec" id="btnDiffNightmare" style="border-color:#ef4444;color:#fca5a5;" onclick="uiHostAction({type:'setBotDiff', diff:'nightmare'})">Phá Đảo</button>
-              <button class="btn-sec" id="btnDiffHell" title="Bot hồi tuyệt chiêu chỉ huy sau 38 giây" style="border-color:#dc2626;background:rgba(127,29,29,0.72);color:#fef08a;" onclick="uiHostAction({type:'setBotDiff', diff:'hell'})">Địa Ngục</button>
-              <button class="btn-sec" id="btnDiffSuperHell" title="Bot hồi tuyệt chiêu chỉ huy sau 30 giây" style="border-color:#facc15;background:linear-gradient(135deg,#7f1d1d,#450a0a);color:#fde047;" onclick="uiHostAction({type:'setBotDiff', diff:'superhell'})">Siêu Địa Ngục</button>
+              <button class="btn-sec" id="btnDiffHell" title="Bot hồi tuyệt chiêu chỉ huy sau 35 giây, quái & Bot mạnh hơn" style="border-color:#dc2626;background:rgba(127,29,29,0.72);color:#fef08a;" onclick="uiHostAction({type:'setBotDiff', diff:'hell'})">Địa Ngục</button>
+              <button class="btn-sec" id="btnDiffSuperHell" title="Bot hồi tuyệt chiêu chỉ huy sau 26 giây, quái & Bot siêu mạnh" style="border-color:#facc15;background:linear-gradient(135deg,#7f1d1d,#450a0a);color:#fde047;" onclick="uiHostAction({type:'setBotDiff', diff:'superhell'})">Siêu Địa Ngục</button>
             </div>
             <button class="btn-primary" id="btnStartMatch" style="width:100%; font-size:15.5px;" onclick="uiHostAction({type:'start'})">BẮT ĐẦU TRẬN ĐẤU</button>
             <div id="lblWaitHost" style="display:none; text-align:center; color:var(--gold); font-size:13px; padding:10px;">Đang chờ Chủ phòng bắt đầu trận...</div>
@@ -947,9 +951,30 @@ const COOP_MUTATIONS = [
   { id:'surge', name:'Tổng Công (4 góc)', surge:true }
 ];
 const COOP_PLAYER_POS = [{x:1500,z:1310},{x:1690,z:1500},{x:1500,z:1690},{x:1310,z:1500}];
+const COOP_WALL_MAX_LV = 5;
+const COOP_WALL_STEP = { ring1: { base:3500, add:2500, costStep:60 }, ring2: { base:5500, add:3500, costStep:80 } };
+const COOP_ARCHER_MAX = 32, COOP_ARCHER_COST = 90, COOP_ARCHER_RNG = 520, COOP_ARCHER_DMG = 26, COOP_ARCHER_CD = 1.35, COOP_ARCHER_PIERCE = 0.25;
+const DIFF_SCALE = {
+  easy:      { botHp:1.00, botDmg:1.00, npcHp:1.00, npcDmg:1.00, coopHp:0.85, coopDmg:0.85, coopDef:0 },
+  normal:    { botHp:1.00, botDmg:1.00, npcHp:1.00, npcDmg:1.00, coopHp:1.00, coopDmg:1.00, coopDef:0 },
+  hard:      { botHp:1.00, botDmg:1.00, npcHp:1.00, npcDmg:1.00, coopHp:1.10, coopDmg:1.05, coopDef:0 },
+  insane:    { botHp:1.12, botDmg:1.12, npcHp:1.18, npcDmg:1.15, coopHp:1.25, coopDmg:1.18, coopDef:1 },
+  nightmare: { botHp:1.15, botDmg:1.14, npcHp:1.22, npcDmg:1.18, coopHp:1.35, coopDmg:1.24, coopDef:1 },
+  hell:      { botHp:1.24, botDmg:1.22, npcHp:1.38, npcDmg:1.30, coopHp:1.55, coopDmg:1.36, coopDef:2 },
+  superhell: { botHp:1.40, botDmg:1.34, npcHp:1.65, npcDmg:1.50, coopHp:1.90, coopDmg:1.58, coopDef:4 }
+};
+function getCoopWallCost(sb, kind) {
+  const lv = sb ? (kind==='ring1' ? (sb.ring1Lv||0) : (sb.ring2Lv||0)) : 0;
+  return FORT_COSTS[kind] + Math.max(0, lv) * (COOP_WALL_STEP[kind]?.costStep || 0);
+}
 const COOP = {
   LS_KEY: 'sw3d_coop_save_v1',
   pendingLoad: null,
+  selectedDiff: 'normal',
+  setDiff(d) {
+    this.selectedDiff = ['normal','insane','hell','superhell'].includes(d) ? d : 'normal';
+    this.renderModal();
+  },
   genCode() { const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=c[(Math.random()*c.length)|0]; return s; },
   waveStats(w) {
     const wave = Math.max(1, w|0);
@@ -983,6 +1008,10 @@ const COOP = {
     body.innerHTML = `<div style="font-size:12.5px;color:#cbd5e1;line-height:1.45;">
         4 người (hoặc 1–3 người + Bot đồng đội) chung <b>1 Đại Căn Cứ 10.000 HP</b>. Quái tràn vào từ 4 góc, độ khó tăng vô tận mỗi Wave, xây thêm <b>5 công trình căn cứ mới</b> và lưu chung bằng <b>tài khoản Supabase</b>!
       </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:11.5px;color:#fde047;font-weight:800;">Độ khó quái:</span>
+        ${[['normal','Thường'],['insane','Siêu Khó'],['hell','Địa Ngục'],['superhell','Siêu Địa Ngục']].map(([dk,dl])=>`<button class="btn-sec${this.selectedDiff===dk?' active':''}" style="padding:4px 9px;font-size:11px;min-height:28px;${dk==='superhell'?'border-color:#facc15;color:#fde047;':(dk==='hell'?'border-color:#ef4444;color:#fca5a5;':'')}" onclick="COOP.setDiff('${dk}')">${dl}</button>`).join('')}
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn-primary" style="flex:1;" onclick="COOP.startNew(true)">Chơi Solo Co-op (1 Người + 3 Bot)</button>
         <button class="btn-sec active" style="flex:1;" onclick="COOP.startNew(false)">Tạo Phòng Co-op Online (4 Người)</button>
@@ -1007,19 +1036,20 @@ const COOP = {
         return { occupied:true, isBot:i!==0, name:i===0?name:(sv?sv.name:pickBotName(fac,i,0)), faction:fac, fortSkin:i===0?ACC.getEquippedFortSkin():'default', teamGroup:'A', botSeed:0, disconnected:false };
       });
       APP.isSolo = true; APP.mySlot = 0; APP.askedFallback = false;
-      APP.room = { code:'COOP', mode:'coop', map:'default', mapSkin:'default', botDiff:'normal', status:'playing', hostSlot:0, slots };
+      const useDiff = (saveData && saveData.diff) ? saveData.diff : (this.selectedDiff || 'normal');
+      APP.room = { code:'COOP', mode:'coop', map:'default', mapSkin:'default', botDiff:useDiff, status:'playing', hostSlot:0, slots };
       document.getElementById('lobbyScreen').style.display='none';
       launchGame();
     } else {
       if (typeof mqtt === 'undefined') { showToast('Không có MQTT — mở Solo Co-op!'); this.startNew(true, saveData); return; }
-      NET.hostCreate(name, APP.myFaction, 'coop');
+      NET.hostCreate(name, APP.myFaction, 'coop', this.selectedDiff || 'normal');
     }
   },
   buildSaveData(codeOverride) {
     const code = codeOverride || SIM.coopSaveCode || this.genCode();
     SIM.coopSaveCode = code;
     return {
-      v:1, saveCode:code, wave:SIM.coopWave||1, nextT:Math.round((SIM.coopNextT||10)*10)/10,
+      v:1, saveCode:code, diff:SIM.botDiff||'normal', wave:SIM.coopWave||1, nextT:Math.round((SIM.coopNextT||10)*10)/10,
       quotaLeft:SIM.coopQuotaLeft||0, mutation:SIM.coopMutation||null, time:Math.round(SIM.time||0),
       sharedBase:SIM.sharedBase ? Object.assign({}, SIM.sharedBase) : null,
       coopBuildings:(SIM.coopBuildings||[]).map(b => ({ id:b.id, key:b.key, x:b.x, z:b.z, hp:Math.round(b.hp), maxHp:b.maxHp, timer:Math.round((b.timer||0)*10)/10 })),
@@ -1069,10 +1099,11 @@ const COOP = {
   applyLoaded(d) {
     if (!d || d.v!==1) return;
     SIM.coopSaveCode = d.saveCode || this.genCode();
+    if (d.diff) SIM.botDiff = d.diff;
     SIM.coopWave = d.wave || 1; SIM.coopNextT = d.nextT || 8;
     SIM.coopQuotaLeft = d.quotaLeft || 0; SIM.coopMutation = d.mutation || null;
     SIM.time = d.time || 0;
-    if (d.sharedBase) SIM.sharedBase = Object.assign({}, d.sharedBase);
+    if (d.sharedBase) SIM.sharedBase = Object.assign({ ring1Lv:0, ring2Lv:0, archers:0, _archT:0 }, d.sharedBase);
     SIM.coopBuildings = (d.coopBuildings||[]).map(b => Object.assign({}, b));
     SIM.specialBuildings = (d.specialBuildings||[]).map(b => Object.assign({}, b));
     if (Array.isArray(d.players)) d.players.forEach((sv,i) => {
@@ -1096,10 +1127,34 @@ const COOP = {
     const bar = document.getElementById('coopBuildBar'); if (!bar) return;
     if (!SIM.isCoop) { bar.style.display='none'; return; }
     bar.style.display='flex';
-    bar.innerHTML = Object.values(COOP_BUILDINGS).map(cb => {
+    const archCnt = (SIM.sharedBase && SIM.sharedBase.archers) || 0;
+    const archBtn = `<button class="coop-b-btn" style="border-color:#38bdf8;" title="Bắn tỉa ${COOP_ARCHER_RNG}px • ${COOP_ARCHER_DMG} dame xuyên ${Math.round(COOP_ARCHER_PIERCE*100)}% giáp • bắn cả Bay • không tốn dân số" onclick="cmdBuyCoopArcher()"><b>Cung Thủ Thành</b><span>${archCnt>=COOP_ARCHER_MAX?'MAX':COOP_ARCHER_COST+'g'} • ${archCnt}/${COOP_ARCHER_MAX}</span></button>`;
+    bar.innerHTML = archBtn + Object.values(COOP_BUILDINGS).map(cb => {
       const cur = (SIM.coopBuildings||[]).filter(b => b.key===cb.key && b.hp>0).length;
       return `<button class="coop-b-btn" title="${escHtml(cb.desc)}" onclick="cmdCoopBuild('${cb.key}')"><b>${escHtml(cb.name)}</b><span>${cb.cost}g • ${cur}/${cb.max}</span></button>`;
     }).join('');
+  },
+  buildArchersGroup(cnt, sb) {
+    const g = new THREE.Group();
+    const rad = sb && sb.ring2Hp > 0 ? RING_RADII.ring2 + 60 : (sb && sb.ring1Hp > 0 ? RING_RADII.ring1 + 60 : 88);
+    const yBase = sb && (sb.ring2Hp > 0 || sb.ring1Hp > 0) ? 31 : 64;
+    const bGeo = getGeo('caBody', ()=>new THREE.CylinderGeometry(4.2,5.2,15,6));
+    const hGeo = getGeo('caHead', ()=>new THREE.SphereGeometry(4.4,6,5));
+    const bowGeo = getGeo('caBow', ()=>new THREE.TorusGeometry(6.5,1.0,4,8,Math.PI));
+    const bMat = getMat('caBMat', ()=>new THREE.MeshLambertMaterial({color:0x0284c7}));
+    const hMat = getMat('caHMat', ()=>new THREE.MeshLambertMaterial({color:0xfef08a}));
+    const bowMat = getMat('caBowM', ()=>new THREE.MeshBasicMaterial({color:0xfacc15}));
+    for (let i = 0; i < cnt; i++) {
+      const ang = (i / Math.max(1, cnt)) * 6.2832;
+      const a = new THREE.Group();
+      a.position.set(Math.cos(ang)*rad, yBase, Math.sin(ang)*rad);
+      a.rotation.y = -ang + Math.PI/2;
+      const bd = new THREE.Mesh(bGeo, bMat); bd.position.y = 7.5; a.add(bd);
+      const hd = new THREE.Mesh(hGeo, hMat); hd.position.y = 18; a.add(hd);
+      const bw = new THREE.Mesh(bowGeo, bowMat); bw.position.set(0, 12, 6); bw.rotation.y = Math.PI/2; a.add(bw);
+      g.add(a);
+    }
+    return g;
   },
   buildCoopMesh(b) {
     const cfg = COOP_BUILDINGS[b.key]; if (!cfg) return new THREE.Group();
@@ -1127,6 +1182,15 @@ function cmdCoopBuild(key) {
   if (APP.isSolo || NET.isHost()) applyPlayerCommand(APP.mySlot, 'buildCoop', key);
   else NET.sendToHost({ t:'cmd', type:'buildCoop', data:key });
 }
+function cmdBuyCoopArcher() {
+  if (!SIM.isCoop || !SIM.sharedBase) return;
+  const me = SIM.players[APP.mySlot]; if (!me || !me.alive) return;
+  if ((SIM.sharedBase.archers||0) >= COOP_ARCHER_MAX) return showToast(`Đã đạt tối đa ${COOP_ARCHER_MAX} Cung Thủ Trên Thành!`);
+  if (me.gold < COOP_ARCHER_COST) return showToast(`Cần ${COOP_ARCHER_COST} vàng để mua Cung Thủ Trên Thành!`);
+  SFX.play('coin', 120);
+  if (APP.isSolo || NET.isHost()) applyPlayerCommand(APP.mySlot, 'buildCoopArcher', {});
+  else NET.sendToHost({ t:'cmd', type:'buildCoopArcher', data:{} });
+}
 function stepCoopSimulation(dt) {
   const sb = SIM.sharedBase; if (!sb || sb.hp <= 0) return;
   // Shared Citadel turret defense
@@ -1138,6 +1202,37 @@ function stepCoopSimulation(dt) {
       const u = NEAR_BUF[i]; if (u.team === -1 && u.hp > 0) { const d = Math.hypot(u.x-sb.x, u.z-sb.z); if (d<bestD) { bestD=d; tgt=u; } }
     }
     if (tgt) { sb.fortCd = 1.0; dealDamage(tgt, 42, 0, true, false, false); spawnProjectile('shell', sb.x, 82, sb.z, tgt.x, 18, tgt.z, 0xfde047); }
+  }
+  // Wall Archers (up to 32) defending Shared Citadel
+  const archCnt = sb.archers || 0;
+  if (archCnt > 0) {
+    sb._archT = (sb._archT || 0) - dt;
+    const perShot = COOP_ARCHER_CD / archCnt;
+    let shots = 0;
+    while (sb._archT <= 0 && shots < 4) {
+      sb._archT += perShot; shots++;
+      let tgt = null, bestD2 = COOP_ARCHER_RNG * COOP_ARCHER_RNG;
+      SPATIAL.queryRadius(sb.x, sb.z, COOP_ARCHER_RNG, NEAR_BUF);
+      for (let i = 0; i < NEAR_BUF.length; i++) {
+        const u = NEAR_BUF[i];
+        if ((u.team !== -1 && u.team !== 99) || u.hp <= 0) continue;
+        if (UNIT_DEFS[u.type]?.untargetable) continue;
+        if (u.stealthed && !(u.revealedMark > 0)) continue;
+        const dx = u.x - sb.x, dz = u.z - sb.z, d2 = dx*dx + dz*dz;
+        if (d2 < bestD2) { bestD2 = d2; tgt = u; }
+      }
+      if (!tgt) { sb._archT = 0.18; break; }
+      sb._archIdx = ((sb._archIdx || 0) + 1) % archCnt;
+      const ang = (sb._archIdx / archCnt) * 6.2832;
+      const rad = sb.ring2Hp > 0 ? RING_RADII.ring2 + 60 : (sb.ring1Hp > 0 ? RING_RADII.ring1 + 60 : 88);
+      const y1 = sb.ring2Hp > 0 || sb.ring1Hp > 0 ? 48 : 80;
+      const ox = sb.x + Math.cos(ang)*rad, oz = sb.z + Math.sin(ang)*rad;
+      const y2 = UNIT_DEFS[tgt.type]?.air ? 44 : 18;
+      const dAmt = COOP_ARCHER_DMG + (getCombatDef(tgt).def || 0) * COOP_ARCHER_PIERCE;
+      dealDamage(tgt, dAmt, 0, true, false, false, false, 'sniper');
+      spawnProjectile('arrow', ox, y1, oz, tgt.x, y2, tgt.z, 0x38bdf8);
+      pushSyncedEvtProj('arrow', ox, y1, oz, tgt.x, y2, tgt.z, 0x38bdf8);
+    }
   }
   // COOP_BUILDINGS tick
   for (let i = SIM.coopBuildings.length - 1; i >= 0; i--) {
@@ -1189,10 +1284,12 @@ function stepCoopSimulation(dt) {
     SIM.coopMutation = SIM.coopWave >= 10 ? COOP_MUTATIONS[(Math.random()*COOP_MUTATIONS.length)|0] : null;
     showToast(`WAVE ${SIM.coopWave} BẮT ĐẦU!` + (SIM.coopMutation ? ` Đột biến: ${SIM.coopMutation.name}` : ''));
   }
-  if (SIM.coopQuotaLeft > 0 && aliveEnemies < 55) {
+  const dScale = DIFF_SCALE[SIM.botDiff] || DIFF_SCALE.normal;
+  const maxAlive = (SIM.botDiff==='superhell'||SIM.botDiff==='hell') ? 68 : 55;
+  if (SIM.coopQuotaLeft > 0 && aliveEnemies < maxAlive) {
     SIM.coopSpawnTick = (SIM.coopSpawnTick || 0) - dt;
     if (SIM.coopSpawnTick <= 0) {
-      SIM.coopSpawnTick = 0.85;
+      SIM.coopSpawnTick = (SIM.botDiff==='superhell' ? 0.65 : (SIM.botDiff==='hell' ? 0.74 : 0.85));
       const ws = COOP.waveStats(SIM.coopWave), mut = SIM.coopMutation || {};
       const pool = SIM.coopWave<=3 ? ['stick_sword','zomb_basic','dark_stalker','light_footman']
         : (SIM.coopWave<=7 ? ['stick_sword','stick_spear','zomb_brute','elem_fire','tech_ak','dark_archer']
@@ -1201,10 +1298,10 @@ function stepCoopSimulation(dt) {
         const c = CORNER_POS[cornerIdx%4];
         const u = spawnUnit(-1, tp, c.x + (Math.random()-0.5)*140, c.z + (Math.random()-0.5)*140, 0);
         if (!u) return;
-        u.maxHp = Math.round(u.maxHp * ws.hpMult); u.hp = u.maxHp;
-        u.powerMult = ws.dmgMult;
+        u.maxHp = Math.round(u.maxHp * ws.hpMult * dScale.coopHp); u.hp = u.maxHp;
+        u.powerMult = ws.dmgMult * dScale.coopDmg;
       };
-      const bursts = mut.surge ? 4 : Math.min(2, SIM.coopQuotaLeft);
+      const bursts = mut.surge ? 4 : Math.min((SIM.botDiff==='superhell'?3:2), SIM.coopQuotaLeft);
       for (let k=0; k<bursts && SIM.coopQuotaLeft>0; k++) {
         spawnOne(pool[(Math.random()*pool.length)|0], (Math.random()*4)|0);
         SIM.coopQuotaLeft--;
@@ -1217,16 +1314,20 @@ function stepCoopSimulation(dt) {
       }
     }
   }
-  // Wave enemies attack Spike Barricade / Shared Citadel if close
+  // Wave enemies attack Outer Wall -> Inner Wall -> Shared Citadel (proper ring radii!)
   for (let i=0; i<SIM.units.length; i++) {
     const u = SIM.units[i]; if (u.team!==-1 || u.hp<=0) continue;
     if (SIM.coopMutation && SIM.coopMutation.regen) applyHeal(u, SIM.coopMutation.regen * dt);
     const db = Math.hypot(u.x - sb.x, u.z - sb.z);
-    if (db < 190) {
-      const dmg = (UNIT_DEFS[u.type].dmg || 15) * (u.powerMult || 1) * dt * 0.55;
-      if (sb.ring1Hp > 0) sb.ring1Hp = Math.max(0, sb.ring1Hp - dmg);
-      else if (sb.ring2Hp > 0) sb.ring2Hp = Math.max(0, sb.ring2Hp - dmg);
-      else sb.hp = Math.max(0, sb.hp - dmg);
+    const dmg = (UNIT_DEFS[u.type].dmg || 15) * (u.powerMult || 1) * dt * 0.55;
+    if (sb.ring2Hp > 0 && db < RING_RADII.ring2 + 80) {
+      sb.ring2Hp = Math.max(0, sb.ring2Hp - dmg);
+      if (sb.ring2Hp <= 0) { sb.ring2Lv = 0; sb.ring2Max = COOP_WALL_STEP.ring2.base; showToast('Thành Vòng Ngoài đã sụp đổ!'); }
+    } else if (sb.ring1Hp > 0 && db < RING_RADII.ring1 + 80) {
+      sb.ring1Hp = Math.max(0, sb.ring1Hp - dmg);
+      if (sb.ring1Hp <= 0) { sb.ring1Lv = 0; sb.ring1Max = COOP_WALL_STEP.ring1.base; showToast('Thành Vòng Trong đã sụp đổ!'); }
+    } else if (db < 190) {
+      sb.hp = Math.max(0, sb.hp - dmg);
     }
   }
   if (sb.hp <= 0) SIM.winner = 'LOSE_COOP';
@@ -2208,17 +2309,23 @@ function promptRenameBot(slotIdx) {
 function renderRoomStep() {
   const r = APP.room; if (!r) return;
   document.getElementById('lblRoomCode').textContent = r.code;
-  const isHost = (APP.mySlot === r.hostSlot), mb = document.getElementById('lblModeBadge');
-  mb.textContent = r.mode === '2v2' ? 'Chia Đội 2 vs 2' : 'Đấu Tự Do (1v1v1v1)';
-  mb.className = 'badge ' + (r.mode === '2v2' ? 'teamA' : 'host');
+  const isHost = (APP.mySlot === r.hostSlot), isCoop = (r.mode === 'coop'), mb = document.getElementById('lblModeBadge');
+  mb.textContent = isCoop ? 'Co-op 4 Người (10.000 HP)' : (r.mode === '2v2' ? 'Chia Đội 2 vs 2' : 'Đấu Tự Do (1v1v1v1)');
+  mb.className = 'badge ' + (isCoop ? 'win' : (r.mode === '2v2' ? 'teamA' : 'host'));
+  const rmRow = document.getElementById('roomModeRow'), cpBan = document.getElementById('coopRoomBanner'), dtLbl = document.getElementById('lblDiffTitle');
+  if (rmRow) rmRow.style.display = isCoop ? 'none' : 'flex';
+  if (cpBan) cpBan.style.display = isCoop ? 'block' : 'none';
+  if (dtLbl) dtLbl.textContent = isCoop ? 'Độ khó Quái:' : 'Độ khó Bot:';
 
   const slEl = document.getElementById('slotsList'); slEl.innerHTML = '';
-  const cornerNames = ['Góc 1 (Trên-Trái)', 'Góc 2 (Trên-Phải)', 'Góc 3 (Dưới-Trái)', 'Góc 4 (Dưới-Phải)'];
+  const cornerNames = isCoop
+    ? ['Cánh Bắc (Cùng phe)', 'Cánh Đông (Cùng phe)', 'Cánh Nam (Cùng phe)', 'Cánh Tây (Cùng phe)']
+    : ['Góc 1 (Trên-Trái)', 'Góc 2 (Trên-Phải)', 'Góc 3 (Dưới-Trái)', 'Góc 4 (Dưới-Phải)'];
   r.slots.forEach((s, i) => {
     const div = document.createElement('div'); div.className = 'slot-card' + (i === APP.mySlot ? ' mine' : '');
     const fm = FACTION_META[s.faction || 'stick'];
     const botBadge = s.isBot ? `<span class="badge">Máy</span>` : '';
-    const teamTag = r.mode === '2v2' && s.occupied ? `<span class="badge ${s.teamGroup==='A'?'teamA':'teamB'}">${s.teamGroup==='A'?'Đội Xanh':'Đội Đỏ'}</span>` : '';
+    const teamTag = isCoop && s.occupied ? `<span class="badge win">Đồng minh</span>` : (r.mode === '2v2' && s.occupied ? `<span class="badge ${s.teamGroup==='A'?'teamA':'teamB'}">${s.teamGroup==='A'?'Đội Xanh':'Đội Đỏ'}</span>` : '');
     const fortTag = (s.fortSkin && FORT_SKIN_SHORT[s.fortSkin]) ? `<span class="badge" style="color:#fde047;border-color:#fde047;">${escHtml(FORT_SKIN_SHORT[s.fortSkin])}</span>` : '';
     let leftHtml = s.occupied ? `<div><b>${escHtml(s.name)}</b> ${botBadge} ${teamTag} ${fortTag} <span style="font-size:11px;color:${fm.color}">${fm.name}</span><div style="font-size:10px;color:#94a3b8">${cornerNames[i]}</div></div>` : `<div style="color:#64748b;"><i>Trống — ${cornerNames[i]}</i></div>`;
     let rightHtml = `<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">`;
@@ -2294,12 +2401,12 @@ function applyLobbyActionOnRoom(r, slot, action) {
     r.slots[slot] = { occupied:false, isBot:false, teamGroup:(slot===0||slot===2)?'A':'B', disconnected:false };
     if (isHost) r.hostSlot = action.targetSlot;
     return { movedTo: action.targetSlot };
-  } else if (action.type === 'toggleMyTeam') r.slots[slot].teamGroup = r.slots[slot].teamGroup === 'A' ? 'B' : 'A';
-  else if (action.type === 'toggleSlotTeam' && isHost) { const sl = action.slot; r.slots[sl].teamGroup = r.slots[sl].teamGroup === 'A' ? 'B' : 'A'; }
+  } else if (action.type === 'toggleMyTeam' && r.mode !== 'coop') r.slots[slot].teamGroup = r.slots[slot].teamGroup === 'A' ? 'B' : 'A';
+  else if (action.type === 'toggleSlotTeam' && isHost && r.mode !== 'coop') { const sl = action.slot; r.slots[sl].teamGroup = r.slots[sl].teamGroup === 'A' ? 'B' : 'A'; }
   else if (action.type === 'toggleBot' && isHost) {
     const s = action.slot;
-    if (r.slots[s].occupied && r.slots[s].isBot) r.slots[s] = { occupied:false, isBot:false, teamGroup:(s===0||s===2)?'A':'B', disconnected:false };
-    else if (!r.slots[s].occupied) { const fac = Object.keys(FACTION_META)[s % 6]; r.slots[s] = { occupied:true, isBot:true, name:pickBotName(fac, s, 0), faction:fac, teamGroup:(s===0||s===2)?'A':'B', botSeed:0, disconnected:false }; }
+    if (r.slots[s].occupied && r.slots[s].isBot) r.slots[s] = { occupied:false, isBot:false, teamGroup:r.mode==='coop'?'A':((s===0||s===2)?'A':'B'), disconnected:false };
+    else if (!r.slots[s].occupied) { const fac = Object.keys(FACTION_META)[s % 6]; r.slots[s] = { occupied:true, isBot:true, name:pickBotName(fac, s, 0), faction:fac, teamGroup:r.mode==='coop'?'A':((s===0||s===2)?'A':'B'), botSeed:0, disconnected:false }; }
   } else if (action.type === 'cycleBotFaction' && isHost && r.slots[action.slot].isBot) {
     const ks = Object.keys(FACTION_META), nf = ks[(ks.indexOf(r.slots[action.slot].faction)+1)%ks.length];
     r.slots[action.slot].faction = nf; r.slots[action.slot].name = pickBotName(nf, action.slot, r.slots[action.slot].botSeed||0);
@@ -2319,7 +2426,7 @@ function applyLobbyActionOnRoom(r, slot, action) {
       r.mapSkin = sk;
     }
   }
-  else if (action.type === 'setMode' && isHost) r.mode = action.mode === '2v2' ? '2v2' : 'ffa';
+  else if (action.type === 'setMode' && isHost && r.mode !== 'coop') r.mode = action.mode === '2v2' ? '2v2' : 'ffa';
   else if (action.type === 'start' && isHost) {
     if (r.mode === '2v2' && (!r.slots.some(s=>s.occupied&&s.teamGroup==='A') || !r.slots.some(s=>s.occupied&&s.teamGroup==='B'))) return { err:'Chế độ 2v2 cần người ở cả Đội Xanh và Đội Đỏ!' };
     r.status = 'playing'; return { started:true };
@@ -2494,13 +2601,14 @@ const NET = {
       showToast('Lỗi mạng MQTT: ' + (err && err.message ? err.message : 'connection error'));
     });
   },
-  hostCreate(name, fac, mode) {
+  hostCreate(name, fac, mode, diff) {
     this.reset();
-    showToast('Đang tạo phòng Online...');
+    showToast(mode==='coop' ? 'Đang tạo phòng Co-op Online...' : 'Đang tạo phòng Online...');
     const code = this.genCode(); APP.code = code; APP.isSolo = false; APP.mySlot = 0; APP.askedFallback = false;
+    const isCoop = mode === 'coop';
     APP.room = {
-      code, mode, map:'default', mapSkin:'default', botDiff:'normal', status:'lobby', hostSlot:0, epoch:0, hostCid:'',
-      slots:[0,1,2,3].map(i => i===0 ? { occupied:true, isBot:false, name, faction:fac, fortSkin:ACC.getEquippedFortSkin(), teamGroup:'A', disconnected:false } : { occupied:false, isBot:false, teamGroup:(i===0||i===2)?'A':'B', disconnected:false })
+      code, mode, map:'default', mapSkin:'default', botDiff: diff || 'normal', status:'lobby', hostSlot:0, epoch:0, hostCid:'',
+      slots:[0,1,2,3].map(i => i===0 ? { occupied:true, isBot:false, name, faction:fac, fortSkin:ACC.getEquippedFortSkin(), teamGroup:'A', disconnected:false } : { occupied:false, isBot:false, teamGroup:isCoop?'A':((i===0||i===2)?'A':'B'), disconnected:false })
     };
     this.openBroker(code, true, cli => {
       this.hostCid = this.cid; APP.room.hostCid = this.cid;
@@ -2902,7 +3010,7 @@ function initSimulation() {
   const r = APP.room;
   SIM.running = true; SIM.mode = r.mode; SIM.map = r.map; SIM.botDiff = r.botDiff;
   SIM.isCoop = (r.mode === 'coop');
-  SIM.sharedBase = SIM.isCoop ? { x:1500, z:1500, hp:10000, maxHp:10000, ring1Hp:0, ring1Max:3500, ring2Hp:0, ring2Max:5500, fortCd:0 } : null;
+  SIM.sharedBase = SIM.isCoop ? { x:1500, z:1500, hp:10000, maxHp:10000, ring1Hp:0, ring1Max:3500, ring1Lv:0, ring2Hp:0, ring2Max:5500, ring2Lv:0, archers:0, _archT:0, _archIdx:0, fortCd:0 } : null;
   SIM.coopWave = 1; SIM.coopNextT = 6; SIM.coopQuotaLeft = 0; SIM.coopWaveStarted = false; SIM.coopMutation = null; SIM.coopBuildings = []; SIM.coopSaveCode = '';
   SIM.mapSkin = (r.mapSkin && SHOP_CATALOG[r.mapSkin] && SHOP_CATALOG[r.mapSkin].baseMap === r.map) ? r.mapSkin : 'default';
   SIM.sunsetClock = 0; SIM.sunsetPhase = 0; SIM.lanternTimer = 35; SIM.sunSpots = [];
@@ -2926,10 +3034,10 @@ function initSimulation() {
     slot:i, active:s.occupied, isBot:s.isBot, name: s.name || pickBotName(s.faction || 'stick', i, 0),
     faction: s.faction || 'stick', fortSkin: s.fortSkin || 'default', teamGroup: s.teamGroup || ((i===0||i===2)?'A':'B'),
     x: SIM.isCoop ? COOP_PLAYER_POS[i].x : CORNER_POS[i].x, z: SIM.isCoop ? COOP_PLAYER_POS[i].z : CORNER_POS[i].z,
-    gold: (s.isBot && r.botDiff==='superhell' ? 560 : (s.isBot && r.botDiff==='hell' ? 450 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 345 : 300)))),
+    gold: (s.isBot && r.botDiff==='superhell' ? 680 : (s.isBot && r.botDiff==='hell' ? 500 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 380 : 300)))),
     hp:s.occupied?2600:0, maxHp:2600, ring1Hp:0, ring1Max:950, ring2Hp:0, ring2Max:1450,
     stance:'attack', targetSlot:-1, priorityPt:null,
-    upgrades:(s.isBot && r.botDiff==='superhell') ? { atk:2, arm:2, mine:2 } : { atk:(s.isBot && r.botDiff==='hell' ? 1 : 0), arm:0, mine:0 }, skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
+    upgrades:(s.isBot && r.botDiff==='superhell') ? { atk:2, arm:2, mine:2 } : ((s.isBot && r.botDiff==='hell') ? { atk:1, arm:1, mine:1 } : { atk:0, arm:0, mine:0 }), skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
     heroBuyCd:0, bombWaveUsed:0, bombWaveCd:0, zombWaveUsed:0, zombWaveCd:0, obeliskBuff:0, alive:s.occupied
   }));
   SIM.mines = [];
@@ -2947,6 +3055,7 @@ function initSimulation() {
     spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?80:-80), p.z+(p.z<HALF_MAP?40:-40));
     spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?40:-40), p.z+(p.z<HALF_MAP?80:-80));
     if (p.isBot && SIM.botDiff==='insane') {
+      spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?68:-68), p.z+(p.z<HALF_MAP?68:-68));
       const bm = { tech:'tech_ak', elem:'elem_ice', zomb:'zomb_basic', stick:'stick_sword', light:'light_footman', dark:'dark_stalker' };
       spawnUnit(p.slot, bm[f] || (f+'_miner'), p.x+(p.x<HALF_MAP?95:-95), p.z+(p.z<HALF_MAP?95:-95));
     } else if (p.isBot && SIM.botDiff==='nightmare') {
@@ -2959,8 +3068,10 @@ function initSimulation() {
       spawnUnit(p.slot, f+'_miner', p.x+sx*55, p.z+sz*95);
       const tm = { tech:'tech_shield', elem:'elem_rock', zomb:'zomb_brute', stick:'stick_spear', light:'light_paladin', dark:'dark_reaver' };
       const rm = { tech:'tech_sniper', elem:'elem_fire', zomb:'zomb_spit', stick:'stick_mage', light:'light_mage', dark:'dark_warlock' };
+      const sm = { tech:'tech_summoner', elem:'elem_druid', zomb:'zomb_necro', stick:'stick_mage', light:'light_priest', dark:'dark_necro' };
       spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x+sx*112, p.z+sz*112);
       spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x+sx*136, p.z+sz*86);
+      spawnUnit(p.slot, sm[f] || (f+'_miner'), p.x+sx*86, p.z+sz*136);
     } else if (p.isBot && SIM.botDiff==='superhell') {
       const sx = p.x < HALF_MAP ? 1 : -1, sz = p.z < HALF_MAP ? 1 : -1;
       spawnUnit(p.slot, f+'_miner', p.x+sx*68, p.z+sz*68);
@@ -2972,6 +3083,7 @@ function initSimulation() {
       const bm = { tech:'tech_tank', elem:'elem_titan', zomb:'zomb_titan', stick:'stick_giant', light:'light_archangel', dark:'dark_overlord' };
       spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x+sx*112, p.z+sz*112);
       spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x+sx*138, p.z+sz*86);
+      spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x+sx*148, p.z+sz*108);
       spawnUnit(p.slot, sm[f] || (f+'_miner'), p.x+sx*86, p.z+sz*138);
       spawnUnit(p.slot, bm[f] || (f+'_miner'), p.x+sx*148, p.z+sz*148);
     }
@@ -2989,14 +3101,17 @@ function initSimulation() {
 function spawnUnit(team, type, x, z, ownerId) {
   const def = UNIT_DEFS[type]; if (!def) return null;
   const p = (team>=0&&team<=3) ? SIM.players[team] : null, armMult = p ? (1+p.upgrades.arm*0.15) : 1;
+  const ds = DIFF_SCALE[SIM.botDiff] || DIFF_SCALE.normal;
+  const diffHpMult = (p && p.isBot && !def.miner) ? ds.botHp : ((team === 99 || (!SIM.isCoop && team === -1)) ? ds.npcHp : 1.0);
+  const diffDmgMult = (p && p.isBot && !def.miner) ? ds.botDmg : ((team === 99 || (!SIM.isCoop && team === -1)) ? ds.npcDmg : 1.0);
   const u = {
     id:SIM.nextId++, team, type, x:Math.max(80,Math.min(MAP_SIZE-80,x)), z:Math.max(80,Math.min(MAP_SIZE-80,z)),
-    hp:Math.round(def.hp*armMult), maxHp:Math.round(def.hp*armMult), shieldHp:0,
+    hp:Math.round(def.hp*armMult*diffHpMult), maxHp:Math.round(def.hp*armMult*diffHpMult), shieldHp:0,
     atkTimer:Math.random()*0.4, sumTimer:2.5, skillTimer:2.0, heroCd:0, armorBreakTimer:0, armorBreakPct:0, auraTick:0, hitCount:0,
     _atkAnim:0, _hitFlash:0, _recoil:0, _emergeT:0, _sumIdx:0, _hurtT:0, _roleTagT:2.4,
     freezeTimer:0, stunTimer:0, stunImmuneTimer:0, rootTimer:0, suppressTimer:0, burnTimer:0, burnDps:0, poisonTimer:0, poisonDps:0, poisonFromZomb:false,
     blindTimer:0, curseTimer:0, revealedMark:0, stealthed:!!def.stealth, berserkCd:0, berserkBuff:0,
-    revived:false, _converted:false, _fromBuilding:false, _fromUlt:false, _blastDone:false, powerMult:1.0, _deathHandled:false, _lastDmgTeam:-1, unitBuffTimer:0, crossBuffTimer:0,
+    revived:false, _converted:false, _fromBuilding:false, _fromUlt:false, _blastDone:false, powerMult:diffDmgMult, _deathHandled:false, _lastDmgTeam:-1, unitBuffTimer:0, crossBuffTimer:0,
     _windBoostT:0, _mirageT:0, _mirageDone:false, _qsSlowT:0,
     retreatTimer:0, carry:0, ownerId:ownerId||0, isMinion:!!def.isMinion,
     homeX:null, homeZ:null, vx:0, vz:0, anim:Math.random()*6, _meleePressured:false, _roamSlot:-1
@@ -3040,6 +3155,19 @@ function cmdBuy(type) {
 }
 function cmdBuild(kind) {
   SFX.init(); const me = SIM.players[APP.mySlot]; if (!me || !me.alive) return;
+  if (SIM.isCoop && SIM.sharedBase) {
+    const sb = SIM.sharedBase;
+    if (kind === 'outpost') return showToast('Trong Co-op hãy xây Đại Pháo / Rào Gai / Cung Thủ Thành!');
+    if (kind === 'ring1' || kind === 'ring2') {
+      const lv = kind === 'ring1' ? (sb.ring1Lv||0) : (sb.ring2Lv||0);
+      if (lv >= COOP_WALL_MAX_LV) return showToast(`${kind==='ring1'?'Thành Trong':'Thành Ngoài'} đã đạt cấp tối đa Lv${COOP_WALL_MAX_LV}!`);
+      const cost = getCoopWallCost(sb, kind);
+      if (me.gold < cost) return showToast(`Cần ${cost} vàng để xây/nâng thành!`);
+      SFX.play('coin', 120); sendCommand('build', kind); return;
+    }
+    const cost = FORT_COSTS[kind]; if (me.gold < cost) return showToast(`Cần ${cost} vàng để sửa!`);
+    SFX.play('coin', 120); sendCommand('build', kind); return;
+  }
   const cost = FORT_COSTS[kind]; if (me.gold < cost) return showToast(`Cần ${cost} vàng để xây/sửa!`);
   if (kind==='ring1' && me.ring1Hp>0) return showToast('Thành Vòng Trong đã dựng!');
   if (kind==='ring2' && me.ring2Hp>0) return showToast('Thành Vòng Ngoài đã dựng!');
@@ -3168,13 +3296,31 @@ function applyPlayerCommand(slot, type, data) {
     spawnDomeVFX(spot[0], spot[1], cfg.color, 90, 0.5);
     COOP.buildBarUI();
     showToast(`${p.name} đã xây ${cfg.name}!`);
+  } else if (type === 'buildCoopArcher' && SIM.isCoop && SIM.sharedBase) {
+    const sb = SIM.sharedBase;
+    if ((sb.archers||0) >= COOP_ARCHER_MAX || p.gold < COOP_ARCHER_COST) return;
+    p.gold -= COOP_ARCHER_COST; sb.archers = (sb.archers||0) + 1;
+    spawnDomeVFX(sb.x, sb.z, 0x38bdf8, 120, 0.35);
+    COOP.buildBarUI();
+    showToast(`${p.name} tuyển Cung Thủ Trên Thành (${sb.archers}/${COOP_ARCHER_MAX})!`);
   } else if (type === 'build') {
-    const cost = FORT_COSTS[data]; if (!cost || p.gold < cost) return;
     if (SIM.isCoop && SIM.sharedBase) {
       const sb = SIM.sharedBase;
-      if (data==='ring1' && sb.ring1Hp<=0) { p.gold-=cost; sb.ring1Hp=sb.ring1Max; spawnDomeVFX(sb.x,sb.z,0xfbbf24,RING_RADII.ring1+60,0.55); }
-      else if (data==='ring2' && sb.ring2Hp<=0) { p.gold-=cost; sb.ring2Hp=sb.ring2Max; spawnDomeVFX(sb.x,sb.z,0x38bdf8,RING_RADII.ring2+60,0.55); }
-      else if (data==='repair') {
+      if (data === 'ring1' || data === 'ring2') {
+        const is1 = data === 'ring1', lvKey = is1 ? 'ring1Lv' : 'ring2Lv', hpKey = is1 ? 'ring1Hp' : 'ring2Hp', maxKey = is1 ? 'ring1Max' : 'ring2Max';
+        const curLv = sb[hpKey] > 0 ? Math.max(1, sb[lvKey]||1) : 0;
+        if (curLv >= COOP_WALL_MAX_LV) return;
+        const cost = getCoopWallCost(sb, data); if (p.gold < cost) return;
+        p.gold -= cost;
+        const cfg = COOP_WALL_STEP[data];
+        if (sb[hpKey] <= 0) { sb[lvKey] = 1; sb[maxKey] = cfg.base; sb[hpKey] = cfg.base; }
+        else { sb[lvKey] = curLv + 1; sb[maxKey] += cfg.add; sb[hpKey] += cfg.add; }
+        spawnDomeVFX(sb.x, sb.z, is1?0xfbbf24:0x38bdf8, RING_RADII[data]+60, 0.55);
+        showToast(`${p.name} ${curLv===0?'xây':'nâng đè'} ${is1?'Thành Trong':'Thành Ngoài'} Lv${sb[lvKey]} (${Math.round(sb[hpKey])}/${sb[maxKey]} HP)!`);
+        return;
+      }
+      const cost = FORT_COSTS[data]; if (!cost || p.gold < cost) return;
+      if (data==='repair') {
         p.gold-=cost; sb.hp=Math.min(sb.maxHp, sb.hp+1800);
         if (sb.ring1Hp>0) sb.ring1Hp=Math.min(sb.ring1Max, sb.ring1Hp+1500);
         if (sb.ring2Hp>0) sb.ring2Hp=Math.min(sb.ring2Max, sb.ring2Hp+2200);
@@ -3182,6 +3328,7 @@ function applyPlayerCommand(slot, type, data) {
       }
       return;
     }
+    const cost = FORT_COSTS[data]; if (!cost || p.gold < cost) return;
     if (data==='ring1' && p.ring1Hp<=0) { p.gold-=cost; p.ring1Hp=p.ring1Max; spawnDomeVFX(p.x,p.z,0xfbbf24,RING_RADII.ring1,0.5); markShadowDirty(); }
     else if (data==='ring2' && p.ring2Hp<=0) { p.gold-=cost; p.ring2Hp=p.ring2Max; spawnDomeVFX(p.x,p.z,0x38bdf8,RING_RADII.ring2,0.5); markShadowDirty(); }
     else if (data==='outpost') { const tw=SIM.towers.find(t=>isAllyTeam(slot,t.owner)&&t.outpostHp<=0); if(tw){p.gold-=cost;tw.outpostHp=tw.outpostMax;spawnDomeVFX(tw.x,tw.z,0x22c55e,140,0.5);markShadowDirty();} }
@@ -3207,7 +3354,7 @@ function applyPlayerCommand(slot, type, data) {
       ? { x: Math.max(90,Math.min(MAP_SIZE-90,data.x)), z: Math.max(90,Math.min(MAP_SIZE-90,data.z)) }
       : findBestUltTarget(p);
     if (!customTgt || isUltPosBlockedByFort(customTgt.x, customTgt.z, slot)) return; // Chặn cứng không trừ skillCd!
-    p.skillCd = (p.isBot && SIM.botDiff==='superhell') ? 30 : ((p.isBot && SIM.botDiff==='hell') ? 38 : ULT_COOLDOWN);
+    p.skillCd = (p.isBot && SIM.botDiff==='superhell') ? 26 : ((p.isBot && SIM.botDiff==='hell') ? 35 : ((p.isBot && SIM.botDiff==='insane') ? 42 : ULT_COOLDOWN));
     triggerCommanderSkill(p, customTgt);
     recordQuestEvent(slot,'ultsUsed');
   }
@@ -3730,12 +3877,13 @@ function stepSimulation(dt) {
     if (p.goldFrozen <= 0) {
       let inc = p.faction === 'stick' ? STICK_GOLD_PER_SEC : 4;
       if (SIM.towers[0] && isAllyTeam(p.slot, SIM.towers[0].owner)) inc += 5;
-      if (p.isBot && SIM.botDiff==='superhell') inc *= 1.80; else if (p.isBot && SIM.botDiff==='hell') inc *= 1.55; else if (p.isBot && SIM.botDiff==='nightmare') inc *= 1.35; else if (p.isBot && SIM.botDiff==='insane') inc *= 1.15;
+      if (p.isBot && SIM.botDiff==='superhell') inc *= 2.00; else if (p.isBot && SIM.botDiff==='hell') inc *= 1.65; else if (p.isBot && SIM.botDiff==='nightmare') inc *= 1.35; else if (p.isBot && SIM.botDiff==='insane') inc *= 1.25;
       p.gold += inc * dt;
     }
   }
 
-  // Center NPC waves (đúng quái & Boss riêng của từng map)
+  // Center NPC waves (tắt hẳn trong Co-op để quái CHỈ tràn ra từ 4 góc!)
+  if (!SIM.isCoop) {
   SIM.centerSpawnTimer -= dt;
   if (SIM.centerSpawnTimer <= 0) {
     SIM.centerSpawnTimer = 14; let mCount = 0; for (let i=0;i<SIM.units.length;i++) if (SIM.units[i].team===99) mCount++;
@@ -3754,6 +3902,7 @@ function stepSimulation(dt) {
         if (isWorldExplored(spX,spZ)) showToast(SIM.map==='fire' ? `${UNIT_DEFS[bKey].name} trồi lên từ miệng núi lửa!` : `${UNIT_DEFS[bKey].name} vừa xuất hiện ở Trung Tâm!`);
       }
     }
+  }
   }
 
   // Map environmental hazards, storms, wind, light bridges & collectibles
@@ -4181,7 +4330,7 @@ function stepSimulation(dt) {
   }
 
   SIM.botTimer += dt;
-  const botInt = SIM.botDiff==='superhell' ? 0.32 : (SIM.botDiff==='hell' ? 0.38 : (SIM.botDiff==='nightmare' ? 0.48 : (SIM.botDiff==='insane' ? 0.65 : (SIM.botDiff==='hard' ? 1.0 : 1.2))));
+  const botInt = SIM.botDiff==='superhell' ? 0.25 : (SIM.botDiff==='hell' ? 0.32 : (SIM.botDiff==='nightmare' ? 0.45 : (SIM.botDiff==='insane' ? 0.55 : (SIM.botDiff==='hard' ? 1.0 : 1.2))));
   if (SIM.botTimer >= botInt) { SIM.botTimer = 0; runBotAI(botInt); }
 
   // Units update loop
@@ -4454,7 +4603,7 @@ function stepSimulation(dt) {
   if (SIM.mode==='2v2') {
     const a=SIM.players.some(p=>p.active&&p.alive&&p.teamGroup==='A'), b=SIM.players.some(p=>p.active&&p.alive&&p.teamGroup==='B');
     if (a&&!b) SIM.winner='TEAM_A'; else if (!a&&b) SIM.winner='TEAM_B'; else if (!a&&!b) SIM.winner=-1;
-  } else {
+  } else if (!SIM.isCoop) {
     const al=SIM.players.filter(p=>p.active&&p.alive); if (al.length===1) SIM.winner=al[0].slot; else if (al.length===0) SIM.winner=-1;
   }
 }
@@ -4588,7 +4737,7 @@ function runBotAI(dtAi) {
     const p=SIM.players[slot]; if(!p.active||!p.alive||!p.isBot) continue;
     const f=p.faction, total=myCnt[slot], miners=myMin[slot], army=total-miners;
     const avgHp = total>0 ? myHpPct[slot]/total : 1;
-    if (isSuperHell) p.gold+=10; else if (isHell) p.gold+=9; else if (diff==='nightmare') p.gold+=8.5; else if (isIns) p.gold+=4; else if (diff==='hard') p.gold+=2;
+    if (isSuperHell) p.gold+=14; else if (isHell) p.gold+=11; else if (diff==='nightmare') p.gold+=8.5; else if (isIns) p.gold+=5.5; else if (diff==='hard') p.gold+=2;
 
     let threat=0, weakestSlot=-1, weakestHp=1e9, enFacs={};
     SPATIAL.queryRadius(p.x,p.z,isNight?540:460,NEAR_BUF);
@@ -4853,8 +5002,10 @@ function hydrateSimFromSnapshot(s) {
   readBattleQuestStats(s); restoreOngoingActions(s);
   if (s.it !== undefined) SIM.iceTimer = s.it;
   if (s.cp) {
+    const prevArch = SIM.sharedBase ? (SIM.sharedBase.archers||0) : -1;
     SIM.isCoop = true; SIM.coopWave = s.cp.w||1; SIM.coopNextT = s.cp.nt||0; SIM.sharedBase = s.cp.sb||SIM.sharedBase; SIM.coopMutation = s.cp.mu||null;
     SIM.coopBuildings = (s.cp.cb||[]).map(a=>({id:a[0],key:a[1],x:a[2],z:a[3],hp:a[4],maxHp:a[5]}));
+    if (APP.inGame && SIM.sharedBase && (SIM.sharedBase.archers||0) !== prevArch) COOP.buildBarUI();
   }
   if (s.ft !== undefined) SIM.fireTimer = s.ft;
   s.p.forEach((arr,i)=>{
@@ -4906,8 +5057,10 @@ function applyClientSnapshot(s) {
   readBattleQuestStats(s); restoreOngoingActions(s);
   if (s.it !== undefined) SIM.iceTimer = s.it;
   if (s.cp) {
+    const prevArch = SIM.sharedBase ? (SIM.sharedBase.archers||0) : -1;
     SIM.isCoop = true; SIM.coopWave = s.cp.w||1; SIM.coopNextT = s.cp.nt||0; SIM.sharedBase = s.cp.sb||SIM.sharedBase; SIM.coopMutation = s.cp.mu||null;
     SIM.coopBuildings = (s.cp.cb||[]).map(a=>({id:a[0],key:a[1],x:a[2],z:a[3],hp:a[4],maxHp:a[5]}));
+    if (APP.inGame && SIM.sharedBase && (SIM.sharedBase.archers||0) !== prevArch) COOP.buildBarUI();
   }
   if (s.ft !== undefined) SIM.fireTimer = s.ft;
   if (s.fx) for (let i=0;i<s.fx.length;i++){const ev=s.fx[i];if(ev.seq>APP.lastSeenFxSeq){APP.lastSeenFxSeq=ev.seq;spawnUltimateVFX(ev.fac,ev.x,ev.z,ev.slot);}}
@@ -5201,7 +5354,7 @@ function reset3DState() {
   for (const k in R3.geoCache) R3.geoCache[k].dispose();
   for (const k in R3.matCache) R3.matCache[k].dispose();
 
-  R3.unitMeshes={}; R3.specialMeshes={}; R3.coopMeshes={}; R3.collectMeshes={}; R3.skyTempMeshes=[]; R3.obeliskGlows=[]; R3.cloudLayers=[]; R3.fortMeshes=[]; R3.ring1Meshes=[]; R3.ring2Meshes=[]; R3.towerMeshes=[]; R3.mineMeshes=[];
+  R3.unitMeshes={}; R3.specialMeshes={}; R3.coopMeshes={}; R3.coopRing1=null; R3.coopRing2=null; R3.coopArchersGroup=null; R3.coopArchersKey=''; R3.collectMeshes={}; R3.skyTempMeshes=[]; R3.obeliskGlows=[]; R3.cloudLayers=[]; R3.fortMeshes=[]; R3.ring1Meshes=[]; R3.ring2Meshes=[]; R3.towerMeshes=[]; R3.mineMeshes=[];
   R3.sceneryItems=[]; R3.effects=[]; R3.animVfx=[]; R3.projectiles3D=[]; R3.decals=[]; R3.flickerSprites=[]; R3.ambientAnims=[];
   for (const pk in PROJ_POOL) PROJ_POOL[pk] = [];
   R3.geoCache={}; R3.matCache={}; R3.labels={}; R3.groundMat=null; R3.groundMesh=null; R3.sunLight=null; R3.hemiLight=null; R3.rimLight=null;
@@ -6487,6 +6640,11 @@ function init3DScene() {
     const r1 = buildRingWallMesh(RING_RADII.ring1, TEAM_COLORS[i], p.fortSkin); r1.position.set(p.x,0,p.z); R3.scene.add(r1); R3.ring1Meshes[i] = r1;
     const r2 = buildRingWallMesh(RING_RADII.ring2, TEAM_COLORS[i], p.fortSkin); r2.position.set(p.x,0,p.z); R3.scene.add(r2); R3.ring2Meshes[i] = r2;
   });
+  if (SIM.isCoop && SIM.sharedBase) {
+    const sb = SIM.sharedBase;
+    R3.coopRing1 = buildRingWallMesh(RING_RADII.ring1 + 60, 0xfbbf24, 'default'); R3.coopRing1.position.set(sb.x, 0, sb.z); R3.scene.add(R3.coopRing1);
+    R3.coopRing2 = buildRingWallMesh(RING_RADII.ring2 + 60, 0x38bdf8, 'default'); R3.coopRing2.position.set(sb.x, 0, sb.z); R3.scene.add(R3.coopRing2);
+  }
   SIM.towers.forEach(tw => { const tg = buildTowerMesh(tw.x, tw.z, tw.kind==='sanctuary'); tg.visible = false; R3.towerMeshes.push(tg); });
 
   buildUltReticle();
@@ -7175,10 +7333,21 @@ function updateHudRuntime() {
     }
   }
 
-  const r1 = me.ring1Hp > 0, r2 = me.ring2Hp > 0;
-  setTextCached('bSub_ring1', 'br1', r1 ? `${Math.round(me.ring1Hp)} HP` : `${FORT_COSTS.ring1}g`);
-  setTextCached('bSub_ring2', 'br2', r2 ? `${Math.round(me.ring2Hp)} HP` : `${FORT_COSTS.ring2}g`);
-  setTextCached('bSub_outpost', 'bop', `${FORT_COSTS.outpost}g`);
+  if (SIM.isCoop && SIM.sharedBase) {
+    const sb = SIM.sharedBase, lv1 = sb.ring1Hp>0?Math.max(1,sb.ring1Lv||1):0, lv2 = sb.ring2Hp>0?Math.max(1,sb.ring2Lv||1):0;
+    const m1 = lv1 >= COOP_WALL_MAX_LV, m2 = lv2 >= COOP_WALL_MAX_LV;
+    setTextCached('bSub_ring1', 'br1', lv1>0 ? `Lv${lv1} ${Math.round(sb.ring1Hp)} • ${m1?'MAX':getCoopWallCost(sb,'ring1')+'g'}` : `${FORT_COSTS.ring1}g`);
+    setTextCached('bSub_ring2', 'br2', lv2>0 ? `Lv${lv2} ${Math.round(sb.ring2Hp)} • ${m2?'MAX':getCoopWallCost(sb,'ring2')+'g'}` : `${FORT_COSTS.ring2}g`);
+    if (R3.hudCache.r1 !== m1) { R3.hudCache.r1 = m1; const el = document.getElementById('bBtn_ring1'); if (el) el.classList.toggle('built', m1); }
+    if (R3.hudCache.r2 !== m2) { R3.hudCache.r2 = m2; const el = document.getElementById('bBtn_ring2'); if (el) el.classList.toggle('built', m2); }
+  } else {
+    const r1 = me.ring1Hp > 0, r2 = me.ring2Hp > 0;
+    setTextCached('bSub_ring1', 'br1', r1 ? `${Math.round(me.ring1Hp)} HP` : `${FORT_COSTS.ring1}g`);
+    setTextCached('bSub_ring2', 'br2', r2 ? `${Math.round(me.ring2Hp)} HP` : `${FORT_COSTS.ring2}g`);
+    if (R3.hudCache.r1 !== r1) { R3.hudCache.r1 = r1; const el = document.getElementById('bBtn_ring1'); if (el) el.classList.toggle('built', r1); }
+    if (R3.hudCache.r2 !== r2) { R3.hudCache.r2 = r2; const el = document.getElementById('bBtn_ring2'); if (el) el.classList.toggle('built', r2); }
+  }
+  setTextCached('bSub_outpost', 'bop', SIM.isCoop ? 'Co-op Tắt' : `${FORT_COSTS.outpost}g`);
   setTextCached('bSub_repair', 'brp', `${FORT_COSTS.repair}g`);
   const spCfg = SPECIAL_BUILDINGS[me.faction];
   if (spCfg) {
@@ -7186,8 +7355,6 @@ function updateHudRuntime() {
     setTextCached('bSub_special', 'bsp', spMaxed ? `Đã xây (${spCnt}/${spCfg.max})` : `${spCfg.cost}g (${spCnt}/${spCfg.max})`);
     if (R3.hudCache.spBuilt !== spMaxed) { R3.hudCache.spBuilt = spMaxed; const el = document.getElementById('bBtn_special'); if (el) el.classList.toggle('built', spMaxed); }
   }
-  if (R3.hudCache.r1 !== r1) { R3.hudCache.r1 = r1; const el = document.getElementById('bBtn_ring1'); if (el) el.classList.toggle('built', r1); }
-  if (R3.hudCache.r2 !== r2) { R3.hudCache.r2 = r2; const el = document.getElementById('bBtn_ring2'); if (el) el.classList.toggle('built', r2); }
 
   const fNames = { atk:'Vũ Khí', arm:'Giáp', mine:'Đào' }, fIco = { atk:'sword', arm:'shield', mine:'miner' };
   ['atk', 'arm', 'mine'].forEach(fk => {
@@ -7369,6 +7536,21 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
     for (const ck in R3.coopMeshes) {
       if (!_seenCoop.has(ck)) { R3.scene.remove(R3.coopMeshes[ck]); delete R3.coopMeshes[ck]; }
     }
+    const sb = SIM.sharedBase;
+    if (sb) {
+      if (R3.coopRing1) { R3.coopRing1.visible = sb.ring1Hp > 0; if (sb.ring1Hp > 0) R3.coopRing1.scale.y = 1 + Math.max(0, (sb.ring1Lv||1)-1) * 0.16; }
+      if (R3.coopRing2) { R3.coopRing2.visible = sb.ring2Hp > 0; if (sb.ring2Hp > 0) R3.coopRing2.scale.y = 1 + Math.max(0, (sb.ring2Lv||1)-1) * 0.16; }
+      const aCnt = sb.archers || 0, aKey = aCnt + '_' + (sb.ring2Hp>0?2:(sb.ring1Hp>0?1:0));
+      if (R3.coopArchersKey !== aKey) {
+        R3.coopArchersKey = aKey;
+        if (R3.coopArchersGroup) { R3.scene.remove(R3.coopArchersGroup); R3.coopArchersGroup = null; }
+        if (aCnt > 0) {
+          R3.coopArchersGroup = COOP.buildArchersGroup(aCnt, sb);
+          R3.coopArchersGroup.position.set(sb.x, 0, sb.z);
+          R3.scene.add(R3.coopArchersGroup);
+        }
+      }
+    }
   }
   const sec = now * 0.001;
   if (doEnv && R3.envParticles) {
@@ -7414,7 +7596,7 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
   for (let i = 0; i < R3.mineMeshes.length; i++) { const m = R3.mineMeshes[i]; m.mesh.visible = isWorldExplored(m.x, m.z); }
   for (let i = 0; i < R3.fortMeshes.length; i++) {
     const fg = R3.fortMeshes[i], p = SIM.players[i]; if (!fg || !p || !p.active) continue;
-    const vis = p.alive && isWorldExplored(p.x, p.z);
+    const vis = !SIM.isCoop && p.alive && isWorldExplored(p.x, p.z);
     fg.visible = vis;
     if (R3.ring1Meshes[i]) R3.ring1Meshes[i].visible = vis && p.ring1Hp > 0;
     if (R3.ring2Meshes[i]) R3.ring2Meshes[i].visible = vis && p.ring2Hp > 0;
@@ -7631,9 +7813,29 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
   }
 
   if (doLbl) {
+    if (SIM.isCoop && SIM.sharedBase) {
+      const sb = SIM.sharedBase, ck = 'coop_base'; let clbl = R3.labels[ck];
+      SCRATCH.v1.set(sb.x, 168, sb.z).project(R3.camera);
+      if (SCRATCH.v1.z <= 1 && SCRATCH.v1.x >= -1.1 && SCRATCH.v1.x <= 1.1 && SCRATCH.v1.y >= -1.1 && SCRATCH.v1.y <= 1.1) {
+        if (!clbl) {
+          clbl = document.createElement('div'); clbl.className = 'unit-label';
+          clbl.innerHTML = `<div class="fort-name" style="color:#86efac"></div><div class="hp-wrap" style="width:126px;height:9px;border-color:#22c55e;"><div class="hp-fill"></div></div><div style="font-size:9px;font-weight:800;color:#fde047;text-shadow:0 1px 2px #000;white-space:nowrap;"></div>`;
+          labelLayer.appendChild(clbl); R3.labels[ck] = clbl;
+        }
+        clbl.style.display = 'flex';
+        clbl.style.transform = `translate3d(${(SCRATCH.v1.x * wHalf + wHalf - 63).toFixed(1)}px, ${(-SCRATCH.v1.y * hHalf + hHalf).toFixed(1)}px, 0)`;
+        clbl.children[0].textContent = `Đại Căn Cứ ${Math.round(sb.hp)}/${sb.maxHp} • Wave ${SIM.coopWave}`;
+        clbl.children[1].children[0].style.width = Math.max(0, (sb.hp / sb.maxHp) * 100) + '%';
+        const parts = [];
+        if (sb.ring1Hp > 0) parts.push(`Trong Lv${sb.ring1Lv||1}: ${Math.round(sb.ring1Hp)}/${sb.ring1Max}`);
+        if (sb.ring2Hp > 0) parts.push(`Ngoài Lv${sb.ring2Lv||1}: ${Math.round(sb.ring2Hp)}/${sb.ring2Max}`);
+        if ((sb.archers||0) > 0) parts.push(`Cung: ${sb.archers}/${COOP_ARCHER_MAX}`);
+        clbl.children[2].textContent = parts.join(' • ');
+      } else if (clbl) clbl.style.display = 'none';
+    }
     for (let i = 0; i < SIM.players.length; i++) {
       const p = SIM.players[i], k = 'fort_' + i; let lbl = R3.labels[k];
-      const show = p.active && p.alive && (isAllyTeam(APP.mySlot, i) || isWorldExplored(p.x, p.z));
+      const show = !SIM.isCoop && p.active && p.alive && (isAllyTeam(APP.mySlot, i) || isWorldExplored(p.x, p.z));
       if (!show) { if (lbl) lbl.style.display = 'none'; continue; }
       SCRATCH.v1.set(p.x, 158, p.z).project(R3.camera);
       if (SCRATCH.v1.z > 1 || SCRATCH.v1.x < -1.1 || SCRATCH.v1.x > 1.1 || SCRATCH.v1.y < -1.1 || SCRATCH.v1.y > 1.1) { if (lbl) lbl.style.display = 'none'; continue; }
