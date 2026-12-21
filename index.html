@@ -1269,10 +1269,10 @@ const BOT_POOLS = {
 function pickBotName(fac, slotIdx, seed) { const list = BOT_POOLS[fac] || BOT_POOLS.stick; return list[(slotIdx + (seed || 0)) % list.length]; }
 
 const FACTION_META = {
-  tech:  { name:'Công Nghệ Cao', color:'#06b6d4', hex:0x06b6d4, popCap:50, passive:'+15% tầm xa • Máy Phát Điện hồi 65 HP mỗi 5s', skillName:'Oanh Tạc Laser', skillDesc:'3 tia × 115 sát thương chuẩn trong vùng 185, tối đa 345.' },
+  tech:  { name:'Công Nghệ Cao', color:'#06b6d4', hex:0x06b6d4, popCap:50, passive:'+15% tầm xa • Máy Phát Điện hồi 65 HP mỗi 5s • Xe Tăng biến hình Ultra Man khi bị hạ', skillName:'Oanh Tạc Laser', skillDesc:'3 tia × 115 sát thương chuẩn trong vùng 185, tối đa 345.' },
   elem:  { name:'Nguyên Tố', color:'#f97316', hex:0xf97316, popCap:50, passive:'Băng, Gió, Cây gây thêm 15% sát thương lên địch đang cháy • Bão Lôi và Gấu có thể gây choáng', skillName:'Bão Băng Hỏa', skillDesc:'Vùng 175 gây 240 sát thương, đóng băng và trói 2,5s, đốt 22 HP/s trong 4s.' },
   zomb:  { name:'Zombie', color:'#84cc16', hex:0x84cc16, popCap:50, passive:'Hồi sinh 1 lần với 100% sức mạnh • Độc giảm hồi máu', skillName:'Đại Dịch', skillDesc:'Gọi 5 Zombie và 2 Zombie Nổ. Vùng 190 gây 100 sát thương và độc 18 HP/s trong 5s. Toàn quân tăng 30% tốc đánh và chạy trong 5s.' },
-  stick: { name:'Người Lùn', color:'#facc15', hex:0xfacc15, popCap:80, passive:`Đào vàng nhanh hơn ${Math.round((DWARF_MINE_SPEED-1)*100)}% • Xây tối đa 3 Tháp Canh`, skillName:'Tổng Tiến Công', skillDesc:'Đồng minh trong vùng 230 hồi 95 HP, nâng khiên lên ít nhất 120, tăng 40% tốc đánh và chạy, tăng 25% sát thương trong 8s.' },
+  stick: { name:'Người Lùn', color:'#facc15', hex:0xfacc15, popCap:65, passive:`Đào vàng nhanh hơn ${Math.round((DWARF_MINE_SPEED-1)*100)}% • Xây tối đa 3 Tháp Canh`, skillName:'Tổng Tiến Công', skillDesc:'Đồng minh trong vùng 230 hồi 95 HP, nâng khiên lên ít nhất 120, tăng 40% tốc đánh và chạy, tăng 25% sát thương trong 8s.' },
   light: { name:'Ánh Sáng', color:'#fef08a', hex:0xfef08a, popCap:50, passive:'+8% sát thương lên Bóng Tối và Zombie • Giảm 10% sát thương độc và đốt', skillName:'Thánh Quang', skillDesc:'Vùng 220 hồi 140 HP, thêm 125 khiên và thanh tẩy trừ áp chế. Vùng 175 gây 180 sát thương chuẩn, choáng 1,3s.' },
   dark:  { name:'Bóng Tối', color:'#a855f7', hex:0xa855f7, popCap:50, passive:`Hút máu 10% • Thu phục tối đa ${DARK_CONVERT_MAX} quân ở ${Math.round(100*DARK_CONVERT_SCALE)}% sức mạnh, Ánh Sáng ${Math.round(100*DARK_CONVERT_LIGHT_SCALE)}%`, skillName:'Nhật Thực', skillDesc:'Vùng 175 gây 210 sát thương chuẩn, mù, nguyền và độc 15 HP/s trong 4s. Hồi máu đồng minh và gọi 5 Bóng Ma.' }
 };
@@ -1288,7 +1288,8 @@ const MAP_META = {
 const UNIT_DEFS = {
   tech_miner:    { fac:'tech', group:'econ', role:'Đào', roleCls:'econ', name:'Máy Đào', cost:50, hp:110, dmg:8, def:2, rng:42, spd:95, atkCd:1.1, miner:true, cd:1.6, svg:'miner', desc:'Khai thác vàng tự động' },
   tech_shield:   { fac:'tech', group:'front', role:'Tank', roleCls:'tank', name:'Khiên Từ', cost:375, hp:675, dmg:24, def:9, rng:46, spd:76, atkCd:1.05, rangedRes:0.30, cd:2.0, svg:'shield', desc:'Giảm 30% sát thương tầm xa' },
-  tech_tank:     { fac:'tech', group:'front', role:'Tướng', roleCls:'tank', name:'Xe Tăng', cost:1300, hp:1950, dmg:74, def:10, rng:230, spd:54, atkCd:1.6, pKind:'shell', splash:50, splashMult:0.5, isBoss:true, siegeBonus:1.25, cd:30, svg:'tank', desc:'Địch khác trong bán kính 50 chịu 50% sát thương của đòn chính.' },
+  tech_tank:     { fac:'tech', group:'front', role:'Tướng', roleCls:'tank', name:'Xe Tăng', cost:1300, hp:1950, dmg:74, def:10, rng:230, spd:54, atkCd:1.6, pKind:'shell', splash:50, splashMult:0.5, isBoss:true, siegeBonus:1.25, cd:30, svg:'tank', desc:'Địch khác trong bán kính 50 chịu 50% sát thương của đòn chính. Khi bị hạ sẽ biến hình thành Ultra Man (1 lần).' },
+  tech_ultraman: { fac:'tech', group:'front', role:'Ultra Man', roleCls:'tank', name:'Ultra Man', cost:0, hp:1950, dmg:82, def:10, rng:185, spd:88, atkCd:1.30, antiAir:true, pKind:'laser', ultraSkillCd:30, isBoss:true, siegeBonus:1.25, noShop:true, desc:'Biến hình từ Xe Tăng khi bị hạ (giống hồi sinh 100%). Mỗi 30s bắn Tia Plasma vùng 175 (220 chuẩn + choáng 1,4s) và tự tạo 320 khiên.' },
   tech_ak:       { fac:'tech', group:'back', role:'Xa', roleCls:'', name:'Lính AK', cost:200, hp:245, dmg:20, def:2, rng:210, spd:86, atkCd:0.54, antiAir:true, pKind:'bullet', cd:1.8, svg:'gun', desc:'Bắn liên thanh, hạ Drone tốt' },
   tech_sniper:   { fac:'tech', group:'back', role:'Bắn tỉa', roleCls:'', name:'Xạ Thủ Điện Từ', cost:300, hp:240, dmg:73, def:2, rng:265, spd:74, atkCd:2.05, antiAir:true, armorPierce:0.45, pKind:'laser', cd:3.2, svg:'rifle', desc:'Xuyên 45% giáp cơ bản, bắn được mục tiêu trên không.' },
   tech_suicide:  { fac:'tech', group:'back', role:'Bom', roleCls:'air', name:'Drone Ném Bom', cost:180, hp:80, dmg:110, def:0, rng:38, spd:150, atkCd:0.5, air:true, suicide:true, untargetable:true, splash:65, cd:1.8, svg:'bombDrone', desc:'Không thể bị chọn làm mục tiêu. Nổ gây 110 sát thương trong bán kính 65. Tối đa 5 chiếc mỗi lượt, hồi lượt sau 20 giây.' },
@@ -1308,24 +1309,24 @@ const UNIT_DEFS = {
   zomb_basic:    { fac:'zomb', group:'front', role:'Bơi', roleCls:'', name:'Zombie', cost:140, hp:185, dmg:22, def:2, rng:42, spd:110, atkCd:0.84, waterWalker:true, poison:7, cd:1.1, svg:'skull', desc:'Vượt sông, độc 7 DPS • Hồi sinh 1 lần (100%)' },
   zomb_boom:     { fac:'zomb', group:'front', role:'Nổ', roleCls:'tank', name:'Zombie Nổ', cost:180, hp:200, dmg:115, def:1, rng:40, spd:125, atkCd:0.5, suicide:true, splash:85, cd:1.8, svg:'bombDrone', desc:'Nổ gây 115 sát thương trong bán kính 85. Có thể bị nhắm đánh, không hồi sinh. Mua tối đa 5 con mỗi lượt, hồi lượt sau 20 giây.' },
   zomb_brute:    { fac:'zomb', group:'front', role:'Tank', roleCls:'tank', name:'Xác Giáp Sắt', cost:450, hp:465, dmg:24, def:8, rng:46, spd:76, atkCd:1.1, rangedRes:0.28, regen:5, cd:2.6, svg:'brute', desc:'-28% dame xa, hồi 5 HP/s • Hồi sinh 1 lần (100%)' },
-  zomb_titan:    { fac:'zomb', group:'front', role:'Tướng', roleCls:'tank', name:'Quái Khổng Lồ', cost:1500, hp:2000, dmg:60, def:8, rng:66, spd:64, atkCd:1.45, healOnKill:35, poison:8, siegeBonus:1.25, cd:30, isBoss:true, svg:'boss', desc:'Độc 8 HP/s. Hồi 35 HP khi hạ địch. Hồi sinh một lần với đủ máu và sức mạnh.' },
-  zomb_vamp:     { fac:'zomb', group:'front', role:'Hút máu', roleCls:'', name:'Ma Cà Rồng Đêm', cost:300, hp:280, dmg:32, def:4, rng:48, spd:132, atkCd:0.82, lifesteal:0.22, poison:8, cd:2.8, svg:'fang', desc:'Hút 22% máu, độc 8 DPS • Hồi sinh 1 lần (100%)' },
-  zomb_spit:     { fac:'zomb', group:'back', role:'Xa', roleCls:'', name:'Phun Độc', cost:310, hp:235, dmg:18, def:1, rng:220, spd:86, atkCd:1.0, antiAir:true, splash:60, poison:8, pKind:'poison', cd:2.0, svg:'flask', desc:'Độc lan bán kính 60, gây 8 HP/s, giảm 25% hồi máu (55% với Ánh Sáng). Hồi sinh một lần với 100% sức mạnh.' },
-  zomb_necro:    { fac:'zomb', group:'back', role:'Gọi', roleCls:'', name:'Gọi Hồn', cost:390, hp:250, dmg:24, def:2, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'poison', summon:'min_zomb', maxSum:3, poison:9, cd:3.3, svg:'staff', desc:'Gọi tối đa 3 Tiểu Zombie • Hồi sinh 1 lần (100%)' },
+  zomb_titan:    { fac:'zomb', group:'front', role:'Tướng', roleCls:'tank', name:'Quái Khổng Lồ', cost:1500, hp:2000, dmg:72, def:8, rng:66, spd:64, atkCd:1.45, healOnKill:50, poison:12, siegeBonus:1.25, cd:30, isBoss:true, svg:'boss', desc:'Độc 12 HP/s. Hồi 50 HP khi hạ địch. Hồi sinh một lần với đủ máu và sức mạnh.' },
+  zomb_vamp:     { fac:'zomb', group:'front', role:'Hút máu', roleCls:'', name:'Ma Cà Rồng Đêm', cost:300, hp:315, dmg:36, def:4, rng:48, spd:132, atkCd:0.82, lifesteal:0.26, poison:10, cd:2.8, svg:'fang', desc:'Hút 26% máu, độc 10 DPS • Hồi sinh 1 lần (100%)' },
+  zomb_spit:     { fac:'zomb', group:'back', role:'Xa', roleCls:'', name:'Phun Độc', cost:310, hp:255, dmg:30, def:1, rng:220, spd:86, atkCd:1.0, antiAir:true, splash:74, poison:12, pKind:'poison', cd:2.0, svg:'flask', desc:'Độc lan bán kính 74, gây 12 HP/s, giảm 25% hồi máu (55% với Ánh Sáng). Hồi sinh một lần với 100% sức mạnh.' },
+  zomb_necro:    { fac:'zomb', group:'back', role:'Gọi', roleCls:'', name:'Gọi Hồn', cost:390, hp:270, dmg:28, def:2, rng:225, spd:80, atkCd:1.25, antiAir:true, pKind:'poison', summon:'min_zomb', maxSum:3, poison:12, cd:3.3, svg:'staff', desc:'Gọi tối đa 3 Tiểu Zombie • Hồi sinh 1 lần (100%)' },
 
   stick_miner:    { fac:'stick', group:'econ', role:'Đào', roleCls:'econ', name:'Thợ Vàng', cost:50, hp:115, dmg:9, def:2, rng:42, spd:98, atkCd:1.05, miner:true, mineSpeedMult:DWARF_MINE_SPEED, cd:1.5, svg:'miner', desc:`Đào vàng nhanh hơn ${Math.round((DWARF_MINE_SPEED-1)*100)}%` },
-  stick_sword:    { fac:'stick', group:'front', role:'Bơi', roleCls:'', name:'Kiếm Sĩ', cost:110, hp:285, dmg:31, def:3, rng:44, spd:114, atkCd:0.70, waterWalker:true, cd:1.15, svg:'sword', desc:'Khinh công vượt sông +15% tốc, đánh nhanh' },
-  stick_spear:    { fac:'stick', group:'front', role:'Tank', roleCls:'tank', name:'Khiên Giáo', cost:385, hp:675, dmg:28, def:8, rng:52, spd:86, atkCd:1.0, rangedRes:0.35, thorns:0.15, cd:1.9, svg:'shield', desc:'Giảm 35% sát thương xa, phản 15% cận chiến' },
+  stick_sword:    { fac:'stick', group:'front', role:'Bơi', roleCls:'', name:'Kiếm Sĩ', cost:130, hp:245, dmg:25, def:3, rng:44, spd:114, atkCd:0.80, waterWalker:true, cd:1.15, svg:'sword', desc:'Khinh công vượt sông +15% tốc, đánh nhanh' },
+  stick_spear:    { fac:'stick', group:'front', role:'Tank', roleCls:'tank', name:'Khiên Giáo', cost:400, hp:650, dmg:24, def:8, rng:52, spd:76, atkCd:1.0, rangedRes:0.30, thorns:0.15, cd:1.9, svg:'shield', desc:'Giảm 30% sát thương xa, phản 15% cận chiến' },
   stick_giant:    { fac:'stick', group:'front', role:'Tướng', roleCls:'tank', name:'Khổng Lồ', cost:1280, hp:2150, dmg:70, def:9, rng:70, spd:64, atkCd:1.52, knockback:38, siegeBonus:1.25, cd:30, isBoss:true, svg:'boss', desc:'Đánh đơn và đẩy lùi mục tiêu 38 đơn vị.' },
-  stick_arch:     { fac:'stick', group:'back', role:'Xa', roleCls:'', name:'Cung Thủ', cost:200, hp:275, dmg:37, def:2, rng:230, spd:90, atkCd:0.92, antiAir:true, airBonus:1.20, pKind:'arrow', cd:1.8, svg:'bow', desc:'Tầm xa, +20% sát thương lên Drone' },
-  stick_ninja:    { fac:'stick', group:'back', role:'Bơi/Xa', roleCls:'', name:'Sát Thủ Phi Tiêu', cost:250, hp:275, dmg:36, def:2, rng:195, spd:134, atkCd:0.72, antiAir:true, waterWalker:true, dodgeRanged:0.15, pKind:'shuriken', cd:2.3, svg:'shuriken', desc:'Phi tiêu nhanh, vượt sông, né 15% đòn xa' },
-  stick_mage:     { fac:'stick', group:'back', role:'Gọi', roleCls:'', name:'Phù Thủy', cost:345, hp:355, dmg:45, def:2, rng:230, spd:80, atkCd:1.3, antiAir:true, splash:90, knockback:28, pKind:'fireball', summon:'min_stick', maxSum:2, cd:3.3, svg:'staff', desc:'Đánh lan trong bán kính 90, đẩy lùi 28 và gọi tối đa 2 Đệ Tử.' },
-  stick_catapult: { fac:'stick', group:'back', role:'Pháo', roleCls:'tank', name:'Titan Pháo Đá', cost:1350, hp:1800, dmg:78, def:6, rng:240, spd:44, atkCd:2.45, minRange:85, stunSec:0.65, knockback:26, siegeBonus:1.25, pKind:'boulder', cd:30, isBoss:true, svg:'catapult', desc:'Đòn đánh làm choáng 0,65 giây và đẩy lùi 26. Giảm nửa sát thương khi bị áp sát dưới tầm 85.' },
+  stick_arch:     { fac:'stick', group:'back', role:'Xa', roleCls:'', name:'Cung Thủ', cost:240, hp:230, dmg:29, def:2, rng:230, spd:90, atkCd:0.92, antiAir:true, airBonus:1.20, pKind:'arrow', cd:1.8, svg:'bow', desc:'Tầm xa, +20% sát thương lên Drone' },
+  stick_ninja:    { fac:'stick', group:'back', role:'Bơi/Xa', roleCls:'', name:'Sát Thủ Phi Tiêu', cost:260, hp:250, dmg:29, def:2, rng:195, spd:134, atkCd:0.82, antiAir:true, waterWalker:true, dodgeRanged:0.15, pKind:'shuriken', cd:2.3, svg:'shuriken', desc:'Phi tiêu nhanh, vượt sông, né 15% đòn xa' },
+  stick_mage:     { fac:'stick', group:'back', role:'Gọi', roleCls:'', name:'Phù Thủy', cost:350, hp:300, dmg:32, def:2, rng:230, spd:80, atkCd:1.3, antiAir:true, splash:70, knockback:16, pKind:'fireball', summon:'min_stick', maxSum:2, cd:3.3, svg:'staff', desc:'Đánh lan trong bán kính 70, đẩy lùi 16 và gọi tối đa 2 Đệ Tử.' },
+  stick_catapult: { fac:'stick', group:'back', role:'Pháo', roleCls:'tank', name:'Titan Pháo Đá', cost:1350, hp:1800, dmg:62, def:6, rng:240, spd:44, atkCd:2.45, minRange:85, knockback:20, siegeBonus:1.25, pKind:'boulder', cd:30, isBoss:true, svg:'catapult', desc:'Đánh đơn và đẩy lùi 20. Giảm nửa sát thương khi bị áp sát dưới tầm 85.' },
 
   light_miner:    { fac:'light', group:'econ', role:'Đào', roleCls:'econ', name:'Khai Quang', cost:50, hp:125, dmg:8, def:2, rng:40, spd:96, atkCd:1.05, miner:true, mineAmt:5, carryMax:20, mineAura:0.10, cd:1.6, svg:'miner', desc:'Mang 20 vàng & +10% tốc đào cho đồng minh cạnh' },
   light_footman:  { fac:'light', group:'front', role:'Cận', roleCls:'', name:'Vệ Binh', cost:145, hp:245, dmg:25, def:5, rng:45, spd:104, atkCd:0.85, trueBonusEvery4:22, cd:1.4, svg:'sword', desc:'Đòn thứ 4 gây +22 sát thương chuẩn' },
   light_duelist:  { fac:'light', group:'front', role:'Bơi', roleCls:'', name:'Quang Tốc', cost:260, hp:290, dmg:40, def:4, rng:48, spd:142, atkCd:0.68, waterWalker:true, dashRange:[140,220], dashMult:1.35, dashShield:60, skillCd:7.5, cd:2.8, svg:'dagger', desc:'Lướt sáng vượt sông +15% tốc, lướt tạo 60 khiên' },
-  light_paladin:  { fac:'light', group:'front', role:'Tank', roleCls:'tank', name:'Thánh Kỵ Sĩ', cost:450, hp:605, dmg:28, def:10, rng:52, spd:72, atkCd:1.15, rangedRes:0.30, shieldSelf:160, shieldAlly:80, shieldCount:3, skillCd:9.0, cd:3.8, svg:'shield', desc:'Giảm 30% sát thương xa. Mỗi 9 giây tạo 160 khiên cho bản thân và 80 khiên cho tối đa 3 đồng minh.' },
+  light_paladin:  { fac:'light', group:'front', role:'Tank', roleCls:'tank', name:'Thánh Kỵ Sĩ', cost:450, hp:650, dmg:24, def:9, rng:52, spd:72, atkCd:1.15, rangedRes:0.30, cd:3.8, svg:'shield', desc:'Giảm 30% sát thương tầm xa' },
   light_archangel:{ fac:'light', group:'front', role:'Tướng', roleCls:'tank', name:'Thiên Thần', cost:1380, hp:1950, dmg:68, def:11, rng:165, spd:68, atkCd:1.45, antiAir:true, trueDmg:true, healAura:6, shieldAura:4, shieldCap:0.15, knockback:26, siegeBonus:1.25, pKind:'starOrb', cd:30, isBoss:true, svg:'angel', desc:'Đánh chuẩn. Đồng minh trong bán kính 180 hồi 6 HP và nhận 4 khiên mỗi giây. Hào quang chỉ tạo khiên đến 15% HP tối đa của mục tiêu.' },
   light_archer:   { fac:'light', group:'back', role:'Xa', roleCls:'', name:'Xạ Thủ Dương', cost:250, hp:215, dmg:27, def:2, rng:240, spd:88, atkCd:0.95, antiAir:true, revealMarkSec:3.5, pKind:'lightArrow', cd:2.0, svg:'bow', desc:'Đánh dấu và phá tàng hình trong 3,5 giây. Địch bị đánh dấu nhận thêm 18% sát thương.' },
   light_priest:   { fac:'light', group:'back', role:'Hỗ trợ', roleCls:'', name:'Tư Tế Sáng', cost:300, hp:285, dmg:14, def:3, rng:215, spd:82, atkCd:1.4, antiAir:true, healCd:5.5, healAmt:42, healShield:28, pKind:'lightArrow', cd:2.6, svg:'cross', desc:'Hồi 42 HP, tạo 28 khiên và giải độc cho tối đa 3 đồng minh.' },
@@ -1344,7 +1345,7 @@ const UNIT_DEFS = {
   min_golem: { fac:'elem',  role:'Đệ Tank',      roleCls:'tank', name:'Tinh Linh',        hp:105, dmg:17, def:3, rng:38, spd:122, atkCd:0.78, isMinion:true },
   min_wolf:  { fac:'elem',  role:'Đệ Sát thương',roleCls:'nat',  name:'Sói Xanh',         hp:105, dmg:18, def:1, rng:40, spd:148, atkCd:0.68, waterWalker:true, bleedDps:8, bleedSec:2.5, isMinion:true, isBeast:'wolf' },
   min_bear:  { fac:'elem',  role:'Đệ Tank',      roleCls:'tank', name:'Gấu Cổ Thụ',       hp:185, dmg:24, def:5, rng:44, spd:92,  atkCd:1.15, waterWalker:true, knockback:18, stunSec:1, isMinion:true, isBeast:'bear' },
-  min_zomb:  { fac:'zomb',  role:'Đệ Độc',       roleCls:'',     name:'Tiểu Zomb',        hp:72,  dmg:13, def:1, rng:36, spd:128, atkCd:0.74, poison:6, isMinion:true },
+  min_zomb:  { fac:'zomb',  role:'Đệ Độc',       roleCls:'',     name:'Tiểu Zomb',        hp:95,  dmg:16, def:2, rng:36, spd:128, atkCd:0.74, poison:8, isMinion:true },
   min_stick: { fac:'stick', role:'Đệ Cận',       roleCls:'',     name:'Đệ Tử',            hp:78,  dmg:14, def:1, rng:38, spd:125, atkCd:0.75, isMinion:true },
   min_wraith:{ fac:'dark',  role:'Đệ Ma',        roleCls:'',     name:'Bóng Ma Hư Không', hp:76,  dmg:14, def:1, rng:40, spd:130, atkCd:0.75, lifesteal:0.14, isMinion:true },
   npc_guard:    { fac:'npc', role:'Quái',            roleCls:'',     name:'Quái Trung Tâm',         hp:145, dmg:17, def:2, rng:44,  spd:92,  atkCd:0.95, poison:7, bounty:18, isNpc:true },
@@ -1408,6 +1409,9 @@ function getUnitRoleInfo(u) {
   if (u._converted) {
     const pct = Math.round(100*conversionScale(u))+'%';
     return { text:`Thu phục ${pct}`, short:'TP', color:'#c084fc' };
+  }
+  if (u.type === 'tech_ultraman') {
+    return { text:'Ultra Man • Biến hình', short:'UM', color:'#38bdf8' };
   }
   if (u.revived && def.fac === 'zomb' && !def.isMinion && !def.suicide) {
     return { text:'Hồi sinh 100%', short:'HS', color:'#a3e635' };
@@ -2973,14 +2977,14 @@ function triggerCommanderSkill(p, customTgt) {
 }
 
 // ==================== 8. COMBAT & SIMULATION ====================
-// Miễn choáng trong 2 giây kể từ lúc hết choáng, kể cả khi thanh tẩy.
+// Miễn choáng trong 3,5 giây kể từ lúc hết choáng, kể cả khi thanh tẩy.
 function applyStun(u,seconds) {
   if (!u || !(u.hp>0) || !(seconds>0) || u.stunTimer>0 || u.stunImmuneTimer>0) return false;
   u.stunTimer=seconds;
   return true;
 }
 function endStun(u) {
-  if (u.stunTimer>0) u.stunImmuneTimer=2;
+  if (u.stunTimer>0) u.stunImmuneTimer=3.5;
   u.stunTimer=0;
 }
 function tickControl(u,dt) {
@@ -3024,6 +3028,26 @@ function handleUnitDeath(target, killerTeam) {
     target._emergeT = 0.65; target._roleTagT = 2.4; target._deathHandled = false;
     spawnBurst(target.x, target.z, 8, ['#84cc16','#bef264','#365314'], 25, 85, 4.5, 'glow');
     spawnDamagePopup(target.x, target.z, target.hp, 'heal');
+    return true;
+  }
+  // Ưu tiên 1B: Xe Tăng (tech_tank) khi bị hạ biến hình 1 lần thành Ultra Man (giống Zombie hồi sinh 100%, chạy trước Bóng Tối thu phục!)
+  if (target.type === 'tech_tank' && !target.revived && !target._converted) {
+    const uDef = UNIT_DEFS.tech_ultraman;
+    const tpP = (target.team >= 0 && target.team <= 3) ? SIM.players[target.team] : null;
+    const armM = tpP ? (1 + (tpP.upgrades.arm || 0) * 0.15) : 1;
+    target.type = 'tech_ultraman';
+    target.revived = true; target.powerMult = 1.0;
+    target.maxHp = Math.round(uDef.hp * armM);
+    target.hp = target.maxHp;
+    target.shieldHp = Math.max(target.shieldHp || 0, 180);
+    target.skillTimer = 2.0;
+    target.burnTimer = 0; target.poisonTimer = 0; target.poisonFromZomb = false;
+    cleanseUnit(target); target.suppressTimer = 0;
+    target._emergeT = 0.65; target._roleTagT = 2.8; target._deathHandled = false;
+    spawnDomeVFX(target.x, target.z, 0x38bdf8, 130, 0.55);
+    spawnBurst(target.x, target.z, 14, ['#e0f2fe','#38bdf8','#ef4444'], 30, 120, 5.2, 'glow');
+    spawnDamagePopup(target.x, target.z, target.hp, 'heal');
+    showToast('Xe Tăng bị hạ — BIẾN HÌNH THÀNH ULTRA MAN!');
     return true;
   }
   target._deathHandled = true;
@@ -3891,6 +3915,17 @@ function stepSimulation(dt) {
           SPATIAL.queryRadius(u.x,u.z,130,NEAR_BUF).forEach(e=>{if(isEnemyTeam(u.team,e.team)){dealDamage(e,30,u.team,false,false,false);e.blindTimer=Math.max(e.blindTimer,2.5);}});
         } else u.skillTimer = 0.6;
       }
+    } else if (def.ultraSkillCd) {
+      u.skillTimer -= dt; if (u.skillTimer <= 0) {
+        if (SPATIAL.queryRadius(u.x,u.z,220,NEAR_BUF).some(e=>isEnemyTeam(u.team,e.team))) {
+          u.skillTimer = def.ultraSkillCd;
+          u.shieldHp = Math.min(u.maxHp * 0.45 + 320, (u.shieldHp || 0) + 320);
+          spawnDomeVFX(u.x,u.z,0x38bdf8,175,0.55);
+          spawnBurst(u.x,u.z,16,['#38bdf8','#e0f2fe','#facc15'],36,125,5.5,'glow');
+          if (typeof SFX !== 'undefined' && SFX.play) SFX.play('laser', 170);
+          SPATIAL.queryRadius(u.x,u.z,175,NEAR_BUF).forEach(e=>{if(isEnemyTeam(u.team,e.team)){dealDamage(e,220,u.team,true,true,false);e.stunTimer=Math.max(e.stunTimer||0,1.4);}});
+        } else u.skillTimer = 0.6;
+      }
     }
     if (def.summon || def.summonList) {
       u.sumTimer -= dt;
@@ -4180,7 +4215,7 @@ function applyOnHitEffects(u, e, def, dealt, ownerFac) {
 }
 const BOT_ROLE_CACHE = {};
 function getFactionRoster(f) {
-  if (!BOT_ROLE_CACHE[f]) BOT_ROLE_CACHE[f] = UNIT_KEYS.filter(k => UNIT_DEFS[k].fac===f && !UNIT_DEFS[k].isMinion && !UNIT_DEFS[k].isNpc && !UNIT_DEFS[k].miner);
+  if (!BOT_ROLE_CACHE[f]) BOT_ROLE_CACHE[f] = UNIT_KEYS.filter(k => UNIT_DEFS[k].fac===f && !UNIT_DEFS[k].isMinion && !UNIT_DEFS[k].isNpc && !UNIT_DEFS[k].miner && !UNIT_DEFS[k].noShop);
   return BOT_ROLE_CACHE[f];
 }
 function runBotAI(dtAi) {
@@ -6177,6 +6212,25 @@ function createUnitMesh(u) {
     const lFL=new THREE.Mesh(lg,darkMat); lFL.position.set(-5,5,7); rig.add(lFL); const lFR=new THREE.Mesh(lg,darkMat); lFR.position.set(5,5,7); rig.add(lFR);
     const lBL=new THREE.Mesh(lg,darkMat); lBL.position.set(-5,5,-7); rig.add(lBL); const lBR=new THREE.Mesh(lg,darkMat); lBR.position.set(5,5,-7); rig.add(lBR);
     rig.userData = { legL:lFL, legR:lFR, backL:lBL, backR:lBR };
+  } else if (u.type === 'tech_ultraman') {
+    const umSil = getMat('umSil', ()=>new THREE.MeshLambertMaterial({color:0xe2e8f0, emissive:0x334155, emissiveIntensity:0.25}));
+    const umRed = getMat('umRed', ()=>new THREE.MeshLambertMaterial({color:0xdc2626, emissive:0x991b1b, emissiveIntensity:0.30}));
+    const umCry = getMat('umCry', ()=>new THREE.MeshBasicMaterial({color:0x38bdf8}));
+    const legG = getGeo('umLeg', ()=>new THREE.BoxGeometry(5.5,14,6.5));
+    const lL = new THREE.Mesh(legG, umSil); lL.position.set(-4.5,7,0); rig.add(lL);
+    const lR = new THREE.Mesh(legG, umSil); lR.position.set(4.5,7,0); rig.add(lR);
+    const torso = new THREE.Mesh(getGeo('umTr',()=>new THREE.BoxGeometry(15,18,10)), umSil); torso.position.y=21; rig.add(torso);
+    const chest = new THREE.Mesh(getGeo('umCh',()=>new THREE.BoxGeometry(15.6,7,10.6)), umRed); chest.position.y=25.5; rig.add(chest);
+    const core = new THREE.Mesh(getGeo('umCo',()=>new THREE.SphereGeometry(2.6,8,6)), umCry); core.position.set(0,24.5,5.5); rig.add(core);
+    const hd = new THREE.Mesh(getGeo('umHd',()=>new THREE.BoxGeometry(8.5,9,8.5)), umSil); hd.position.y=34.5; rig.add(hd);
+    const fin = new THREE.Mesh(getGeo('umFn',()=>new THREE.BoxGeometry(2,6,8)), umRed); fin.position.set(0,40,-1); rig.add(fin);
+    const visor = new THREE.Mesh(getGeo('umVs',()=>new THREE.BoxGeometry(6.8,2.2,2)), umCry); visor.position.set(0,35,4.1); rig.add(visor);
+    const armG = getGeo('umAr',()=>new THREE.BoxGeometry(4.5,15,4.5));
+    const aL = new THREE.Mesh(armG, umRed); aL.position.set(-10.5,22,0); rig.add(aL);
+    const aR = new THREE.Mesh(armG, umRed); aR.position.set(10.5,22,0); rig.add(aR);
+    const bld = new THREE.Mesh(getGeo('umBl',()=>new THREE.BoxGeometry(1.4,3,18)), umCry); bld.position.set(0,-4,10); aR.add(bld);
+    const sGl = makeGlowSprite(0x38bdf8, 42, 0.72, true); sGl.position.set(0,24.5,6.5); rig.add(sGl);
+    rig.userData = { legL:lL, legR:lR, armR:aR };
   } else if (u.type === 'tech_tank') {
     const hull=new THREE.Mesh(getGeo('tkH',()=>new THREE.BoxGeometry(30,11,38)),bodyMat); hull.position.y=10; rig.add(hull);
     const gl=new THREE.Mesh(getGeo('tkG',()=>new THREE.BoxGeometry(26,6,12)),accMat); gl.position.set(0,11,17); gl.rotation.x=0.45; rig.add(gl);
@@ -6550,7 +6604,7 @@ function setMobileTab(tab) {
 
 function buildShopAndForgeUI() {
   const me = SIM.players[APP.mySlot], f = me.faction, fm = FACTION_META[f];
-  const units = UNIT_KEYS.filter(k => UNIT_DEFS[k].fac === f && !UNIT_DEFS[k].isMinion && !UNIT_DEFS[k].isNpc);
+  const units = UNIT_KEYS.filter(k => UNIT_DEFS[k].fac === f && !UNIT_DEFS[k].isMinion && !UNIT_DEFS[k].isNpc && !UNIT_DEFS[k].noShop);
   R3.shopKeys = units;
   const container = document.getElementById('shopCards'); container.innerHTML = '';
   hideUnitTooltip(); container.scrollLeft=0;
@@ -7075,7 +7129,8 @@ function sync3DObjects(dt, now, doEnv, doLbl) {
   for (let i = 0; i < SIM.units.length; i++) {
     const u = SIM.units[i]; _seenUnits.add(String(u.id));
     let mesh = R3.unitMeshes[u.id];
-    if (!mesh) { mesh = createUnitMesh(u); R3.unitMeshes[u.id] = mesh; mesh.userData.baseScale = mesh.userData.rig.scale.x; mesh.userData.dying = 0; }
+    if (mesh && mesh.userData.uType !== u.type) { R3.scene.remove(mesh); delete R3.unitMeshes[u.id]; mesh = null; }
+    if (!mesh) { mesh = createUnitMesh(u); R3.unitMeshes[u.id] = mesh; mesh.userData.uType = u.type; mesh.userData.baseScale = mesh.userData.rig.scale.x; mesh.userData.dying = 0; }
     const ally = isAllyTeam(APP.mySlot, u.team), hiddenByStealth = u.stealthed && !(u.revealedMark > 0);
     const visible = ally || (isWorldExplored(u.x, u.z) && !hiddenByStealth);
     mesh.visible = visible;
