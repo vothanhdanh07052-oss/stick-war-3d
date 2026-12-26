@@ -3214,7 +3214,7 @@ function initSimulation() {
     slot:i, active:s.occupied, isBot:s.isBot, uid: s.uid || (i===APP.mySlot && ACC.user ? ACC.user.id : ''), name: s.name || pickBotName(s.faction || 'stick', i, 0),
     faction: s.faction || 'stick', fortSkin: s.fortSkin || 'default', teamGroup: SIM.isCoop ? 'A' : (s.teamGroup || ((i===0||i===2)?'A':'B')),
     x: SIM.isCoop ? COOP_PLAYER_POS[i].x : CORNER_POS[i].x, z: SIM.isCoop ? COOP_PLAYER_POS[i].z : CORNER_POS[i].z,
-    gold: SIM.isCoop ? 500 : (s.isBot && r.botDiff==='superhell' ? 680 : (s.isBot && r.botDiff==='hell' ? 500 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 380 : 300)))),
+    gold: SIM.isCoop ? 5000 : (s.isBot && r.botDiff==='superhell' ? 680 : (s.isBot && r.botDiff==='hell' ? 500 : (s.isBot && r.botDiff==='nightmare' ? 380 : (s.isBot && r.botDiff==='insane' ? 380 : 300)))),
     hp:s.occupied?2600:0, maxHp:2600, ring1Hp:0, ring1Max:950, ring2Hp:0, ring2Max:1450,
     stance:'attack', targetSlot:-1, priorityPt:null,
     upgrades:(s.isBot && r.botDiff==='superhell') ? { atk:2, arm:2, mine:2 } : ((s.isBot && r.botDiff==='hell') ? { atk:1, arm:1, mine:1 } : { atk:0, arm:0, mine:0 }), skillCd:0, skillBuff:0, goldFrozen:0, armorBonus:0, fortCd:0,
@@ -3232,19 +3232,28 @@ function initSimulation() {
   SHIELD_TOWERS.forEach((st, idx) => SIM.towers.push({ id:idx+1, kind:'shield', x:st.x, z:st.z, owner:-1, capProg:0, capTeam:-1, atkCd:0, outpostHp:0, outpostMax:1100 }));
   SIM.players.forEach(p => {
     if (!p.active) return; const f = p.faction;
-    spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?80:-80), p.z+(p.z<HALF_MAP?40:-40));
-    spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?40:-40), p.z+(p.z<HALF_MAP?80:-80));
     if (SIM.isCoop) {
       const dx = p.x - CENTER_POS.x, dz = p.z - CENTER_POS.z, dl = Math.hypot(dx, dz) || 1;
       const fx = dx / dl, fz = dz / dl, rx = -fz, rz = fx;
       const tm = { tech:'tech_shield', elem:'elem_rock', zomb:'zomb_brute', stick:'stick_spear', light:'light_paladin', dark:'dark_reaver' };
-      const mm = { tech:'tech_ak', elem:'elem_wind', zomb:'zomb_basic', stick:'stick_sword', light:'light_footman', dark:'dark_stalker' };
       const rm = { tech:'tech_sniper', elem:'elem_ice', zomb:'zomb_spit', stick:'stick_arch', light:'light_archer', dark:'dark_archer' };
-      spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x + fx*70 + rx*34, p.z + fz*70 + rz*34);
-      spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x + fx*70 - rx*34, p.z + fz*70 - rz*34);
-      spawnUnit(p.slot, mm[f] || (f+'_miner'), p.x + fx*48, p.z + fz*48);
-      spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x + fx*16, p.z + fz*16);
-    } else if (p.isBot && SIM.botDiff==='insane') {
+      for (let mi = 0; mi < 15; mi++) {
+        const col = (mi % 5) - 2, row = Math.floor(mi / 5);
+        spawnUnit(p.slot, f+'_miner', p.x + fx*(-24 - row*22) + rx*(col*22), p.z + fz*(-24 - row*22) + rz*(col*22));
+      }
+      for (let ti = 0; ti < 5; ti++) {
+        const lat = (ti - 2) * 28;
+        spawnUnit(p.slot, tm[f] || (f+'_miner'), p.x + fx*82 + rx*lat, p.z + fz*82 + rz*lat);
+      }
+      for (let ri = 0; ri < 4; ri++) {
+        const lat = (ri - 1.5) * 30;
+        spawnUnit(p.slot, rm[f] || (f+'_miner'), p.x + fx*34 + rx*lat, p.z + fz*34 + rz*lat);
+      }
+    } else {
+      spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?80:-80), p.z+(p.z<HALF_MAP?40:-40));
+      spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?40:-40), p.z+(p.z<HALF_MAP?80:-80));
+    }
+    if (!SIM.isCoop && p.isBot && SIM.botDiff==='insane') {
       spawnUnit(p.slot, f+'_miner', p.x+(p.x<HALF_MAP?68:-68), p.z+(p.z<HALF_MAP?68:-68));
       const bm = { tech:'tech_ak', elem:'elem_ice', zomb:'zomb_basic', stick:'stick_sword', light:'light_footman', dark:'dark_stalker' };
       spawnUnit(p.slot, bm[f] || (f+'_miner'), p.x+(p.x<HALF_MAP?95:-95), p.z+(p.z<HALF_MAP?95:-95));
