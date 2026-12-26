@@ -3793,9 +3793,6 @@ function applyPoison(target, dps, seconds, team, fromZomb=false) {
   if (target.poisonTimer>0 && (target.poisonDps>dps || (target.poisonDps===dps && target.poisonTimer>dur))) return;
   target.poisonTimer=dur; target.poisonDps=dps; target.poisonTeam=team; target.poisonFromZomb=!!fromZomb;
 }
-  target.poisonTimer=seconds; target.poisonDps=dps; target.poisonTeam=team;
-  target.poisonFromZomb=!!fromZomb;
-}
 function tickHeroEffects(u,dt,debuffMult) {
   if (u.heroCd>0) u.heroCd=Math.max(0,u.heroCd-dt);
   if (u.armorBreakTimer>0) u.armorBreakTimer=Math.max(0,u.armorBreakTimer-dt);
